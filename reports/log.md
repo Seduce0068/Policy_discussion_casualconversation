@@ -2,6 +2,8 @@
 
 ## 2026-11-30
 
+- 04:10 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に check.sh の 3 ゲート提案版の検証結果を追記。適用は承認待ちで未実施。
 - 04:05 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に MCP 解決レイヤ・プロバイダ再計算手順・通知イベント対応表を追記。
 - 04:00 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
