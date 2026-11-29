@@ -556,3 +556,41 @@ TODO は「提案・検証済み、適用は承認待ち」として残す。
 新しい環境で共有正本を clone すると当該ルールが欠けるため、
 移行手順では「共有正本の HEAD と origin/master の一致確認」をゲートに含める。
 push は外部送信を伴うため承認待ちとして扱う。
+
+### 上流 cursor は既実装（goal round4）
+
+3 体の並列調査と親のRuntime Proof により、TODO に残っていた
+「上流 `SessionListRequest.cursor` 実装と PR」は既に実装済みと確定した。
+
+- `SessionListRequest` は `readonly cursor?: string` のみ（`types.ts:238-241`）。
+- `session/list` は `@Remote('list')` → `listDelta()` に委譲し、
+  cursor 省略時は全件＋`full:true`（`index.ts:255-257`、`list.ts:180-221`）。
+- cursor 指定時はスナップショット差分で、`changed` / `removed` /
+  `nextCursor` / `protocolVersion` を返す（`list.ts:223-232`）。
+  これはページングではなく差分読み取りである。
+- 未知・期限切れ cursor はエラーにせず `full:true` へフォールバックし、
+  cursor は one-shot（再送時は full）。レスポンス拡張はすべて optional で、
+  旧クライアントは全件として扱う（`types.ts:243-254`）。
+- クライアントは `full`/`protocolVersion` で delta を判定し、
+  再接続時は cursor を破棄して全件再取得（`manager.ts:408-420,763-768`）。
+- `follow` は cursor ではなく `throughSeq` を再開位置として既に保持する
+  （`SessionPageRequest.throughSeq`、`index.ts:572-580`）。
+
+したがって上流 PR と follow cursor の追加は不要で、承認要タスクから外す。
+残る作業は「実装済み差分の後方互換を壊さないこと」と、
+必要ならコールド（cursor なし full）／ウォーム（cursor あり delta）の
+同一条件比較による計測のみである。
+
+計測設計（実行は未実施）:
+
+- 呼出点は client `refreshList()`（`manager.ts:408-409`）、Remote 境界
+  （`index.ts:255-257`）、host `listDelta()`（`list.ts:180-233`）の 3 層で数える。
+- follow は初回 open／再開を分け、list の初回／再接続とは混同しない。
+- 転送量は DevTools Network の WS フレーム実バイトを一次指標とし、
+  items 件数と full/delta 別を併記する。
+- 初回表示時間は `listPhase` の pending→ready と DOM 更新を対応付ける。
+- 境界欠損・重複は follow フレーム seq の単調性・隣接差 1・重複 0 と、
+  gap repair 発動回数で判定する。
+- 同一ホスト・同一セッション数でコールド／ウォームを2回ずつ測り、
+  比のみ比較する。取得できない値は「未確認」と書き推測しない。
+- 本計測では rename と title イベントの seq 競合は検証しない（別課題）。
