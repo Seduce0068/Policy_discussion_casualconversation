@@ -498,3 +498,34 @@ swarm-todo-discovery 相当の R1 3 体で新規タスクを発掘した。
 
 承認要（今回は未実施）: Gemini 権限の二重構造変換、2 ホームの preset 検査と
 統合判断、`tools/export-instructions.sh` の push 先変更、上流 PR 群。
+
+### 実行環境アダプタと通知イベント対応（goal round2 続き）
+
+MCP 解決レイヤを移行対象に含める。opencode の `mcp-paths.cjs` は次の順で探索する。
+
+1. `OPENCODE_NODE_MODULES`（明示的上書き）
+2. `<home>/.local/share/opencode/mcp/node_modules`（推奨の固定ルート）
+3. `<home>/.config/opencode/node_modules`
+4. `<home>/.npm-global/lib/node_modules`
+5. `/usr/local/lib/node_modules` と `/usr/lib/node_modules`
+6. `/data/data/com.termux/files/usr/lib/node_modules`（Termux）
+
+他ハーネスへ移す場合は同じ順序を「実行環境アダプタ」として再現するか、
+明示的なパス設定を用意する。プロバイダ移行では次を手順化する。
+
+- `{file:...}` 参照の再配置（値は移行しない）
+- `/etc/machine-id` 由来ヘッダの別マシンでの再計算
+- ハードコードされた絶対ログパスのパラメータ化
+
+通知イベントの対応表は次のとおり。
+
+| DSH (`dsh-ntfy-notify`) | opencode (`termux-notify`) | 意味 |
+| --- | --- | --- |
+| `notifyTurnComplete` | `session.execution.succeeded` | 完了 |
+| 該当トグル未確認 | `session.execution.failed` | エラー |
+| `notifyApproval` | `permission.asked` | 許可要求 |
+| `notifyQuestion` | `form.created` | 質問 |
+
+DSH 側は 3 トグル（`notifyApproval` / `notifyQuestion` / `notifyTurnComplete`）のみで、
+エラー通知に相当する独立トグルは確認できなかった。トピックとトークンは
+`${env:NTFY_TOPIC}` のままテンプレートとし、実値は出力しない。
