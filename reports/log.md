@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 04:35 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に計測実行可能性の確認結果を追記。Firefox MCP では WS フレームが取得できず、
+  呼出回数・転送バイトは未確認として記録。
 - 04:25 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   の最終クロスレビュー（3 体）を反映。cursor 承認要の矛盾、件数、
   Antigravity 設定パス、サニタイズ表記、セクション構造を訂正。
