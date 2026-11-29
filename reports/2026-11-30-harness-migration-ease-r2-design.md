@@ -392,8 +392,9 @@ MCP Firefox で DSH Web GUI（バージョン表示 `0.2.3-alpha.3`）の設定�
   `export` / `migrate` / `sync` は CLI 動詞ではない。
 
 結論として読み取り系コマンドは実機で動作する。
-設定の export/import は GUI 経路が必要で、generator 委譲の可否を確定するには
-GUI export の実施が前提となる。
+既存 `$DSH_HOME` にはオフライン収集対象が無いため CLI backup は exit 1 だが、
+後節の隔離検証でファイル系分区の export/import は動作することを確認した。
+ランタイム分区（settings / ui / providers / plugins / mcp 等）は GUI export が必要。
 
 ### 先描画ハック副作用レビュー（イテレーション7）
 
@@ -438,5 +439,25 @@ GUI export を実行するにはプロファイル切替またはサービス再
 それは稼働中セッションへの影響を伴うため今回は行わず、
 ユーザー承認待ちの残タスクとして記録する。
 
-したがって dsh-config-manager の export/import 検証と、
-それに基づく generator 委譲の最終判断は未解決のままとする。
+したがってランタイム分区の GUI export は未実施のままとするが、
+ファイル系分区については次の隔離検証で委譲可否を確定した。
+
+### export/import の隔離検証と委譲判断（イテレーション9）
+
+本番のプロファイルを触らず、一時 DSH_HOME に skills と AGENTS.md を配置して
+`dcm backup` / `verify` / `dcm import` を実行した（2026-11-30）。
+
+- `backup --dry-run`: 57 ファイル（skills 56 / agentInstructions 1）を計画。
+  settings / ui / providers / plugins / mcp / prompts / workspaces /
+  credentialsStatus / attachments は「オフライン不可」と明示。
+- `backup`: ZIP を生成し即時自检。59 entries で `verify` は OK。
+- `import --from antigravity`: MCP 分区 1 件（`mcp.servers` 4 件）を生成し
+  `verify` は OK。credential 参照 3 件は redact され再入力が必要。
+  会話ログは `no-transcript` / 形式不明で未移行。
+- 他ソースの dry-run: dsh / opencode / cursor は検出されたが変換対象なし
+  （形式不明・ログ上限到達）、qoder / zcode は未検出、deepai は未知ソース。
+
+判断: generator の export/import は dsh-config-manager に委譲できるが、
+対象はファイル系分区と antigravity の MCP 定義に限られる。
+DSH / opencode / cursor の会話・設定や qoder / zcode の変換は自前マッピングが必要で、
+設定群の GUI export は引き続き手動手順として残す。

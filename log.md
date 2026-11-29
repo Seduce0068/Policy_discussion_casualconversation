@@ -17,6 +17,8 @@
   上流 PR が必要な指摘は承認要として記録。
 - 03:45 - dcm backup の dry-run と GUI プラグイン管理を確認。GUI export は
   プロファイル切替/再起動が必要なため実行せず、承認待ちとして記録。
+- 03:50 - 隔離 DSH_HOME で dcm backup / verify / import を実証。generator
+  委譲の範囲をファイル系分区と antigravity MCP と確定し、TODO を更新。
 
 ## 2026-11-27
 

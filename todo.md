@@ -24,8 +24,8 @@ status: current
 
 ### 優先度: 中
 
-- [ ] dsh-config-export の再現性ギャップを修正（profile `package.json` / `<home>` 展開 / `tools/check-config.sh` ゲート） — 2026-11-30
-- [ ] `dsh-config-manager` の GUI export を実施し、export/import と generator 委譲の可否を確定 — 2026-11-30（要ユーザー承認: web プロファイル未導入、プロファイル切替/再起動が必要）
+- [x] dsh-config-export の再現性ギャップを処理（`<home>` 文脈別展開とローカル依存を文書化、`tools/check-config.sh` に `--restored` 追加） — 2026-11-30
+- [x] `dsh-config-manager` の export/import を隔離環境で検証し、generator 委譲の可否を確定 — 2026-11-30（ランタイム分区の GUI export は手動で残る）
 
 ### 優先度: 低
 
@@ -77,6 +77,7 @@ status: current
 - [x] ローディング UX 設定改善を GUI・設定ファイルで検証（該当キーなし、適用不可と判定） — 2026-11-30
 - [x] `dsh-config-manager` の読み取り系コマンドを実機試用し結果を記録 — 2026-11-30
 - [x] 先描画ハックの副作用レビューを読み取り専用で実施（修正は上流 PR のため承認要） — 2026-11-30
+- [x] dsh / opencode / cursor / antigravity / qoder / zcode / deepai の import 可能性を dry-run で実測 — 2026-11-30
 
 ## メモ
 
