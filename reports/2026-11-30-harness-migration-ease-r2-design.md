@@ -529,3 +529,20 @@ MCP 解決レイヤを移行対象に含める。opencode の `mcp-paths.cjs` �
 DSH 側は 3 トグル（`notifyApproval` / `notifyQuestion` / `notifyTurnComplete`）のみで、
 エラー通知に相当する独立トグルは確認できなかった。トピックとトークンは
 `${env:NTFY_TOPIC}` のままテンプレートとし、実値は出力しない。
+
+### check.sh ゲート追加の提案検証（goal round3）
+
+共通正本を変更せず、`<home>/.agents/bin/check.sh` を `/tmp` へコピーして
+3 ゲートを追加した提案版を作成し、現行環境で実行した（2026-11-30）。
+
+- ゲート 8（hooks 参照先）: `scripts/track-telemetry.sh` の欠落を 1 件検出。
+- ゲート 9（skill-lock の `skillPath`）: `tdd` と `airunway-aks-setup` の
+  2 件がパス不存在を検出。lock の取得元一覧そのものをローカル SKILL.md と
+  比較する初期案は誤りで、`skillPath` の実在確認へ訂正した。
+- ゲート 10（AGENTS.md の references 導線）: 既存 9 件すべて存在し OK。
+  `references/index.md` の存在を要求する初期案は、導線が本文にあるため却下した。
+
+現行の `check.sh` 自体は MCP の 5 件の差分で既に exit 1 であり、
+今回の提案ゲートによる既存失敗とは区別する。
+提案版は適用していない。共通正本への適用にはユーザー承認が必要で、
+TODO は「提案・検証済み、適用は承認待ち」として残す。
