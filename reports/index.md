@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md) | draft | antigravity / deepai / zcode / opencode / dsh / qoder / cursor の設定移行を容易化する共通正本・アダプタ構成と runbook の設計提案 |
 | [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md) | draft | TUI 核 Web UI 仮説、Zed ACP で使える IDE 機能、dsh web 統合時の変更対象と受け入れ条件を出典付きで整理した調査報告 |
 | [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md) | draft | DSH 0.2.3-alpha.2 の実行時構成と同梱資料を照合し、接続方式、TUI の有無と軽量性、スマホ接続可否を整理した調査報告 |
 | [Home Assistant の SwitchBot / Echo 接続: 現状調査とセットアップ手順](2026-11-29-home-assistant-switchbot-echo-setup.md) | draft | 既存 HA 2026.10.4 の実測と並列調査で、SwitchBot と Echo の接続経路・前提条件・ブロッカーを整理した報告 |

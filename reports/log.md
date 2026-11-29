@@ -1,5 +1,12 @@
 # レポート更新履歴
 
+## 2026-11-30
+
+- 02:24 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  を追加。swarm-coding（完全無制限プロファイル、R1 8 体 / R2 4 体 / R3 3 体 / R4 3 体）で
+  共通正本とアダプタ構成、5 分類×7 サーフェス対応表、runbook 10 ステップを整理。
+  R4 の事実確認で `harness/opencode/` のみ実在、check-config.sh は `tools/` 配下と修正。
+
 ## 2026-11-29
 
 - 20:41 - [Home Assistant の SwitchBot / Echo 接続: 現状調査とセットアップ手順](2026-11-29-home-assistant-switchbot-echo-setup.md)

@@ -1,0 +1,228 @@
+---
+type: Report
+title: "Harness 移行容易化 R2 設計提案"
+description: "antigravity / deepai / zcode / opencode / dsh / qoder / cursor の設定移行を容易化する共通正本・アダプタ構成と runbook の設計提案"
+tags:
+  - harness-migration
+  - dsh
+  - opencode
+  - design
+generated:
+  by: "deepseek-harness (swarm-coding / swarm-unlimited)"
+  at: "2026-11-30T02:24:28+09:00"
+status: draft
+---
+
+## 概要
+
+本レポートは、7 つのハーネス間で設定・指示・スキルを移行する作業を容易化するための設計提案である。
+対象は antigravity、deepai、zcode、opencode、dsh、qoder、cursor である。
+
+結論は 3 点に要約できる。
+
+1. 共通正本を `<home>/.agents` に固定し、ハーネス固有差分だけを `harness/<name>/` に置く。
+2. 破壊的変更・外部送信・秘密情報を伴う操作は既定で dry-run とし、`--apply` 明示時のみ実行する。
+3. 移行の成否は設定ファイルの成立ではなく、検証ゲート・監視・全体復元ロールバックで判定する。
+
+本稿は設計提案であり、上流 PR・force push・グローバル設定変更・外部送信は一切行っていない。
+未確認の事項は未確認として記載し、推測で埋めていない。
+
+関連する既存調査は [DSH / OpenCode プラグイン調査](2026-11-27-dsh-opencode-plugin-survey.md)、
+[DSH 接続アーキテクチャ](2026-11-29-dsh-connection-architecture.md)、
+[プラグイン ホットリロード調査](2026-11-28-dsh-plugin-hot-reload.md) を参照する。
+
+## 対象ハーネスの検出状況
+
+R1 のローカル検出結果を下表にまとめる。検出できなかった項目は存在しない証明ではなく未確認である。
+
+| ハーネス | 判明したこと | 未確認 |
+| --- | --- | --- |
+| dsh | `cordis.patch.yml` が操作対象。`cordis.yml` は生成合成的で編集対象外 | 機械可読の権限スキーマ |
+| opencode | `instructions` で共通正本を参照。`mcp` は生成領域、`permissions` は順序付き | なし |
+| cursor | `SKILL.md` 互換スキル 18 個と `.sync-manifest.json` を確認 | グローバル rules と設定実体 |
+| antigravity | IDE の `argv.json` / `extensions/` と CLI の `settings.json` を確認 | 7 サーフェスとの対応 |
+| deepai | opencode の OpenAI 互換プロバイダとして登録 | 独立ハーネス設定の有無 |
+| zcode | ローカルで未検出 | 設定形式・配置場所・起動方式 |
+| qoder | ローカルで未検出 | 設定形式・配置場所・起動方式 |
+
+deepai は移行先ハーネスではなく推論バックエンドとして扱う。
+zcode と qoder は検出されるまで変換対象に含めない。
+
+## アーキテクチャ
+
+共通正本は `<home>/.agents/AGENTS.md`、`skills`、`agents`、`mcp.json`、`references`、`bin` に置く。
+各ハーネスの固有差分は `<home>/.agents/harness/<name>/` に閉じ込める。
+
+R4 の事実確認により、実在するのは `harness/opencode/` のみである。
+`harness/dsh/` は存在せず、DSH 側は `agents-sync.rs --emit-dsh` が
+`generated/dsh/*.patch.yml` を出力する設計である。新規ハーネスを追加する際は、
+この実装状況を前提に adapter と generator を設計する。
+
+設定は 3 分離を基本とする。
+
+- deployer 固定値は patch
+- ユーザー UI 変更値は `settings.yaml`
+- 認証情報は環境変数または権限 `0600` の `.credentials.yaml`
+
+設定の合成は full-line replacement とし、deep merge を採用しない。
+行の出自を失うと生成領域と手書き領域の境界が崩れるためである。
+共通正本への固有値の直接書き込み、生成物の直接編集、deep merge の導入を禁止する。
+
+## 9 契約と委譲境界
+
+| 契約 | 約束 |
+| --- | --- |
+| Runner | dry-run を既定とし、`--apply` 明示時のみ実行。backup-handle・secret-scan・version-check を必須ゲートとする |
+| RuntimeResolver | 実行時ランタイムを解決し、期待バージョンとの対応を判定する |
+| ArtifactVerifier | 成果物の完全性を検証し、生成物の改変を検出する |
+| PlatformDetector | OS・アーキテクチャを検出し、対応範囲と非互換を切り分ける |
+| VersionManifest | `expectedVersion` / `checksum` / `distTag` / `nodeRange` / `platforms` を保持する |
+| ConfigValidator | 3 分離・full-line replacement・deep merge 禁止・認証ファイル `0600` を検証する |
+| InstallVerifier | command・config-parse・service-health・dependency-hoist を検証する |
+| ServiceRestartPolicy | manual と scheduled を扱い、自動再起動と PATH 自動変更を禁止する |
+| SecretBoundary | redaction・委譲スキャナ・平文出力禁止・export 禁止を約束する |
+
+backup、restore、export、import、migrate、sync、secret-scan、encryption は
+`dsh-config-manager` への委譲を前提とし、自作は薄い adapter に限定する。
+
+ただし R4 の指摘どおり、trial プロファイルへの導入とセッション記録はあるが、
+試用結果を裏付けるリポジトリ内文書はない。現時点では「未検証の候補」として扱い、
+実機試用記録を残してから本格採用を判断する。
+`link:` / `file:` 依存の解決は委譲範囲外になり得るため手動手順を残す。
+
+## 5 分類と 7 サーフェスの対応表
+
+分類は「直接変換可」「変換必要」「生成物（直接編集禁止）」「非互換」「未確認」の 5 種類である。
+
+| サーフェス | dsh | opencode | cursor | antigravity | deepai | zcode | qoder |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 指示 | 変換必要 | 直接変換可 | 非互換 | 未確認 | 未確認 | 未確認 | 未確認 |
+| スキル | 生成物 | 直接変換可 | 生成物 | 未確認 | 未確認 | 未確認 | 未確認 |
+| MCP | 置換必要 | 生成領域 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 |
+| モデル | 変換必要 | 直接変換可 | 未確認 | 未確認 | 直接変換可 | 未確認 | 未確認 |
+| 権限 | 非互換 | 直接変換可 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 |
+| エージェント/コマンド | 変換必要 | 直接変換可 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 |
+| プラグイン | 生成物 | 直接変換可 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 |
+
+主な変換ルールは次のとおりである。
+
+- opencode の `limit.context` / `limit.output` は DSH の `contextWindow` / `maxTokens` へ写す。
+- `reasoning.supported` は `reasoningEfforts` へ写す。
+- フォールバックチェーンは DSH 側に直接対応がなく、優先モデル 1 つへ flatten するか破棄する。
+- cursor の `.mdc` 条件付きルール（globs / alwaysApply）は非互換として差分一覧に残す。
+- Windows では symlink ではなく `@AGENTS.md` import を使う。
+
+適用順序は「共通正本を確定 → 直接変換可を同期 → 変換必要にルール適用 →
+生成物を再生成 → 非互換・未確認を手動レビュー」とする。
+
+## 移行 runbook
+
+各ステップは前段の完了を前提とし、ゲート失敗時は次へ進まない。
+
+1. 旧環境を凍結し、エントリポイントを切り替えない。
+2. 旧 HOME と書き込み競合しない別 HOME と、破棄可能なテスト workspace を用意する。
+3. 旧 HOME と workspace をタイムスタンプ付きで全体退避する。部分復元は禁止する。
+4. `dsh --dump-config` / `--dump-config-schema` / `--dump-default-config` の 3 dump を取得する。
+5. `agents-sync.rs --check` / `mcp-sync.rs --check` / `skills-ref validate` /
+   `betterleaks git` / 依存チェックを通す。
+6. プラグインの pending、依存 hoist、cordis inject の 3 点を確認する。
+7. 再起動は `systemd-run --user --on-active=120s` で予約し、即時再起動しない。
+8. `<workspace>/.agent-bridge` の tasks / results / status 往復を検証する。
+9. 公開用に実識別子・内部ネットワーク・実機 fingerprint をプレースホルダ化する。
+10. 全ゲート成功後にのみ切替え、異常時は退避ディレクトリ全体を復元する。
+
+`.agent-bridge` が使えるのは現状 dsh / opencode / Zed までで、
+新規ハーネスでの利用は未確認である。使えない場合は手動ゲート結果を証跡として残す。
+
+## バージョンと依存の再利用方針
+
+実効値は DSH `0.2.3-alpha.3`、Node `v26.13.1` である。
+npm の `latest` は `0.2.2-rc.5` を指すため、再現には dist-tag を明示する。
+alpha は Node `^24.22.3 || >=26.13.1` を要求する。
+
+`@deepseek-ai/*` の単一パッケージ差し替えは version drift を招くため禁止する。
+更新は `npm install -g @deepseek-ai/dsh@<version>` の全体再導入で行う。
+`zod` は `4.6.6` の hoist が必須で、InstallVerifier の依存ゲートで確認する。
+事故ドキュメントには復旧手順が記載されているが、動的確認は未実施である。
+
+## 再現性ギャップ
+
+配布リポジトリ `dsh-config-export` で確認された再現性ギャップは 8 件である。
+
+修正済み（今回のセッションで履歴書き換えと push まで完了）:
+
+- `dsh/versions.md` の実効値更新
+- `tools/install.sh` の新規追加と dry-run / alpha 注意書き
+- Betterleaks allowlist の fingerprint 再生成
+
+未修正（うち対象が確定しているもの）:
+
+- プロファイル `package.json` の `link:` / `file:` 依存とバージョン固定
+- `<home>` プレースホルダの展開一元化
+- `tools/check-config.sh` への restore readiness と Betterleaks ゲート追加
+- ドキュメントの生成日・確認日の明記
+
+対象未確定のため今回の範囲外とするもの:
+
+- `workspace.json` の和集合（配布リポジトリ内に該当ファイルがなく、対象パスが未特定）
+- スタイル formatter（対象拡張子とツールが未定義）
+
+R2 バックログにあった `dsh-config-export/check-config.sh` は誤記である。
+実在パスは `tools/check-config.sh` である。
+
+## 実行計画
+
+| 優先度 | 作業 | 検証 |
+| --- | --- | --- |
+| P0 | 既存 draft レポート 4 件を index / log とコミット | markdownlint / okf-index --check |
+| P0 | 本レポートを追加し index / log を更新 | 同上 |
+| P0.5 | 対象が確定したギャップ（package.json / `<home>` / 鮮度）を修正 | `bash tools/check-config.sh` |
+| P1 | check-config.sh ゲート追加と UX 設定改善の提案反映 | 定義済み検証コマンド |
+| P1 | 新規ハーネス generator の要件定義（自作せず委譲） | レビューのみ |
+| 承認要 | 上流 PR・force push・グローバル設定変更・外部送信・新規 MCP 有効化 | 今回は実行しない |
+
+ローディング UX 設定改善（session titles / `modelsMaxAgeMs` / connection recovery）は
+「提案・未検証」として記載する。GUI 実測を行わないため効果を断定しない。
+
+## 承認要
+
+次表の作業は今回一切実行しない。承認後にのみ別セッションで着手する。
+
+| 項目 | 承認後にする事 | 今回してはいけない事 |
+| --- | --- | --- |
+| 上流 `SessionListRequest.cursor` 実装 | フォークし型・ハンドラ・クライアントを変更し PR を作成 | 上流コード変更・PR 作成 |
+| follow cursor 対応 | list 差分の実測後に cursor を追加 | 依存が未確定のまま実装 |
+| force push / 履歴改変 | 対象と退避を確認してから実行 | 履歴書き換えの再実行 |
+| グローバル設定変更 | 共通正本を更新し同期手順を適用 | `~/.config` の直接変更 |
+| 外部送信 | 送信先とサニタイズ済み内容を確認 | レポート・計測結果の送信 |
+| 新規 MCP 有効化 | 能力増の影響をレビュー | `mcp.json` の `supported` 変更 |
+
+ここでいう cursor はセッション一覧のページネーションであり、
+ハーネス Cursor の `.mdc` 条件付きルールとは無関係である。
+
+## 検証ゲートと受け入れ条件
+
+リポジトリで定義済みの検証コマンドは次の 2 つである。
+
+- `markdownlint -c .markdownlint.jsonc --dot notes/ chats/ adr/ reports/ templates/ README.md AGENTS.md index.md log.md`
+- `rust-script scripts/okf-index.rs --check`
+
+補助として `git diff --check` と `betterleaks git .` をローカル慣行で実行する。
+これらは AGENTS.md にコマンドとして定義されたものではなく、pre-commit と
+シークレット運用参照に基づく補助ゲートである。
+
+受け入れ条件は、markdownlint 警告 0 件、索引 `--check` 成功、
+Betterleaks hit zero、実識別子が本文に含まれないことである。
+子エージェントの報告は仮説として扱い、親の Runtime Proof で事実確認した。
+`r3-report` はコードフェンス付きで出力しスキーマに反したため「未実行」として扱い、
+原稿の一部のみを親が組み直した。`r3-existing` はコンテキスト枯渇で失敗し、親が直接レビューした。
+
+## 参照
+
+- [DSH / OpenCode プラグイン導入調査](2026-11-27-dsh-opencode-plugin-survey.md)
+- [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md)
+- [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md)
+- [DSH プラグイン導入時のホットリロード調査](2026-11-28-dsh-plugin-hot-reload.md)
+- 配布リポジトリ: `<home>/document/deepseek-harness/default-workspace/dsh-config-export`
+- 共通正本: `<home>/.agents`
+- 事故記録: `<home>/document/deepseek-harness/default-workspace/passkey-gateway/docs/dsh-typert-zod-missing-2026-11-29.md`
