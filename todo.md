@@ -20,7 +20,7 @@ status: current
 
 ### 優先度: 高
 
-- [ ] 上流 DSH の `SessionListRequest.cursor` 実装と PR（要ユーザー承認: フォーク／外部送信） — 2026-11-30
+（項目なし）
 
 ### 優先度: 中
 
@@ -81,6 +81,7 @@ status: current
 - [x] `dsh-config-manager` の export/import を隔離環境で検証し、generator 委譲の可否を確定 — 2026-11-30（ランタイム分区の GUI export は手動で残る）
 - [x] 配布リポジトリのプレースホルダ一覧と CI 構文チェックを補強 — 2026-11-30
 - [x] todo-discovery で新規バックログ 6 件を発掘しレポートへ記録 — 2026-11-30
+- [x] 上流 cursor の実装状況を確認（0.2.3-alpha.3 に既実装、PR 不要と判定） — 2026-11-30
 - [x] 移行 runbook に MCP 解決レイヤとプロバイダ再計算手順を追記 — 2026-11-30
 - [x] DSH / opencode の通知イベント対応表を作成（値はプレースホルダのみ） — 2026-11-30
 

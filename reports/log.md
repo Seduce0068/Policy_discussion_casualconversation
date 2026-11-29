@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 04:20 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に上流 cursor 既実装の確認結果と計測設計を追記。上流 PR は不要と判定し、
+  両リポジトリの TODO から承認待ち項目を削除。
 - 04:12 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に共有正本の未 push コミットを記録。origin/master との一致確認を移行ゲートに追加。
 - 04:10 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
