@@ -546,3 +546,13 @@ DSH 側は 3 トグル（`notifyApproval` / `notifyQuestion` / `notifyTurnComple
 今回の提案ゲートによる既存失敗とは区別する。
 提案版は適用していない。共通正本への適用にはユーザー承認が必要で、
 TODO は「提案・検証済み、適用は承認待ち」として残す。
+
+### 共有正本の未 push コミット（goal round3）
+
+`<home>/.agents` は git リポジトリで、HEAD `7ce4f77`（2026-11-28、
+`references/skills-policy.md` の 2 行追加）が origin/master より 1 コミット先行している。
+本次セッションの変更ではなく、push は行っていない。
+
+新しい環境で共有正本を clone すると当該ルールが欠けるため、
+移行手順では「共有正本の HEAD と origin/master の一致確認」をゲートに含める。
+push は外部送信を伴うため承認待ちとして扱う。
