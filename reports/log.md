@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 03:50 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に隔離 DSH_HOME での backup/import 検証を追記。CLI backup は 59 entries で
+  verify OK、antigravity import は MCP 4 件を生成し verify OK。
 - 03:45 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に残タスクを追記。`dcm backup --dry-run` は収集対象なしで exit 1、
   web プロファイルの GUI にも dsh-config-manager が無く、GUI export は承認待ち。
