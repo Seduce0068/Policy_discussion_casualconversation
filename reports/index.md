@@ -5,6 +5,9 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md) | draft | TUI 核 Web UI 仮説、Zed ACP で使える IDE 機能、dsh web 統合時の変更対象と受け入れ条件を出典付きで整理した調査報告 |
+| [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md) | draft | DSH 0.2.3-alpha.2 の実行時構成と同梱資料を照合し、接続方式、TUI の有無と軽量性、スマホ接続可否を整理した調査報告 |
+| [Home Assistant の SwitchBot / Echo 接続: 現状調査とセットアップ手順](2026-11-29-home-assistant-switchbot-echo-setup.md) | draft | 既存 HA 2026.10.4 の実測と並列調査で、SwitchBot と Echo の接続経路・前提条件・ブロッカーを整理した報告 |
 | [PC と Bluetooth イヤホンの接続不安定・ユーザビリティ改善調査](2026-11-28-bluetooth-headphones-stability.md) | draft | 途切れ・片耳のみ接続・端末の取り合い・スマホ再生中の PC 接続不能について、ローカル実測と一次情報で原因を特定し優先度付きの改善手順を整理した報告 |
 | [DSH プラグイン導入時のホットリロード調査](2026-11-28-dsh-plugin-hot-reload.md) | draft | DSH 0.2.2-rc.5 の web プロファイルを対象に、再起動・新規セッションなしでプラグインを反映させる仕組みと限界を、ローカル実測と一次情報で調査した報告 |
 | [DSH / OpenCode プラグイン導入調査](2026-11-27-dsh-opencode-plugin-survey.md) | draft | 2026-11-27 時点のローカル環境実測と一次情報をもとに、DSH と OpenCode へ導入すべきプラグインを絞り込んだ調査報告 |

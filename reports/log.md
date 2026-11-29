@@ -1,5 +1,25 @@
 # レポート更新履歴
 
+## 2026-11-29
+
+- 20:41 - [Home Assistant の SwitchBot / Echo 接続: 現状調査とセットアップ手順](2026-11-29-home-assistant-switchbot-echo-setup.md)
+  に実施結果を追記。SwitchBot Cloud 登録、Matter bridge 構築、UFW 5540 許可、
+  Echo ペアリング完了を記録。
+- 18:24 - [Home Assistant の SwitchBot / Echo 接続: 現状調査とセットアップ手順](2026-11-29-home-assistant-switchbot-echo-setup.md)
+  を追加。swarm-unlimited（swarm-research + swarm-coding、13 体）で既存 HA 2026.10.4 の
+  実測と一次情報を照合。Bluetooth コンテナ権限の欠落を特定し、SwitchBot / Echo の
+  接続経路と認証ブロッカーを整理。
+- 13:57 - [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md)
+  を追加。swarm-research（完全無制限プロファイル、7 体）で TUI 核 Web UI 仮説、
+  Zed ACP の機能範囲、2 インスタンス統合の影響を調査。TUI はコミュニティ bundle
+  として別 DSH_HOME に導入済みで軽量性は未検証、Zed ACP は context 注入が中心、
+  統合は :3081 残存案が相対的に低影響と整理。旧レポートに補遺を追記。
+- 13:32 - [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md)
+  を追加。swarm-research（完全無制限プロファイル、6 体）で実行時トポロジーと
+  同梱資料を照合。PC の `dsh web` を Tailscale/Caddy/oidc-proxy 経由で
+  ブラウザ接続する構成を確認。現行版に同梱 TUI はなく軽量性は未確認、
+  スマホは構造上可能だが実機未確認と整理。
+
 ## 2026-11-28
 
 - 20:01 - [PC と Bluetooth イヤホンの接続不安定・ユーザビリティ改善調査](2026-11-28-bluetooth-headphones-stability.md)
