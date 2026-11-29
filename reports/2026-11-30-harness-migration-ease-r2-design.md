@@ -606,3 +606,17 @@ push は外部送信を伴うため承認待ちとして扱う。
 - 配布リポジトリ: `<home>/document/deepseek-harness/default-workspace/dsh-config-export`
 - 共通正本: `<home>/.agents`
 - 事故記録: `<home>/document/deepseek-harness/default-workspace/passkey-gateway/docs/dsh-typert-zod-missing-2026-11-29.md`
+
+### list/follow 計測の実行可能性（goal round7）
+
+設計した計測手順について、実測に必要な情報が現在のツールで取得できるか確認した。
+
+- Firefox DevTools MCP の `list_network_requests` では WS フレーム単位の
+  payload が露出しない。URL に `ws` を含む要求は 0 件で、
+  session 関連は `sessionStatus/mark` の XHR 2 件のみだった。
+- `journalctl --user -u dsh-web` にも `session/list` や `listDelta` の
+  テレメトリは見つからなかった。
+
+したがって呼出回数と転送バイトの実測値は「未確認」とする。
+設計した計測手順は、WS フレームを直接観察できるツールが使える場合の
+手順書として残し、数値を推測で埋めない。
