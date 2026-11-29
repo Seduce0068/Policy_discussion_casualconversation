@@ -29,6 +29,8 @@
   移行時の一致確認ゲートとして記録。
 - 04:20 - 上流 cursor が 0.2.3-alpha.3 に既実装であることを確認。上流 PR を
   不要と判定し、TODO を整理してレポートへ設計・計測手順を反映。
+- 04:25 - 成果物の最終クロスレビューを 3 観点で実施し、矛盾・件数・表記を
+  訂正。MD013 指摘は markdownlint 実測で却下。
 
 ## 2026-11-27
 
@@ -38,7 +40,7 @@
 ## 2026-11-24
 
 - 01:20 - `.github/workflows/secret-scan.yml` を共通ワークフロー呼び出しへ
-  置き換えた。`ACCOUNT/workflows` に `secret-gates.yml` を追加し、
+  置き換えた。`<account>/workflows` に `secret-gates.yml` を追加し、
   `self-test.yml` と README を更新して `v1` タグを付け替えた（承認済み）。
 - 00:54 - `.githooks/pre-commit` に Betterleaks の全履歴スキャンを追加。
   検出時にコミットをブロックする。`.github/workflows/secret-scan.yml` を
