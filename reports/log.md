@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 03:35 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に dsh-config-manager の実機試用結果を追記。直接実行でヘルプ表示を確認し、
+  `verify` は export 未実施で exit 1、`sessions doctor` は 2000 件すべて正常。
 - 03:30 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に GUI 検証結果を追記。Firefox MCP で DSH Web GUI の「一般」/「モデル」タブを確認し、
   session titles / `modelsMaxAgeMs` / connection recovery の設定項目が無いことを記録。
