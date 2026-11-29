@@ -376,3 +376,21 @@ MCP Firefox で DSH Web GUI（バージョン表示 `0.2.3-alpha.3`）の設定�
 したがって既存 TODO の「ローディング UX 設定改善を適用」は、
 現行版に設定項目が存在しないため適用不可と判定する。
 上流コードやプラグインの変更が必要な場合は承認要として別途扱う。
+
+### dsh-config-manager 実機試用（イテレーション6）
+
+2026-11-30 に `node <pkg>/lib/cli/index.js` の直接実行で v0.12.0 を試用した。
+
+- ヘルプは正常に表示され、symlink シム経由の無出力問題を回避できた。
+- `verify` は exit 1。エクスポートディレクトリ
+  `<home>/.dsh/dsh-config-manager/exports` が存在しないためで、
+  GUI export が無い環境では想定どおり。
+- `sessions doctor` は exit 0。セッション 2000 件すべて正常、
+  深度検証 200 件、未深度検証 1800 件、走査上限超過 7824 件。
+- CLI 動詞は `snapshots` / `verify` / `sessions` / `backup` / `import` /
+  `restore` / `recover-stale-lock` / `web` / `reinstall`。
+  `export` / `migrate` / `sync` は CLI 動詞ではない。
+
+結論として読み取り系コマンドは実機で動作する。
+設定の export/import は GUI 経路が必要で、generator 委譲の可否を確定するには
+GUI export の実施が前提となる。
