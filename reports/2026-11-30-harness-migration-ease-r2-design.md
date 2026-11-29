@@ -47,6 +47,7 @@ R1 のローカル検出結果を下表にまとめる。検出できなかっ�
 
 deepai は移行先ハーネスではなく推論バックエンドとして扱う。
 zcode と qoder は検出されるまで変換対象に含めない。
+後節「検出結果の追補」で 4 ハーネスの検出結果を更新した。
 
 ## アーキテクチャ
 
@@ -226,3 +227,69 @@ Betterleaks hit zero、実識別子が本文に含まれないことである。
 - 配布リポジトリ: `<home>/document/deepseek-harness/default-workspace/dsh-config-export`
 - 共通正本: `<home>/.agents`
 - 事故記録: `<home>/document/deepseek-harness/default-workspace/passkey-gateway/docs/dsh-typert-zod-missing-2026-11-29.md`
+
+### 検出結果の追補（イテレーション3）
+
+R1 で未確認としていた 4 ハーネスについて、ローカルの実在ファイルを再調査した。
+子エージェントの報告は親の Runtime Proof で照合した結果だけを採用する。
+
+#### antigravity
+
+- IDE 側は `<home>/.antigravity-ide/argv.json` と `extensions/extensions.json` の 2 ファイル。
+- CLI 側の `settings.json` は `model` / `toolPermission` / `trustedWorkspaces` の 3 キー。
+- 履歴は `history.jsonl` と `conversations/*.db`、`config` は `config.json` と
+  `projects/*.json`、`skills/.datacloud_skills_manifest`、`mcp_config.json.bak` に存在。
+- `<home>/.antigravitycli/` は通常ファイル 0 件で、
+  `<home>/.gemini/config/projects/` への symlink が 1 件のみ。
+- モデル・権限・スキル・MCP は設定断片あり。指示・エージェント/コマンド・
+  プラグインは実体未確認。IDE の extensions は VS Code 系で DSH と非互換。
+
+#### Cursor
+
+- グローバルの `.cursor/rules/` / `cli-config.json` / `hooks.json` は存在しない。
+- `.mdc` の条件付きルールはプロジェクト単位に実例があり、frontmatter は
+  `description` / `globs` / `alwaysApply` の 3 種。両方欠落時はスキル移行対象。
+- `skills-cursor/` は `.sync-manifest.json` 管理の内部領域で移行元にしない。
+- MCP は `projects/*/mcps/*/SERVER_METADATA.json` と `tools/*.json` に実在。
+- `.cursor/agents/` は空ディレクトリで実定義なし。スキル文書にはプロジェクト版が
+  ユーザー版より優先とあるが、ローカル実体は未確認。
+- 拡張機能・フックは DSH のプラグイン／検証ゲートへ直接変換しない。
+
+#### zcode / qoder
+
+- ホーム直下・`~/.config`・`~/.local/share` にインストール実体は未検出。
+- 間接情報として Serena 同梱 `contexts/zcode.yml`（ZCode / Z.ai）と
+  Zed レジストリの Qoder CLI エントリ（npx 配布、`--acp`）を確認。
+  いずれもインストール証拠ではない。
+- Devin ACP ログの qoder 行はレジストリ列挙のスキップ処理で有効化ではない。
+- 設定形式・配置場所・起動方式は未確認のまま、変換対象には含めない。
+
+#### 却下した子の指摘
+
+- `i3-r1-antigravity` は 2 パス不在・`indicator.xml` 実在・`settings.json` の
+  キーが `security` と報告した。親の確認では 4 パスすべて存在し、
+  `indicator.xml` は無く、キーは `model` / `toolPermission` / `trustedWorkspaces` だった。
+  実ファイルと一致しないため当該報告は全件却下した。
+
+### dsh-config-manager の試用境界
+
+- CLI 動詞は 9 語（`snapshots` / `restore` / `reinstall` / `sessions` /
+  `recover-stale-lock` / `verify` / `backup` / `web` / `import`）。
+  `export` / `migrate` / `sync` は GUI やツール層の機能で CLI 動詞ではない。
+- グローバル shim が無出力なのは直接実行判定が symlink を realpath 解決せず
+  `argv[1]` を比較するため。`node <pkg>/lib/cli/index.js` の直接実行で動作する。
+- オフライン backup はファイル系セクションのみ。`profiles` は対象外で、
+  DSH プロファイルは machine-local として扱う。
+- SecretScanner は機微フィールドの値を空文字へ置換しフィールド名は残す。
+  暗号化は scrypt (N=16384, r=8, p=1) と AES-256-GCM。
+- import は 30 種類の他エージェント設定を変換するが認証値は運ばない。
+  sync は 4 チャネルで既定は秘密を転送しない。
+- よって委譲範囲は設定断片の変換に限定し、プロファイル再現と秘密投入は
+  手動手順として残す。
+
+### 追補の検証と未解決点
+
+- 親は読み取り操作で実在パスとキーを確認し、子の主張と突き合わせた。
+- 外部 Web 調査は未実施。Qoder CLI の設定形式など一次情報確認が残る。
+- `r3-report` のコードフェンス付き出力と `r3-existing` のコンテキスト枯渇は
+  前回イテレーションで記録済み。今回の却下理由は上節に明記した。

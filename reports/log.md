@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 02:48 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に追補を追加。swarm R1 4 体で antigravity / Cursor / zcode / qoder /
+  dsh-config-manager を調査。子 1 体の誤指摘は親の Runtime Proof で却下。
 - 02:24 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   を追加。swarm-coding（完全無制限プロファイル、R1 8 体 / R2 4 体 / R3 3 体 / R4 3 体）で
   共通正本とアダプタ構成、5 分類×7 サーフェス対応表、runbook 10 ステップを整理。
