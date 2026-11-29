@@ -9,7 +9,7 @@ tags:
 generated:
   by: dsh (lead)
   at: "2026-11-17T20:08:58+09:00"
-status: current
+status: draft
 ---
 
 ## 進行中
@@ -33,7 +33,7 @@ status: current
 
 ## 完了
 
-- [x] fork の README 3 言語と配布元 URL を 1.0.20 / Seduce0068 に統一 — 2026-11-29
+- [x] fork の README 3 言語と配布元 URL を 1.0.20 / <account> に統一 — 2026-11-29
 - [x] README / USAGE に fork 固有の挙動を追記 — 2026-11-29
 - [x] DSH 起動トークンの抽出を journal 依存から脱却し fail-closed 提案を ADR に記録 — 2026-11-29
 - [x] 平文トークンの永続化を見直し（0600 + gitignore + ADR） — 2026-11-29

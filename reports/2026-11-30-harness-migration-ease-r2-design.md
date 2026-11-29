@@ -149,7 +149,8 @@ alpha は Node `^24.22.3 || >=26.13.1` を要求する。
 
 ## 再現性ギャップ
 
-配布リポジトリ `dsh-config-export` で確認された再現性ギャップは 8 件である。
+配布リポジトリ `dsh-config-export` の再現性ギャップは当初 8 件とされたが、
+追補後は下表のとおり 9 項目に整理されている。
 
 修正済み（今回のセッションで履歴書き換えと push まで完了）:
 
@@ -159,7 +160,7 @@ alpha は Node `^24.22.3 || >=26.13.1` を要求する。
 
 修正済み（イテレーション2 と round2 で実施）:
 
-- `tools/check-config.sh` に `--restored` モードを追加し、SAFETY の全 21 トークンを
+- `tools/check-config.sh` に `--restored` モードを追加し、プレースホルダ 41 トークンを
   検出対象に揃えた。Betterleaks はスクリプトではなく CI の final gate として運用する。
 
 未修正（うち対象が確定しているもの）:
@@ -167,6 +168,9 @@ alpha は Node `^24.22.3 || >=26.13.1` を要求する。
 - プロファイル `package.json` の `link:` / `file:` 依存とバージョン固定
 - `<home>` プレースホルダの展開一元化
 - ドキュメントの生成日・確認日の明記
+
+ここでいう `package.json` は配布リポジトリのプロファイルであり、
+TODO に記載された fork 側の絶対パス相対化・バージョン一本化とは対象が異なる。
 
 対象未確定のため今回の範囲外とするもの:
 
@@ -197,14 +201,16 @@ R2 バックログにあった `dsh-config-export/check-config.sh` は誤記で�
 
 | 項目 | 承認後にする事 | 今回してはいけない事 |
 | --- | --- | --- |
-| 上流 `SessionListRequest.cursor` 実装 | フォークし型・ハンドラ・クライアントを変更し PR を作成 | 上流コード変更・PR 作成 |
-| follow cursor 対応 | list 差分の実測後に cursor を追加 | 依存が未確定のまま実装 |
+| 上流 `SessionListRequest.cursor` 実装 | 不要（0.2.3-alpha.3 に既実装、後節参照） | 上流コード変更・PR 作成 |
+| follow cursor 対応 | 不要（`throughSeq` で再開可能、後節参照） | 依存が未確定のまま実装 |
 | force push / 履歴改変 | 対象と退避を確認してから実行 | 履歴書き換えの再実行 |
 | グローバル設定変更 | 共通正本を更新し同期手順を適用 | `~/.config` の直接変更 |
 | 外部送信 | 送信先とサニタイズ済み内容を確認 | レポート・計測結果の送信 |
 | 新規 MCP 有効化 | 能力増の影響をレビュー | `mcp.json` の `supported` 変更 |
+| `~/.agents/bin/check.sh` への 3 ゲート適用 | 提案版 `/tmp/check-proposed.sh` を正本へ適用 | 共通正本の無承認変更 |
+| 共有正本の未 push コミット反映 | 内容確認後に `origin/master` へ push | 外部送信・履歴書き換え |
 
-ここでいう cursor はセッション一覧のページネーションであり、
+ここでいう cursor はセッション一覧の差分読み取りであり、
 ハーネス Cursor の `.mdc` 条件付きルールとは無関係である。
 
 ## 検証ゲートと受け入れ条件
@@ -224,15 +230,7 @@ Betterleaks hit zero、実識別子が本文に含まれないことである。
 `r3-report` はコードフェンス付きで出力しスキーマに反したため「未実行」として扱い、
 原稿の一部のみを親が組み直した。`r3-existing` はコンテキスト枯渇で失敗し、親が直接レビューした。
 
-## 参照
-
-- [DSH / OpenCode プラグイン導入調査](2026-11-27-dsh-opencode-plugin-survey.md)
-- [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md)
-- [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md)
-- [DSH プラグイン導入時のホットリロード調査](2026-11-28-dsh-plugin-hot-reload.md)
-- 配布リポジトリ: `<home>/document/deepseek-harness/default-workspace/dsh-config-export`
-- 共通正本: `<home>/.agents`
-- 事故記録: `<home>/document/deepseek-harness/default-workspace/passkey-gateway/docs/dsh-typert-zod-missing-2026-11-29.md`
+## イテレーション追補
 
 ### 検出結果の追補（イテレーション3）
 
@@ -242,7 +240,8 @@ R1 で未確認としていた 4 ハーネスについて、ローカルの実�
 #### antigravity
 
 - IDE 側は `<home>/.antigravity-ide/argv.json` と `extensions/extensions.json` の 2 ファイル。
-- CLI 側の `settings.json` は `model` / `toolPermission` / `trustedWorkspaces` の 3 キー。
+- CLI 設定は `<home>/.gemini/antigravity-cli/settings.json` にあり、
+  `model` / `toolPermission` / `trustedWorkspaces` の 3 キーを持つ。
 - 履歴は `history.jsonl` と `conversations/*.db`、`config` は `config.json` と
   `projects/*.json`、`skills/.datacloud_skills_manifest`、`mcp_config.json.bak` に存在。
 - `<home>/.antigravitycli/` は通常ファイル 0 件で、
@@ -551,7 +550,7 @@ TODO は「提案・検証済み、適用は承認待ち」として残す。
 
 `<home>/.agents` は git リポジトリで、HEAD `7ce4f77`（2026-11-28、
 `references/skills-policy.md` の 2 行追加）が origin/master より 1 コミット先行している。
-本次セッションの変更ではなく、push は行っていない。
+今回のセッションの変更ではなく、push は行っていない。
 
 新しい環境で共有正本を clone すると当該ルールが欠けるため、
 移行手順では「共有正本の HEAD と origin/master の一致確認」をゲートに含める。
@@ -594,3 +593,16 @@ push は外部送信を伴うため承認待ちとして扱う。
 - 同一ホスト・同一セッション数でコールド／ウォームを2回ずつ測り、
   比のみ比較する。取得できない値は「未確認」と書き推測しない。
 - 本計測では rename と title イベントの seq 競合は検証しない（別課題）。
+
+フェーズ呼称について: 「イテレーション1〜9」は当初の連続実行、
+「goal round2〜5」はゴール自動継続ラウンドであり、時系列は後者が後である。
+
+## 参照
+
+- [DSH / OpenCode プラグイン導入調査](2026-11-27-dsh-opencode-plugin-survey.md)
+- [DSH の接続方式・Web/TUI の軽量性・スマホ接続の調査](2026-11-29-dsh-connection-architecture.md)
+- [DSH の TUI 核・Zed ACP・Web 2 インスタンス統合の影響範囲調査](2026-11-29-dsh-acp-tui-consolidation-impact.md)
+- [DSH プラグイン導入時のホットリロード調査](2026-11-28-dsh-plugin-hot-reload.md)
+- 配布リポジトリ: `<home>/document/deepseek-harness/default-workspace/dsh-config-export`
+- 共通正本: `<home>/.agents`
+- 事故記録: `<home>/document/deepseek-harness/default-workspace/passkey-gateway/docs/dsh-typert-zod-missing-2026-11-29.md`
