@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 04:00 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  を訂正（Betterleaks は CI gate、deepai は独立設定なし、Cursor skills は実体なし）
+  し、todo-discovery の新規バックログ 6 件を追記。
 - 03:50 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に隔離 DSH_HOME での backup/import 検証を追記。CLI backup は 59 entries で
   verify OK、antigravity import は MCP 4 件を生成し verify OK。

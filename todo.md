@@ -24,8 +24,9 @@ status: current
 
 ### 優先度: 中
 
-- [x] dsh-config-export の再現性ギャップを処理（`<home>` 文脈別展開とローカル依存を文書化、`tools/check-config.sh` に `--restored` 追加） — 2026-11-30
-- [x] `dsh-config-manager` の export/import を隔離環境で検証し、generator 委譲の可否を確定 — 2026-11-30（ランタイム分区の GUI export は手動で残る）
+- [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock・references の 3 ゲートを追加（正本変更の適用は承認要） — 2026-11-30
+- [ ] 移行 runbook に MCP 解決レイヤとプロバイダ再計算手順を追記 — 2026-11-30
+- [ ] DSH / opencode の通知イベント対応表を作成（値はプレースホルダのみ） — 2026-11-30
 
 ### 優先度: 低
 
@@ -78,6 +79,9 @@ status: current
 - [x] `dsh-config-manager` の読み取り系コマンドを実機試用し結果を記録 — 2026-11-30
 - [x] 先描画ハックの副作用レビューを読み取り専用で実施（修正は上流 PR のため承認要） — 2026-11-30
 - [x] dsh / opencode / cursor / antigravity / qoder / zcode / deepai の import 可能性を dry-run で実測 — 2026-11-30
+- [x] `dsh-config-manager` の export/import を隔離環境で検証し、generator 委譲の可否を確定 — 2026-11-30（ランタイム分区の GUI export は手動で残る）
+- [x] 配布リポジトリのプレースホルダ一覧と CI 構文チェックを補強 — 2026-11-30
+- [x] todo-discovery で新規バックログ 6 件を発掘しレポートへ記録 — 2026-11-30
 
 ## メモ
 

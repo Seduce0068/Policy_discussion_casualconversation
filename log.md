@@ -19,6 +19,8 @@
   プロファイル切替/再起動が必要なため実行せず、承認待ちとして記録。
 - 03:50 - 隔離 DSH_HOME で dcm backup / verify / import を実証。generator
   委譲の範囲をファイル系分区と antigravity MCP と確定し、TODO を更新。
+- 04:00 - todo-discovery で新規タスクを発掘しレポートを訂正。配布リポジトリの
+  プレースホルダ検査・CI 構文チェック・実行権限も補強して push 済み。
 
 ## 2026-11-27
 
