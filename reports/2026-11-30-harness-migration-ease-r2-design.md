@@ -41,7 +41,7 @@ R1 のローカル検出結果を下表にまとめる。検出できなかっ�
 | opencode | `instructions` で共通正本を参照。`mcp` は生成領域、`permissions` は順序付き | なし |
 | cursor | `SKILL.md` 互換スキル 18 個と `.sync-manifest.json` を確認 | グローバル rules と設定実体 |
 | antigravity | IDE の `argv.json` / `extensions/` と CLI の `settings.json` を確認 | 7 サーフェスとの対応 |
-| deepai | opencode の OpenAI 互換プロバイダとして登録 | 独立ハーネス設定の有無 |
+| deepai | opencode の OpenAI 互換プロバイダとして登録（キーファイルと provider 定義のみ） | なし（ローカル実証） |
 | zcode | ローカルで未検出 | 設定形式・配置場所・起動方式 |
 | qoder | ローカルで未検出 | 設定形式・配置場所・起動方式 |
 
@@ -157,16 +157,21 @@ alpha は Node `^24.22.3 || >=26.13.1` を要求する。
 - `tools/install.sh` の新規追加と dry-run / alpha 注意書き
 - Betterleaks allowlist の fingerprint 再生成
 
+修正済み（イテレーション2 と round2 で実施）:
+
+- `tools/check-config.sh` に `--restored` モードを追加し、SAFETY の全 21 トークンを
+  検出対象に揃えた。Betterleaks はスクリプトではなく CI の final gate として運用する。
+
 未修正（うち対象が確定しているもの）:
 
 - プロファイル `package.json` の `link:` / `file:` 依存とバージョン固定
 - `<home>` プレースホルダの展開一元化
-- `tools/check-config.sh` への restore readiness と Betterleaks ゲート追加
 - ドキュメントの生成日・確認日の明記
 
 対象未確定のため今回の範囲外とするもの:
 
-- `workspace.json` の和集合（配布リポジトリ内に該当ファイルがなく、対象パスが未特定）
+- `workspace.json` の和集合（2026-11-30 に配布リポジトリ配下を探索したが 0 件で、
+  対象パスは未特定）
 - スタイル formatter（対象拡張子とツールが未定義）
 
 R2 バックログにあった `dsh-config-export/check-config.sh` は誤記である。
@@ -252,8 +257,8 @@ R1 で未確認としていた 4 ハーネスについて、ローカルの実�
   `description` / `globs` / `alwaysApply` の 3 種。両方欠落時はスキル移行対象。
 - `skills-cursor/` は `.sync-manifest.json` 管理の内部領域で移行元にしない。
 - MCP は `projects/*/mcps/*/SERVER_METADATA.json` と `tools/*.json` に実在。
-- `.cursor/agents/` は空ディレクトリで実定義なし。スキル文書にはプロジェクト版が
-  ユーザー版より優先とあるが、ローカル実体は未確認。
+- `.cursor/agents/` は空ディレクトリで実定義なし。`.cursor/skills/` にも SKILL.md は無く、
+  優先順位はスキル文書上の一次情報のみ（ローカル実体なし）。
 - 拡張機能・フックは DSH のプラグイン／検証ゲートへ直接変換しない。
 
 #### zcode / qoder
@@ -461,3 +466,35 @@ GUI export を実行するにはプロファイル切替またはサービス再
 対象はファイル系分区と antigravity の MCP 定義に限られる。
 DSH / opencode / cursor の会話・設定や qoder / zcode の変換は自前マッピングが必要で、
 設定群の GUI export は引き続き手動手順として残す。
+
+### 追加発掘タスクとローカル事実の確定（goal round2）
+
+swarm-todo-discovery 相当の R1 3 体で新規タスクを発掘した。
+
+確定したローカル事実:
+
+- `<home>/.agents/hooks/hooks.json` は存在しない `scripts/track-telemetry.sh` と
+  `.ps1` を参照する。hooks 配下は README と JSON のみで、有効化すると即失敗するため
+  移行対象外として扱う。
+- 事故ドキュメントの復旧手順どおり `zod@4.6.6` がグローバルに導入済み。
+  動的再現は未実施で、事後状態の静的確認のみ。
+- `.agent-bridge` の対象は参照ドキュメント上 dsh / opencode / Zed のみ。
+  新規ハーネスは「未記載」であり、未対応と断定しない。
+
+新規バックログ（承認不要・今回は起票のみ）:
+
+1. `<home>/.agents/bin/check.sh` に hooks 参照先・skill-lock 対応・references 導線の
+   3 ゲートを追加（正本の変更を伴うため適用は承認要）。
+2. Cursor の `sync-manifest` を監査対象外とし、`<home>/.agents/.skill-lock.json` を
+   唯一の出典とする変換ルールを runbook に明記する。
+3. opencode のマルチプラットフォーム MCP 解決レイヤ（`mcp-paths.cjs`）を
+   「実行環境アダプタ」として runbook に列挙する。
+4. プロバイダ移行チェックリストに `{file:}` 参照の再配置、machine 由来ヘッダの
+   再計算、ハードコード絶対ログパスのパラメータ化を追加する。
+5. DSH と opencode の通知イベント対応表を 4 イベント以上で作成する。
+   値はプレースホルダのみとし実値を出力しない。
+6. zcode / qoder の設定パス存在チェックを PlatformDetector に追加し、
+   未検出時スキップを自動化する。
+
+承認要（今回は未実施）: Gemini 権限の二重構造変換、2 ホームの preset 検査と
+統合判断、`tools/export-instructions.sh` の push 先変更、上流 PR 群。
