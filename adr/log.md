@@ -1,5 +1,10 @@
 # ADR 更新履歴
 
+## 2026-11-30
+
+- 04:25 - [ADR-003 ハーネス移行容易化の共通正本・アダプタ構成](ADR-003-harness-migration-ease.md)
+  を追加。7 ハーネスの設定移行を共通正本・3 分離・既存ツール委譲で実現する設計決定を記録。
+
 ## 2026-10-28
 
 - 18:30 - [ADR-002 Spring Boot + Doma 3 への移行と Excel 設計書の Markdown 化](ADR-002-spring-boot-doma3-excel-to-markdown.md) を更新。
