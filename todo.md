@@ -74,6 +74,7 @@ status: current
 - [x] Harness 移行容易化 R2 設計レポートを追加（swarm-coding 完全無制限プロファイル） — 2026-11-30
 - [x] dsh-config-export の再現性ギャップを文書化し check-config.sh に --restored を追加 — 2026-11-30
 - [x] 新興ハーネス検出結果と dsh-config-manager の試用境界をレポートへ追補 — 2026-11-30
+- [x] Qoder / ZCode / Antigravity の一次情報を確認し移行レポートへ反映 — 2026-11-30
 
 ## メモ
 
