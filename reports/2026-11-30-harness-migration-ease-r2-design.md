@@ -394,3 +394,35 @@ MCP Firefox で DSH Web GUI（バージョン表示 `0.2.3-alpha.3`）の設定�
 結論として読み取り系コマンドは実機で動作する。
 設定の export/import は GUI 経路が必要で、generator 委譲の可否を確定するには
 GUI export の実施が前提となる。
+
+### 先描画ハック副作用レビュー（イテレーション7）
+
+上流へ持ち込む前に、読み取り専用で先描画関連コードをレビューした。
+親は根拠行を実コードで確認し、コード構造と推測される副作用を分離する。
+
+確定できたコード構造:
+
+- `dsh-api-session-controller/src/client/sessions/session.ts:399-404` は
+  rename 応答直後に `projections.apply('title', ..., seq)` を実行する。
+- `dsh-api-session-controller/src/client/sessions/projection-store.ts:159-165` は
+  higher-seq-wins で、古い seq のフレームを捨てる。
+- `dsh-session-title/src/normalize.ts:41-45` は `Buffer.byteLength` に依存し、
+  Node 外のランタイムへ持ち込むと動作しない。
+- `dsh-client-hmr/src/client/index.ts:88-110` はフレーム適用を await せず、
+  未知の increment を黙って無視する。
+- `dsh-client-ui-chat/src/client/chat/ChatView.tsx:254-258` は
+  openState エラー時にエラー表示を追加するだけで transcript をクリアしない。
+- `dsh-client-ui-renderer/src/client/renderer.ts:20-34` は boot DOM を
+  `useLayoutEffect` まで保持する。
+
+仮説（実行時挙動は未検証）:
+
+- rename の先描画 seq と provider の title イベント seq が競合すると、
+  ユーザー命名が LLM タイトルへ戻る可能性がある。
+- フォールバックタイトルが provider 完了まで残り、低品質タイトルが固定化する可能性。
+- HMR で `streamRef` の状態が残ると、ストリーミング本文の二重表示が起きる可能性。
+- オープンエラー後の旧 transcript と新ストリームが混在する可能性。
+
+今回はコードを変更していない。修正には上流 PR が必要で承認要とする。
+`i7-r1-list` は JSON 本体が届かず要約のみだったため、その主張は
+親が該当コードを直接読んで確認した範囲だけを参考情報として扱った。
