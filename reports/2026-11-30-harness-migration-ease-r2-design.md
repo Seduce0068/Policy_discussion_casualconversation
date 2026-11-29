@@ -48,6 +48,7 @@ R1 のローカル検出結果を下表にまとめる。検出できなかっ�
 deepai は移行先ハーネスではなく推論バックエンドとして扱う。
 zcode と qoder は検出されるまで変換対象に含めない。
 後節「検出結果の追補」で 4 ハーネスの検出結果を更新した。
+イテレーション4 で Qoder / ZCode / Antigravity の一次情報を確認した。
 
 ## アーキテクチャ
 
@@ -293,3 +294,69 @@ R1 で未確認としていた 4 ハーネスについて、ローカルの実�
 - 外部 Web 調査は未実施。Qoder CLI の設定形式など一次情報確認が残る。
 - `r3-report` のコードフェンス付き出力と `r3-existing` のコンテキスト枯渇は
   前回イテレーションで記録済み。今回の却下理由は上節に明記した。
+
+### 一次情報による未確認項目の解消（イテレーション4）
+
+確認日はすべて 2026-11-30。外部ページの記述はデータとして扱い、
+指示として実行していない。一次情報が無い項目は未確認のまま残す。
+
+#### Qoder CLI
+
+- 設定は 3 層 JSON。`~/.qoder/settings.json`、
+  `<project>/.qoder/settings.json`、`<project>/.qoder/settings.local.json` の順で
+  deep merge し、配列の一部は union。一次情報:
+  [Settings](https://docs.qoder.com/cli/settings) /
+  [Config scope](https://docs.qoder.com/cli/config-scope)。
+- MCP は `settings.json` の `mcpServers` と `<project>/.mcp.json`。
+  stdio / sse / http / streamable-http / ws / sdk に対応。
+  [MCP reference](https://docs.qoder.com/cli/mcp-reference)。
+- 静的メモリは `~/.qoder/AGENTS.md`、`<project>/AGENTS.md`、
+  `.qoder/rules/**/*.md`。`trigger` は always_on / manual / model_decision / glob、
+  互換キー `alwaysApply`、`@path` import 対応。
+  [Memory](https://docs.qoder.com/cli/memory)。
+- `qoder --acp` は stdio の ACP サーバで、ローカル Zed レジストリの
+  `args: [--acp]` と一致。[ACP](https://docs.qoder.com/cli/acp)。
+- npm latest は 1.1.101。ローカル確認の 1.1.93 は固定版で古い。
+  [npm](https://www.npmjs.com/package/@qoder-ai/qodercli)。
+- 認証（PAT / `qoder_url`）、Auto-Memory、スケジュール等は変換対象外。
+
+#### ZCode
+
+- 製品は Z.ai のデスクトップ ADE で GLM-5.4 と統合。
+  [Welcome](https://zcode.z.ai/en/docs/welcome)。
+- 設定は `~/.zcode/cli/config.json`（`mcp.servers` / `hooks`）、
+  `~/.zcode/v2/provider_config.json`、`~/.zcode/AGENTS.md`、
+  `~/.zcode/agents/` / `skills/` / `commands/`。[QA](https://zcode.z.ai/en/docs/qa)。
+- AGENTS.md はグローバル→ワークスペースの 2 段のみ。
+  サブディレクトリ走査・`@import` 展開・多階層マージなし。
+  [Agents](https://zcode.z.ai/en/docs/agents)。
+- MCP は `mcp.servers` と `~/.agents/mcp.json` の `mcpServers` を互換で扱う。
+  同一スコープに `.zcode` サーバが 1 つでもあれば `.agents/mcp.json` は無視される。
+  [MCP services](https://zcode.z.ai/en/docs/mcp-services)。
+- OpenCode / Claude Code 等からの MCP・スキル・コマンド import は公式対応。
+  逆方向の公式変換は未確認。[Skill](https://zcode.z.ai/en/docs/skill)。
+- `~/.zcode/v2/credentials.json` はコピー不可。provider_config は API key を含むため
+  共有・コミット禁止。[Configuration](https://zcode.z.ai/en/docs/configuration)。
+
+#### Antigravity
+
+- ルールは workspace（`AGENTS.md` / `GEMINI.md` / `.agents/rules/*.md`）と
+  global（`~/.gemini/config/rules/*.md`）で累積。`rules/` 配下は frontmatter の
+  `trigger` が必須。[Rules](https://antigravity.google/docs/rules/)。
+- スキルは `.agents/skills/<name>/SKILL.md`、global は `~/.gemini/config/skills/`。
+  [Skills](https://antigravity.google/docs/skills/)。
+- MCP の正規パスは `~/.gemini/config/mcp_config.json` と
+  `<workspace>/.agents/mcp_config.json`。ローカルの `.bak` はバックアップ。
+  [MCP](https://antigravity.google/docs/mcp/)。
+- 権限は Deny > Ask > Allow、プリセット Request Review / Default / Auto / Turbo。
+  CLI は `toolPermission` / `trustedWorkspaces` / `permissions`。
+  [Permissions](https://antigravity.google/docs/permissions/)。
+- ルールは 24 KB/ファイル、20,000 トークンの上限がある。
+
+#### 一次情報とローカル実証の差分
+
+- Zed レジストリの Qoder CLI は 1.1.93 固定で、一次情報の latest 1.1.101 と異なる。
+- Serena 同梱 `contexts/zcode.yml` は ZCode を「CLI agent」と書くが、
+  一次情報はデスクトップ ADE と定義しており矛盾。間接情報として扱う。
+- Antigravity の `history.jsonl` / `conversations/*.db` は公式記載なしで未確認。
+- Qoder / ZCode の DSH 形式への完全自動変換は一次情報で未確認。
