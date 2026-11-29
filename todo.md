@@ -25,7 +25,7 @@ status: current
 ### 優先度: 中
 
 - [ ] dsh-config-export の再現性ギャップを修正（profile `package.json` / `<home>` 展開 / `tools/check-config.sh` ゲート） — 2026-11-30
-- [ ] `dsh-config-manager` の GUI export を実施し、export/import と generator 委譲の可否を確定 — 2026-11-30
+- [ ] `dsh-config-manager` の GUI export を実施し、export/import と generator 委譲の可否を確定 — 2026-11-30（要ユーザー承認: web プロファイル未導入、プロファイル切替/再起動が必要）
 
 ### 優先度: 低
 

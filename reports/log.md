@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 03:45 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に残タスクを追記。`dcm backup --dry-run` は収集対象なしで exit 1、
+  web プロファイルの GUI にも dsh-config-manager が無く、GUI export は承認待ち。
 - 03:40 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に先描画ハックの副作用レビューを追記。3 観点の並列レビューから、
   実コードで確認した構造と未検証の副作用仮説を分離して記録。
