@@ -26,7 +26,6 @@ status: current
 
 - [ ] dsh-config-export の再現性ギャップを修正（profile `package.json` / `<home>` 展開 / `tools/check-config.sh` ゲート） — 2026-11-30
 - [ ] `dsh-config-manager` の trial プロファイル試用記録を文書化し、generator 委譲の可否を確定 — 2026-11-30
-- [ ] ローディング UX 設定改善（session titles / `modelsMaxAgeMs` / connection recovery）を GUI 実測で検証 — 2026-11-30
 
 ### 優先度: 低
 
@@ -75,6 +74,7 @@ status: current
 - [x] dsh-config-export の再現性ギャップを文書化し check-config.sh に --restored を追加 — 2026-11-30
 - [x] 新興ハーネス検出結果と dsh-config-manager の試用境界をレポートへ追補 — 2026-11-30
 - [x] Qoder / ZCode / Antigravity の一次情報を確認し移行レポートへ反映 — 2026-11-30
+- [x] ローディング UX 設定改善を GUI・設定ファイルで検証（該当キーなし、適用不可と判定） — 2026-11-30
 
 ## メモ
 

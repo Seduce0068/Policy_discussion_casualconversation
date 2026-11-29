@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 03:30 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に GUI 検証結果を追記。Firefox MCP で DSH Web GUI の「一般」/「モデル」タブを確認し、
+  session titles / `modelsMaxAgeMs` / connection recovery の設定項目が無いことを記録。
 - 03:20 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に一次情報の調査結果を追記。Qoder / ZCode / Antigravity の設定・MCP・
   ルール・権限を公式ドキュメントで確認し、ローカル実証との差分を記録。
