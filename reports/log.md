@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- 03:40 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
+  に先描画ハックの副作用レビューを追記。3 観点の並列レビューから、
+  実コードで確認した構造と未検証の副作用仮説を分離して記録。
 - 03:35 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
   に dsh-config-manager の実機試用結果を追記。直接実行でヘルプ表示を確認し、
   `verify` は export 未実施で exit 1、`sessions doctor` は 2000 件すべて正常。
