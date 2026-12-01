@@ -520,3 +520,145 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 - R4: 2 系統（認証・TLS / 回線・ドメイン）で敵対的検証。HR02 のフィルタモード初期値
   「拒否」と eu.org の待ち時間について、R2 の記述を訂正済み。
 - 子エージェントは読み取り専用。ローカル事実は親が `ss` / `docker` / `sqlite3` / `tailscale` で再確認した。
+
+## 付録: 確認コマンド集
+
+確認は「現状把握 → 到達試験 → 切替前 → 切替後」の 4 段で行う。すべて bash。
+A〜B は読み取りと一時ユニットのみで、既存設定は変更しない。B は終了時に停止まで実行する。
+
+### A. 現状把握（読み取りのみ）
+
+```bash
+# A-1 Tailscale が何を公開しているか
+tailscale status | head -5
+tailscale serve status
+
+# A-2 待受ポート（DSH / Pocket ID / oauth2-proxy / Caddy）
+ss -tlnp | grep -E ':(3080|3081|14111|1418[0-3]|1444[35]|1888[89]|1889[01])\b'
+
+# A-3 DSH の起動引数（trusted-host / public-url の現値）
+ps aux | grep '[d]sh web'
+
+# A-4 旧ホスト名の依存箇所（稼働ファイルのみ）
+grep -rIl --exclude-dir=node_modules \
+  '<host>.<tailnet>.ts.net' \
+  ~/.config/systemd/user ~/.local/bin \
+  ~/document/deepseek-harness/default-workspace/passkey-gateway \
+  | grep -v -E '\.bak|presession|presec|webpre|\.log$' | wc -l
+```
+
+### B. IPv6 到達試験（案 A の可否判定）
+
+```bash
+# B-1 公開に使う安定アドレス（mngtmpaddr 側。temporary は使わない）
+ADDR=$(ip -6 addr show dev enp4s0 scope global \
+  | awk '/inet6/ && /mngtmpaddr/ {sub(/\/64/,"",$2); print $2; exit}')
+echo "http://[$ADDR]:18443/"
+
+# B-2 応答者を起動（18443。tailscale が使う 8443 とは衝突しない）
+cat > /tmp/v6test.py <<'PY'
+import http.server, socketserver, socket, sys
+
+ADDR, PORT = sys.argv[1], int(sys.argv[2])
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Length', '2')
+        self.end_headers()
+        self.wfile.write(b'OK')
+
+    def log_message(self, *args):
+        pass
+
+class S(socketserver.TCPServer):
+    address_family = socket.AF_INET6
+
+with S((ADDR, PORT), H) as srv:
+    srv.serve_forever()
+PY
+sudo systemd-run --unit=v6test --property=Restart=no \
+  /usr/bin/python3 /tmp/v6test.py "$ADDR" 18443
+
+# B-3 待受確認（[240a:...]:18443 が出れば OK）
+ss -ltn6 | grep 18443
+
+# B-4 パケット観測（別ターミナルで動かしたまま、スマホから B-1 の URL を開く）
+sudo tcpdump -ni any 'ip6 and tcp port 18443'
+```
+
+```bash
+# B-5 判定後の停止（必ず実行）
+sudo systemctl stop v6test && sudo systemctl reset-failed v6test
+rm -f /tmp/v6test.py
+```
+
+スマホは Wi-Fi を切り、<https://test-ipv6.com/> で IPv6 が付いたことを確認してから
+B-1 の URL を開く。ローカル curl は AdGuard の透過プロキシが自己宛接続を横取りして
+RST になるため、判定には使わない（§6 Phase 0 の注記を参照）。
+
+### C. HR02 の設定（到達しなかった場合のみ）
+
+1. 同一 LAN から <http://192.168.128.1> を開く。
+2. 設定 > LAN設定 > ファイアウォール を開く。
+3. IPアドレスフィルタリングを「有効」、フィルターモードを「許可」にする。
+4. 先に LAN→WAN の OUT 許可ルールを作る（許可モードでは一覧外が全て落ちるため）。
+5. IN 許可を追加する: IP タイプ IPv6、方向 IN、宛先に B-1 のアドレス、
+   ポートは試験用 18443（本番は 443）。
+6. B を再試験する。通ったら 443 でも同じ手順で確認する。
+
+### D. 切替前の確認
+
+```bash
+# D-1 Pocket ID の現 issuer とエンドポイント
+curl -s http://127.0.0.1:14111/.well-known/openid-configuration \
+  | python3 -m json.tool | grep -E 'issuer|authorization_endpoint|jwks_uri'
+
+# D-2 DB の件数（users / passkeys / OIDC クライアント）
+python3 - <<'PY'
+import sqlite3
+
+p = ('/home/<user>/document/deepseek-harness/default-workspace/'
+     'passkey-gateway/register/data/pocket-id.db')
+con = sqlite3.connect(f'file:{p}?mode=ro', uri=True)
+for table in ('users', 'webauthn_credentials', 'oidc_clients'):
+    print(table, con.execute(f'select count(*) from {table}').fetchone()[0])
+PY
+
+# D-3 整合スナップショット（WAL を含む。cp は不可）
+python3 - <<'PY'
+import datetime, sqlite3
+
+src = ('/home/<user>/document/deepseek-harness/default-workspace/'
+       'passkey-gateway/register/data/pocket-id.db')
+dst = f"/home/<user>/pocket-id-backup-{datetime.datetime.now():%Y%m%d-%H%M}.db"
+con = sqlite3.connect(f'file:{src}?mode=ro', uri=True)
+con.execute(f"VACUUM INTO '{dst}'")
+print(dst)
+PY
+```
+
+`ENCRYPTION_KEY` とセットで保管する（鍵がないと復元できない）。
+
+### E. 切替後の確認
+
+```bash
+ZONE=example.org   # 実際のゾーン名に置換
+
+# E-1 issuer が新ホストになったか
+curl -s "https://id.$ZONE/.well-known/openid-configuration" \
+  | python3 -m json.tool | grep issuer
+
+# E-2 各入口の HTTP 応答（5xx でないこと）
+for u in "https://dsh.$ZONE/" "https://dsh.$ZONE:8445/"; do
+  printf '%s -> ' "$u"
+  curl -s -o /dev/null -w '%{http_code}\n' "$u"
+done
+
+# E-3 証明書の SAN と有効期限
+echo | openssl s_client -connect "dsh.$ZONE:443" -servername "dsh.$ZONE" 2>/dev/null \
+  | openssl x509 -noout -subject -dates
+
+# E-4 ログに起動トークンが残っていないか（0 が期待値）
+sudo journalctl -u caddy --since '10 min ago' 2>/dev/null | grep -c 'token='
+```
