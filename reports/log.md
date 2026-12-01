@@ -2,6 +2,10 @@
 
 ## 2026-12-02
 
+- 02:12 - [DSH 公開を 0 円で行うための無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md)
+  を追加。無料トンネル・無料サブドメイン・無料 VPS・無料 TLS を比較し、0 円で成立する
+  pp.ua + Cloudflare Tunnel / Tailscale Funnel / zrok と、それぞれの隠れコストを整理。
+  あわせて脱却設計レポートから導線を追加。
 - 01:35 - [DSH の Tailscale 脱却設計](2026-12-02-dsh-tailscale-exit-design.md) を追加。
   現行構成の実測、依存箇所の棚卸し、IPv6 直公開 / Cloudflare Tunnel / 無料トンネルの比較、
   パスキー再登録を含む移行手順とセキュリティ受入基準を整理。設定変更・Tailscale 停止は未実施。
