@@ -1,5 +1,11 @@
 # レポート更新履歴
 
+## 2026-12-02
+
+- 01:35 - [DSH の Tailscale 脱却設計](2026-12-02-dsh-tailscale-exit-design.md) を追加。
+  現行構成の実測、依存箇所の棚卸し、IPv6 直公開 / Cloudflare Tunnel / 無料トンネルの比較、
+  パスキー再登録を含む移行手順とセキュリティ受入基準を整理。設定変更・Tailscale 停止は未実施。
+
 ## 2026-11-30
 
 - 04:35 - [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md)
