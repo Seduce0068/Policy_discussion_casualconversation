@@ -342,19 +342,36 @@ ingress:
 ### Phase 0: 実測と下準備（変更なし）
 
 1. IPv6 到達試験（案 A の可否判定）。ホスト側に期間限定の応答者を立て、外部から叩く。
+   **Tailscale 稼働中は 8443 が使えない**（`tailscaled` が tailnet アドレスで待受しており、
+   `[::]:8443` は `EADDRINUSE` になる）。試験は 18443 など空きポートで行い、
+   実運用の 443 は `tailscale serve reset` 後に使う。
 
 ```bash
-# ホスト: 固定文字列を返すだけの最小応答者（ファイルを晒さない）
-sudo systemd-run --unit=v6test --property=Restart=no \
-  /usr/bin/socat TCP6-LISTEN:8443,reuseaddr,fork \
-  SYSTEM:'/usr/bin/printf "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK"'
-sudo tcpdump -ni any 'ip6 and tcp port 8443'
+# ホスト: 固定応答を返す最小サーバー（ファイルを晒さない）
+cat > /tmp/v6test.py <<'PY'
+import http.server, socketserver, socket
+ADDR = ('2001:db8:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx', 18443)  # 安定アドレス（mngtmpaddr 側）
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.send_header('Content-Length', '2')
+        self.end_headers(); self.wfile.write(b'OK')
+    def log_message(self, *a): pass
+class S(socketserver.TCPServer):
+    address_family = socket.AF_INET6
+S(ADDR, H).serve_forever()
+PY
+sudo systemd-run --unit=v6test --property=Restart=no /usr/bin/python3 /tmp/v6test.py
+sudo tcpdump -ni any 'ip6 and tcp port 18443'   # 別ターミナルで
 ```
 
 ```bash
 # 外部（スマホの Termux 等、Wi-Fi を切った状態）
-curl -6 -g -v --connect-timeout 5 'http://[2001:db8:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx]:8443/'
+curl -6 -g -v --connect-timeout 5 'http://[2001:db8:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx]:18443/'
 ```
+
+注意: このホスト自身から自分のグローバル IPv6 へ接続すると、AdGuard の透過プロキシが
+自己宛の接続を横取りして RST を返すことがある（`[::1]` では 200 を確認済み）。
+**ローカル curl の失敗は「外部から到達不能」の証拠にならない**。判定は必ず外部視点で行う。
 
 1. 判定は `tcp6.ping.pe` と `portchecker.cc` の 2 視点で 3 回ずつ。
    `open` なら経路成立、`closed`（RST）ならホスト側の問題、`filtered` なら

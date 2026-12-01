@@ -5,6 +5,9 @@
 - 01:35 - [DSH の Tailscale 脱却設計](2026-12-02-dsh-tailscale-exit-design.md) を追加。
   現行構成の実測、依存箇所の棚卸し、IPv6 直公開 / Cloudflare Tunnel / 無料トンネルの比較、
   パスキー再登録を含む移行手順とセキュリティ受入基準を整理。設定変更・Tailscale 停止は未実施。
+- 01:33 - 同レポートの Phase 0 を実機の結果で訂正。Tailscale 稼働中は 8443 が使えず
+  `EADDRINUSE` になるため試験ポートを 18443 に変更し、自己宛接続が AdGuard 透過プロキシで
+  RST になる注意を追記。
 
 ## 2026-11-30
 
