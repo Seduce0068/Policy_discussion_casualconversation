@@ -162,6 +162,10 @@ status: draft
 | E Tailscale Funnel | 0 円 | 不要 | ○ | **不要** | 低 | なし |
 | F Headscale | VPS 代 | 不要 | △ | 再登録 | 高 | 部分 |
 
+費用を 0 円に固定したい場合の具体的な候補（pp.ua + Cloudflare Tunnel、Funnel、
+zrok、Oracle Always Free）と隠れコストは
+[無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md) に整理した。
+
 ## 4. 推奨と決定木
 
 ```text
