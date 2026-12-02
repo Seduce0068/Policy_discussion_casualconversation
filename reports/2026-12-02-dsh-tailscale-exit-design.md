@@ -585,6 +585,56 @@ Tailscale を撤去した後は「Tunnel 構成のまま直す」と「Tailscale
 （復元＝ロックアウト）、`http://id.serpent.pp.ua/` が 200 を返すこと、30 日 Cookie が IdP の 12h
 セッションを超えて生き残ることの 3 点。
 
+## 12. 追加改善（2026-12-02 夜）
+
+クロスレビューの高優先度のうち、CLI から実行できるものを処理した。
+
+### セキュリティ更新
+
+- Pocket ID を `v2.19.2` → `v2.19.3`（digest 固定）。依存脆弱性修正を含むパッチ版。
+  更新後に DB `integrity_check=ok`・ユーザー 1・パスキー 2 本・OIDC 遷移を確認した。
+
+### 退役（死んだ経路の削除）
+
+公開は `app`（DSH）と `id`（Pocket ID）の 2 ホストのみで、以下は到達不能または 3081 と重複していた。
+
+| 退役対象 | 理由 |
+| --- | --- |
+| `:18888`（/trial の web ゲート） | IdP に callback 未登録・3080 が Host を信頼せず 403・起動トークン非注入の三重死 |
+| `:18890`（443 web ゲート） | 旧 Tailscale Serve `/` の受け皿。現在の app `/` は 14445→18889→3081 |
+| `:18891`（opencode ゲート） | 公開手段だった `tailscale serve --https=8446` が消滅。Cloudflare は 8446 を中継しない |
+| oauth2-proxy ×3（14180/14182/14183） | 上記ゲート専用。`oauth2-proxy-agent`(14181) のみ残す |
+| 14443 の `/oauth2/*` と `/trial*` | 14180 行きのハンドラ。`id` は Pocket ID 専用オリジンに整理 |
+
+結果、待受は `14181 / 14443 / 14445 / 18889` のみ、`ts.net` 参照は稼働設定から 0 件。
+
+### 監視
+
+- `health-report.sh`: user unit の failed（`dsh-*` allowlist）、DSH `:3081` と `:14183` の直接検査、
+  advisory の最終ブロック走査（`tail -n1` が high を見逃していた）、バックアップ鮮度を 30h/54h に、
+  cloudflared の**現在の**接続数を metrics で判定、`000000` バグの修正
+- `watchdog.sh`: 退役ポートの検査を削除、診断行から旧ホストを除去
+- `cloudflared.service`: `--metrics 127.0.0.1:20242` を固定
+- 通知: `~/.local/bin/dsh-notify.sh` + `dsh-notify@.service`。`OnFailure=` を
+  `dsh-backup-offsite` / `dsh-security-scan` / `dsh-health-report` / `dsh-passkey-watchdog` に接続。
+  health-report は fail>0 または WARN 3 件以上で日次ダイジェストを送る（topic は既存 plugin 設定を再利用）
+
+### 起動トークン
+
+`dsh-token.txt` を 0640 → 0600（コンテナは UID 1000 で読めることを確認）。
+ローテーションと loopback 直叩きの封じ込めは残課題。
+
+### バックアップ
+
+`tar` の stderr を破棄していたため 3 夜連続の失敗原因が残っていなかった。
+stderr を `$stage/*.err` とログに残すようにし、`sudoers.d` が無い場合はオペランドから落として
+継続するよう修正した（原因は次回実行で確定する）。
+
+### 残り（Cloudflare ダッシュボード操作が必要）
+
+Always Use HTTPS / HSTS / レート制限 / トンネルトークン再発行。API トークンも `cert.pem` も無いため
+CLI からは変更できない。
+
 ## 付録: 調査方法
 
 - R1: 6 観点（到達手段 / 国内 IPv6 / TLS / 認証 / セキュリティ / クライアント）で論点分解。
