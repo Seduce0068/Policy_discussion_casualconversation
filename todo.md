@@ -96,7 +96,7 @@ status: draft
 
 ## 完了
 
-- [x] opencode をパスキーゲートで公開（code.serpent.pp.ua → 14446 → 14183 → 49374）。ingress の Service 種別を http に修正し、302→IdP authorize を実測 — 2026-12-02
+- [x] opencode をパスキーゲートで公開（code → 14446 → 14183 → 49374）。ingress を http に修正し、302→IdP authorize→`opencode pair --url` でペアリング成立、`/api/info` への到達を確認 — 2026-12-02
 - [x] hostname 集約を完了（400 文言を `{$PUBLIC_HOST}` 化、register の `APP_URL` を `${ID_HOST}` 化） — 2026-12-02
 - [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 —
   2026-12-02
