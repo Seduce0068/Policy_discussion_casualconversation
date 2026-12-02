@@ -20,14 +20,14 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 を返し、IdP が平文取得できる） — 2026-12-02
+- [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 で IdP が平文取得できる） — 2026-12-02
 - [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
 - [ ] 旧ホスト残骸の一掃: 3 プロキシの `redirect-url`/`whitelist-domain`（`compose.trial.yaml:93,168,205`）と Caddyfile の `:8443/:8445/:8446` 記述。`grep -rn 'ts.net'` を 0 件にする — 2026-12-02
 - [ ] `/trial` 経路の一本化または廃止（`rd` が死んだ `app.serpent.pp.ua:8443` を指し、ログインループになる） — 2026-12-02
 - [ ] オフサイトバックアップの復旧（3 日連続 status=2、stderr 破棄で原因不明）。最新 DB が削除済みパスキーのみで、復元するとロックアウトする — 2026-12-02
 - [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
-- [ ] 監視の通知経路を追加（watchdog/health は `docs/*.log` に書くだけで誰にも届かない。`OnFailure=` も未設定） — 2026-12-02
+- [ ] 監視の通知経路を追加（watchdog/health はログに書くだけで誰にも届かない。`OnFailure=` 未設定） — 2026-12-02
 - [ ] health-report の穴を埋める: DSH/opencode の直接検査、user unit の failed 検出、ログ鮮度の閾値、公開ホストのエッジ証明書 — 2026-12-02
 - [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
 - [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02

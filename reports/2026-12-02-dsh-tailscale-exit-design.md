@@ -580,7 +580,7 @@ Tailscale を撤去した後は「Tunnel 構成のまま直す」と「Tailscale
 7. アクセスログに `?token=` が残り、**起動トークンが平文で蓄積**していた（`level WARN` で抑制）
 8. user unit と system unit の `dsh-passkey-stack` が二重定義で、watchdog の復旧が失敗していた
 
-### 残りは `todo.md` に 39 項目（高 12 / 中 23 / 低 4）として追記した。
+残りは `todo.md` に 39 項目（高 12 / 中 23 / 低 4）として追記した。
 特に重いのは、オフサイトバックアップが 3 日連続で失敗し最新 DB が削除済みパスキーしか持たないこと
 （復元＝ロックアウト）、`http://id.serpent.pp.ua/` が 200 を返すこと、30 日 Cookie が IdP の 12h
 セッションを超えて生き残ることの 3 点。
