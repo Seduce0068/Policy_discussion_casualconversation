@@ -31,7 +31,7 @@ status: draft
 ### 優先度: 中
 
 - [ ] **保留（外部制約）**: CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
-- [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
+- [ ] `__Host-` Cookie 接頭辞の**ブラウザ確認待ち**（`scripts/try-host-cookie.sh apply|revert|status` で 1 コマンド適用・即戻し。現在は適用済みで、ログイン可を確認できれば完了） — 2026-12-02
 ### 優先度: 高
 
 ### 優先度: 中
