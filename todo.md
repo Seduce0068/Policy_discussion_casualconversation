@@ -38,6 +38,7 @@ status: draft
 
 ## 完了
 
+- [x] エラー画面を整備（doctype・viewport・説明的 title・ホスト別リンク・英語の `lang=en` 分離）。実測で 3 入口とも正しいホストへ誘導 — 2026-12-02
 - [x] バックアップ検証ドリルを実行（`auto-20261202-191111` が SHA256・tar 2 本・DB integrity すべて OK で PASS） — 2026-12-02
 - [x] `docs/INDEX.md` に未収載 64 件を追加（123 文書すべて索引化、`doc links: NG=0`） — 2026-12-02
 - [x] `scripts/test_token_export.py` を追加（正常値の更新・inode 不変・0600・短値/起動行なしで前値保持）。selftest が全 `test_*.py` を実行 — 2026-12-02
