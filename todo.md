@@ -35,7 +35,7 @@ status: draft
 
 ## 完了
 
-- [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計（`/logout`→`/oauth2/sign_out?rd=/after-logout`→`/after-logout`→IdP）。IdP 側の logout callback 登録に依存しない — 2026-12-02
+- [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計。Pocket ID 側の Logout callback に `/oauth2/sign_out` を登録済み（DB で確認） — 2026-12-02
 - [x] cloudflared に `OnFailure` を追加し、watchdog に tunnel の 3 回リトライ検査を追加（トンネル断が 24h 見逃される穴を塞いだ） — 2026-12-02
 - [x] backup の `if ! tar; then log "$?"` が常に 0 になるバグを修正し、失敗ステップ名を記録 — 2026-12-02
 - [x] バックアップの復元 README を実態へ（env 非同梱・起動トークンは同梱） — 2026-12-02
