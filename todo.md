@@ -23,22 +23,17 @@ status: draft
 - [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 で IdP が平文取得できる） — 2026-12-02
 - [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
-- [ ] 旧ホスト残骸の一掃: 3 プロキシの redirect/whitelist と Caddyfile の `:8443/:8445/:8446` 記述（`grep -rn 'ts.net'` を 0 件に） — 2026-12-02
-- [ ] `/trial` 経路の一本化または廃止（`rd` が死んだ `app.serpent.pp.ua:8443` を指し、ログインループになる） — 2026-12-02
 - [ ] オフサイトバックアップの復旧（3 日連続 status=2、stderr 破棄で原因不明）。最新 DB が削除済みパスキーのみで、復元するとロックアウトする — 2026-12-02
 - [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
-- [ ] 監視の通知経路を追加（watchdog/health はログに書くだけで誰にも届かない。`OnFailure=` 未設定） — 2026-12-02
-- [ ] health-report の穴を埋める: DSH/opencode の直接検査、user unit の failed 検出、ログ鮮度の閾値、公開ホストのエッジ証明書 — 2026-12-02
 - [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
 - [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02
-- [ ] 静的起動トークンの扱い（`dsh-token.txt` 0640 + loopback で `curl -H 'Host: app.serpent.pp.ua' ':3081/?token=…'` がゲートを迂回できる） — 2026-12-02
+- [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
 ### 優先度: 中
 
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
 - [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
-- [ ] Pocket ID を v2.19.2 → v2.19.3 へ更新（依存脆弱性修正を含む） — 2026-12-02
 - [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
 - [ ] dsh-web(3080) の `--trusted-host` と `--public-url`（公開 URL の所有者が 3080/3081 で二重） — 2026-12-02
 - [ ] `{$DSH_AUTH_GUIDE}` 未定義による 401 の白画面（既定文言のフォールバックを入れる） — 2026-12-02
@@ -55,7 +50,6 @@ status: draft
 - [ ] 入口の `protocols h1` 明示と CL+TE 併用の 400 化（loopback で h2c 有効） — 2026-12-02
 - [ ] LAN 公開の棚卸し（HA 8123、matter-hub 8482、旧イメージ・可変タグ） — 2026-12-02
 - [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
-- [ ] 公開経路に無い `:18890`/`:18891`（web / opencode ゲート）の廃止判断 — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 - [ ] 共有正本の未 push コミット `7ce4f77` を origin/master へ反映（要ユーザー承認: 外部送信） — 2026-11-30
 
@@ -68,6 +62,15 @@ status: draft
 
 ## 完了
 
+- [x] Pocket ID を v2.19.3 へ更新（image digest 固定・DB integrity ok・パスキー 2 本維持・OIDC 遷移確認） — 2026-12-02
+- [x] 旧ホスト残骸の一掃: 3 プロキシと 18888/18890/18891 を廃止し、`:18889` と `oauth2-proxy-agent` のみ残した（`ts.net` 参照 0 件） — 2026-12-02
+- [x] `/trial` と 14443 の `/oauth2/*`（14180 行き）を撤去し、Pocket ID 専用オリジンに整理 — 2026-12-02
+- [x] health-report の穴埋め: user unit の failed、DSH/14183 の検査、advisory の走査、鮮度 30h/54h、tunnel の現在接続数 — 2026-12-02
+- [x] watchdog の監視対象を現行構成へ更新（退役ポート削除、診断行の誤誘導を解消） — 2026-12-02
+- [x] cloudflared の metrics ポートを 20242 に固定 — 2026-12-02
+- [x] 監視の通知経路を追加: `dsh-notify@.service` を 4 unit の `OnFailure=` に接続し、health-report は fail>0 か WARN 3 件以上で日次ダイジェストを送る — 2026-12-02
+- [x] 起動トークンのファイル権限を 0600 に（コンテナ UID 1000 で読めることを確認） — 2026-12-02
+- [x] バックアップの stderr 破棄を廃止し、`sudoers.d` 欠落時はオペランドを落として継続（原因特定のため） — 2026-12-02
 - [x] 監査で検出した oauth2-proxy の `jwks-url`/`login-url` の旧ホスト残留を修正（新規ログイン不能だった） — 2026-12-02
 - [x] 入口 Caddy の Host 検査が `/oauth2/*` と `/trial*` で無効だった問題を `route` で修正、14445 に検査を追加 — 2026-12-02
 - [x] watchdog の `code()` が `000000` を返し死活判定がデッドコード化していた問題と、引退済み 18890/18891 監視による 2 分毎の再起動ループを修正 — 2026-12-02
