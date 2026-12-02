@@ -20,24 +20,8 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] **復元手順が現行構成で実行できない**（system unit を `--user` で再起動、`tailscale serve` 前提、8443/8445 の疎通確認）— 根拠
-  `docs/backup-restore.md:25-27,74` / R5-DC01 / confirmed
 - [ ] **`ENCRYPTION_KEY` がオフサイト媒体に存在しない**（`*.env*` 除外、控えは同一ディスクの backup/ のみ）— 根拠 `scripts/backup-offsite.sh:114` /
   R2-FG05 / confirmed
-- [ ] **`apply-web-gate.sh` が失敗時に本番設定を 11/8 の ts.net 版へ上書きする**（`cp -a` で現行 compose/Caddyfile を置換）— 根拠
-  `scripts/apply-web-gate.sh:15,21` / R1-CF01 / confirmed
-- [ ] **`start-gate-stack.sh` が退役 opencode ゲートの資格情報を毎起動生成**（`OPENCODE_AUTH` を caddy.env へ、8446 Serve を再登録し得る）— 根拠
-  `scripts/start-gate-stack.sh:35-72,97-101` / R1-CF02 / confirmed
-- [ ] **バックアップに cloudflared の設定・unit が含まれず公開経路を復元できない**（`~/.cloudflared` と unit 3 点が対象外、ingress はダッシュボードのみ）— 根拠
-  `scripts/backup-offsite.sh:121-155` / R2-FG04 / confirmed
-- [ ] **監査ログの送信元 IP が全件 127.0.0.1**（入口 Caddy が XFF を loopback で上書き、TRUST_PROXY がそれを採用）— 根拠
-  `login-entry/Caddyfile.login:40-41` / 実測 `audit_logs` 158 行 / R2-FG06 / confirmed
-- [ ] **`/logout` が GET のみで CSRF なしに IdP セッションまで終了できる**（`<img>` 1 枚でログアウト可能）— 根拠 `login-entry/Caddyfile.login:66-71` /
-  R3-SEC03 / confirmed
-- [ ] **`/` と `/gate-done` の 401 に日本語案内が無く英語の行き止まりになる**（トークン抽出失敗時に恒久化し得る）— 根拠 `trial/caddy/Caddyfile.staging:89-124` /
-  R5-VU01 / confirmed
-- [ ] **`health-report` が「起動トークンが古い」障害を検知できない**（`entry /` は 302 期待値、`:3081` は 401 でも OK）— 根拠
-  `scripts/health-report.sh:24-38` / R5-VU03 / confirmed
 - [ ] **通知のクールダウンが送信前に記録され、失敗時に 30 分抑止される**（修正済みだが journal に理由が残らない）— 根拠 `~/.local/bin/dsh-notify.sh` / R4-OPS01 /
   再発防止として記録
 
@@ -96,6 +80,14 @@ status: draft
 
 ## 完了
 
+- [x] `health-report` に token freshness 検査を追加（agentrouter 起動時刻と比較、`OK (current)`） — 2026-12-02
+- [x] `/` と `/gate-done` の 401 に日本語＋英語の案内を追加 — 2026-12-02
+- [x] `/logout` に cross-site ガードを追加（`Sec-Fetch-Site: cross-site` は 403、通常は 302） — 2026-12-02
+- [x] 監査ログの実 IP 化（`trusted_proxies` + `client_ip_headers CF-Connecting-IP`、`{client_ip}` 使用） — 2026-12-02
+- [x] バックアップに cloudflared の config・unit 3 点・ingress.json・site.env を同梱 — 2026-12-02
+- [x] `start-gate-stack.sh` から opencode の Basic 認証生成と 8446 Serve を削除 — 2026-12-02
+- [x] 危険な `apply-web-gate.sh` / `start-web-gate.sh` / `cold-start-test.sh` を `attic/retired-scripts/` へ退役 — 2026-12-02
+- [x] 復元手順を現行構成へ修正（system unit の再起動、cloudflared 復元、実測の期待値、鍵チェック） — 2026-12-02
 - [x] opencode をパスキーゲートで公開（code → 14446 → 14183 → 49374）。ingress を http に修正し、302→IdP authorize→`opencode pair --url` でペアリング成立、`/api/info` への到達を確認 — 2026-12-02
 - [x] hostname 集約を完了（400 文言を `{$PUBLIC_HOST}` 化、register の `APP_URL` を `${ID_HOST}` 化） — 2026-12-02
 - [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 —
