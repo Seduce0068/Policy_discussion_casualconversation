@@ -18,6 +18,7 @@ status: draft
 
 ## 未着手
 
+- [ ] system journal が 3.9G（`SystemMaxUse` 未設定）。`sudo sed -i "s/^#SystemMaxUse=.*/SystemMaxUse=1G/" /etc/systemd/journald.conf && sudo systemctl restart systemd-journald` を**利用者が実行** — 2026-12-02
 - [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
 ### 優先度: 高
 
@@ -37,6 +38,7 @@ status: draft
 
 ## 完了
 
+- [x] `docs/INDEX.md` に未収載 64 件を追加（123 文書すべて索引化、`doc links: NG=0`） — 2026-12-02
 - [x] `scripts/test_token_export.py` を追加（正常値の更新・inode 不変・0600・短値/起動行なしで前値保持）。selftest が全 `test_*.py` を実行 — 2026-12-02
 - [x] selftest の JSON/YAML 検査を `rglob` に変更（compose を対象化） — 2026-12-02
 - [x] 上記 E2E に画像経由 403・リンク 302・`/logged-out` 200 を含めた — 2026-12-02
