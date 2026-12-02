@@ -20,19 +20,62 @@ status: draft
 
 ### 優先度: 高
 
-（項目なし）
+- [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 を返し、IdP が平文取得できる） — 2026-12-02
+- [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
+- [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
+- [ ] 旧ホスト残骸の一掃: 3 プロキシの `redirect-url`/`whitelist-domain`（`compose.trial.yaml:93,168,205`）と Caddyfile の `:8443/:8445/:8446` 記述。`grep -rn 'ts.net'` を 0 件にする — 2026-12-02
+- [ ] `/trial` 経路の一本化または廃止（`rd` が死んだ `app.serpent.pp.ua:8443` を指し、ログインループになる） — 2026-12-02
+- [ ] オフサイトバックアップの復旧（3 日連続 status=2、stderr 破棄で原因不明）。最新 DB が削除済みパスキーのみで、復元するとロックアウトする — 2026-12-02
+- [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
+- [ ] 監視の通知経路を追加（watchdog/health は `docs/*.log` に書くだけで誰にも届かない。`OnFailure=` も未設定） — 2026-12-02
+- [ ] health-report の穴を埋める: DSH/opencode の直接検査、user unit の failed 検出、ログ鮮度の閾値、公開ホストのエッジ証明書 — 2026-12-02
+- [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
+- [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02
+- [ ] 静的起動トークンの扱い（`dsh-token.txt` 0640 + loopback で `curl -H 'Host: app.serpent.pp.ua' ':3081/?token=…'` がゲートを迂回できる） — 2026-12-02
 
 ### 優先度: 中
 
+- [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
+- [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
+- [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
+- [ ] Pocket ID を v2.19.2 → v2.19.3 へ更新（依存脆弱性修正を含む） — 2026-12-02
+- [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
+- [ ] dsh-web(3080) の `--trusted-host` と `--public-url`（公開 URL の所有者が 3080/3081 で二重） — 2026-12-02
+- [ ] `{$DSH_AUTH_GUIDE}` 未定義による 401 の白画面（既定文言のフォールバックを入れる） — 2026-12-02
+- [ ] 400/401/403/404 の HTML 化と日英併記（現状は `text/plain` 12 バイトの "invalid host"） — 2026-12-02
+- [ ] ルート直下アイコン（`/icon-*.png` 等）が認証必須で PWA アイコン取得が 302 になる — 2026-12-02
+- [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
+- [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
+- [ ] `oauth2_sessions` の掃除（1083 行、期限切れ 1011 行が残存） — 2026-12-02
+- [ ] バックアップ文書の数値訂正（保持 14 世代 / 実測 5.7GiB、README の「env 含む」は事実と逆） — 2026-12-02
+- [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
+- [ ] README / docs の現行化と `.bak` 73 個の `attic/` 退避、passkey-gateway の git 化 — 2026-12-02
+- [ ] `compose.trial.yaml` の旧 pocket-id 定義（別 APP_URL・存在しないパス参照）の削除 — 2026-12-02
+- [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
+- [ ] 入口の `protocols h1` 明示と CL+TE 併用の 400 化（loopback で h2c 有効） — 2026-12-02
+- [ ] LAN 公開の棚卸し（HA 8123、matter-hub 8482、旧イメージ・可変タグ） — 2026-12-02
+- [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
+- [ ] 公開経路に無い `:18890`/`:18891`（web / opencode ゲート）の廃止判断 — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 - [ ] 共有正本の未 push コミット `7ce4f77` を origin/master へ反映（要ユーザー承認: 外部送信） — 2026-11-30
 
 ### 優先度: 低
 
-（項目なし）
+- [ ] `via: 1.1 Caddy` の除去と PWA 公開資産の棚卸し — 2026-12-02
+- [ ] 固定ポート化（`Caddyfile.staging:253` の 49374 がエフェメラル） — 2026-12-02
+- [ ] 付録コマンドの更新（A-1 の `tailscale status`、E-2 の `dsh.$ZONE:8445`、E-4 の `journalctl -u caddy` は現在通らない） — 2026-12-02
+- [ ] selftest / backup / security-scan ログの鮮度閾値（23 日前の PASS を OK と表示している） — 2026-12-02
 
 ## 完了
 
+- [x] 監査で検出した oauth2-proxy の `jwks-url`/`login-url` の旧ホスト残留を修正（新規ログイン不能だった） — 2026-12-02
+- [x] 入口 Caddy の Host 検査が `/oauth2/*` と `/trial*` で無効だった問題を `route` で修正、14445 に検査を追加 — 2026-12-02
+- [x] watchdog の `code()` が `000000` を返し死活判定がデッドコード化していた問題と、引退済み 18890/18891 監視による 2 分毎の再起動ループを修正 — 2026-12-02
+- [x] `~/.cloudflared/config.yml` のトークン二重記載（コメント行）を削除 — 2026-12-02
+- [x] 入口 Caddy に `nosniff` / `Referrer-Policy` / HSTS を追加、アクセスログを `level WARN` に — 2026-12-02
+- [x] 二重定義の user unit `dsh-passkey-stack.service` を退避し system unit に一本化、cloudflared を `Restart=always` + StartLimit へ — 2026-12-02
+- [x] 設計レポートの付録構造破損を修正し、受入基準の達成状況表とロールバック手順（Tunnel / Tailscale / DB）を追記 — 2026-12-02
+- [x] 切替後の完全バックアップ（設定 13 点 + Pocket ID DB スナップショット + SHA256SUMS）を取得 — 2026-12-02
 - [x] fork の README 3 言語と配布元 URL を 1.0.20 / <account> に統一 — 2026-11-29
 - [x] README / USAGE に fork 固有の挙動を追記 — 2026-11-29
 - [x] DSH 起動トークンの抽出を journal 依存から脱却し fail-closed 提案を ADR に記録 — 2026-11-29

@@ -458,13 +458,51 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 9. 侵害を想定した復旧手順（トークン再生成＝プロセス再起動、Cookie 失効）を文書化する。
 10. 公開後 1 週間は認証失敗・429・5xx を毎日確認する。
 
+### 受入基準の達成状況（2026-12-02 切替時点）
+
+| # | 基準 | 状況 | 根拠・残作業 |
+| --- | --- | --- | --- |
+| 1 | 公開ポートは 443 のみ | 達成 | inbound 開放なし。Tunnel の外向き接続のみ |
+| 2 | 3080/3081 は loopback のみ | 達成 | `ss -tln` で `127.0.0.1:3080/3081` |
+| 3 | ICMPv6/ND の許可 | 不要化 | 案 B 採用で nftables 案は不採用 |
+| 4 | トークンのログ削除と `Referrer-Policy` | 部分達成 | 入口に `Referrer-Policy: no-referrer` を追加。アクセスログは `level WARN` で抑制。既存ログに 4 件残存（sudo で消去が必要） |
+| 5 | Caddy のレート制限 | 未達 | 標準 Caddy に無く custom build 未実施。Cloudflare 側の設定も未確認 |
+| 6 | Pocket ID のレート制限と実 IP | 部分達成 | `TRUST_PROXY=true` だが Tunnel 経由のため実 IP は `127.0.0.1` |
+| 7 | oauth2-proxy の reverse-proxy 設定 | 設計変更 | `--reverse-proxy=false` で XFF を信頼しない方針に変更（4 本） |
+| 8 | DSH Cookie の `Secure` | 未達 | TLS 終端は Cloudflare Edge。DSH は HTTP を受けるため `Secure` が付かない |
+| 9 | 侵害想定の復旧手順 | 未文書化 | トークン再生成・Cookie 失効の手順が無い |
+| 10 | 公開後 1 週間の毎日確認 | 未実施 | 開始前 |
+
+**未達のまま公開している項目（5・8）は意図的な受容**である。どちらも「Edge で TLS 終端し、
+オリジンは loopback のみ」という構成に由来する。緩和は Cloudflare 側の WAF/レート制限と、
+パスキー + 30 日セッションの運用で行う。期限は定めない。
+
 ## 8. ロールバック
 
-- 設定を逆順に戻し、Tailscale を再有効化する（`tailscale up` → `tailscale serve` 再適用）。
-- DB は触っていないので復元不要。旧 `APP_URL` に戻すと RP ID も戻り、旧パスキーが再び有効になる
-  （資格情報に RP ID を保存していないため。実機未検証）。
-- 切替中に新ホストで追加したパスキーは、戻すと使えなくなる。
-- 追加した callback URL と API キーは残るため、不要なら削除する。
+Tailscale を撤去した後は「Tunnel 構成のまま直す」と「Tailscale を復活させる」の 2 段に分かれる。
+
+### 8.1 Tunnel 構成のまま戻す（通常の障害）
+
+1. `backup/post-cutover-20261202-1828/`（切替後の完全版）または
+   `backup/cutover-20261202-1725/`（切替前）から設定を戻す
+2. `docker compose -f trial/compose.trial.yaml -f trial/compose.trial.override.yaml up -d --force-recreate`
+3. 入口 Caddy を再起動し、`https://id.serpent.pp.ua/` が 200 を返すことを確認
+4. ゲートの `/oauth2/sign_in` が `https://id.serpent.pp.ua/authorize` へ 302 することを確認
+
+### 8.2 Tailscale を復活させる（最終手段）
+
+1. `sudo systemctl enable --now tailscaled`
+2. `tailscale up`（再認証が必要な場合がある）
+3. `tailscale serve --bg --https=8445 http://127.0.0.1:14445` を再適用
+4. Caddy の `@wrong_host` に旧 `*.ts.net` を戻し、プロキシを再起動
+5. 旧 callback を Pocket ID に再登録（撤去時に削除済み）
+
+### 8.3 DB とパスキーの扱い
+
+- DB は**変更している**。callback の追加と旧 callback 4 件の削除、パスキー 2 本の入れ替えを行った。
+- 旧パスキー行は削除され、新規 2 本（`2026-12-02 17:33/17:34` 作成）に置き換わっている。
+  旧 `APP_URL` に戻しても**旧パスキーは復活しない**（ロールバック前に DB バックアップからの復元が必要）。
+- 切替後に追加したパスキーは、`id.serpent.pp.ua` のまま使える。
 
 ## 9. 未確認・要実測
 
@@ -525,6 +563,28 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 - Oracle Cloud Always Free の制限:
   <https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
 
+## 11. クロスレビュー（2026-12-02）
+
+切替直後に 14 観点の並列レビュー（アーキテクチャ / 設定 / 設計整合 / エラー処理 /
+境界値・並行性 / データ整合性 / ドッグフーディング / 認証認可 / 入力検証 / 露出と依存 /
+観測性 / デプロイ復旧 / 保守性 / 人間工学）を実施した。
+
+### レビュー中に発見し、その場で修正した実障害（8 件）
+
+1. oauth2-proxy の `jwks-url`/`login-url` が旧 `*.ts.net` を指し、**新規ログインが不能**だった
+2. 入口 Caddy の Host 検査が `route` で固定されておらず、`/oauth2/*` と `/trial*` で**検査を迂回**できた
+3. watchdog の `code()` が失敗時に `000000` を返し、**:3081 の死活判定がデッドコード**だった
+4. watchdog が引退済みの `:18890/:18891` を監視し、**2 分毎に全スタックを再起動**していた
+5. トンネルトークンが設定ファイルのコメント行にも**平文で二重記載**されていた
+6. `https://id.serpent.pp.ua/trial/` が Host 契約の不一致で 400（試用経路の断線）
+7. アクセスログに `?token=` が残り、**起動トークンが平文で蓄積**していた（`level WARN` で抑制）
+8. user unit と system unit の `dsh-passkey-stack` が二重定義で、watchdog の復旧が失敗していた
+
+### 残りは `todo.md` に 39 項目（高 12 / 中 23 / 低 4）として追記した。
+特に重いのは、オフサイトバックアップが 3 日連続で失敗し最新 DB が削除済みパスキーしか持たないこと
+（復元＝ロックアウト）、`http://id.serpent.pp.ua/` が 200 を返すこと、30 日 Cookie が IdP の 12h
+セッションを超えて生き残ることの 3 点。
+
 ## 付録: 調査方法
 
 - R1: 6 観点（到達手段 / 国内 IPv6 / TLS / 認証 / セキュリティ / クライアント）で論点分解。
@@ -535,77 +595,6 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 - 子エージェントは読み取り専用。ローカル事実は親が `ss` / `docker` / `sqlite3` / `tailscale` で再確認した。
 
 ## 付録: 確認コマンド集
-
-## 実施ログ（2026-12-02）
-
-設計のうち **案 B（Cloudflare Tunnel）を無料サブドメインで実施**した。有料ドメインは使っていない。
-選定理由は [無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md) の案 A。
-
-| 項目 | 値 |
-| --- | --- |
-| ゾーン | `serpent.pp.ua`（pp.ua / nic.ua、無料） |
-| 公開ホスト | `app.serpent.pp.ua`（DSH）、`id.serpent.pp.ua`（Pocket ID） |
-| トンネル | `cloudflared` 2026.11.2、`tunnelID 9d97b864-8d07-4b6f-a467-d6e48ae5730d`、nrt01/05/17/18 に 4 接続 |
-| 名前解決 | Cloudflare NS（`armando` / `magdalena`）。Universal SSL は 1 階層下まで |
-| 実施時刻 | 2026-12-02 17:25〜17:40 JST |
-
-### 変更したもの
-
-- `register/pocket-id.env` と `register/compose.register.yaml`: `APP_URL=https://id.serpent.pp.ua`
-- `trial/compose.trial.yaml`: oauth2-proxy 4 本の issuer。agent の redirect を
-  `https://app.serpent.pp.ua/oauth2/callback`、whitelist に新ホストを追加（旧ホストも残置）
-- `login-entry/Caddyfile.login`: 14443 の Host 検査に `id.serpent.pp.ua` を追加
-- `trial/caddy/Caddyfile.staging`: 18889 の Host 検査に `app.serpent.pp.ua` を追加し、
-  Host 転送と `rd=` を `{hostport}` 化（旧ホスト経路の Cookie authority は不変）
-- `~/.config/systemd/user/dsh-web-agentrouter.service`:
-  `--trusted-host app.serpent.pp.ua` を追加、`--public-url https://app.serpent.pp.ua/`
-- Pocket ID の OIDC クライアント callback に `https://app.serpent.pp.ua/oauth2/callback` を追加
-- `scripts/watchdog.sh` と `scripts/health-report.sh` の監視先を新ホストへ（旧ホストは TS_HOST として残置）
-
-### 結果
-
-- `https://id.serpent.pp.ua/` は 200（Pocket ID ログイン画面）、
-  `https://app.serpent.pp.ua/` は 302 → `/oauth2/sign_in?rd=https://app.serpent.pp.ua/`
-- 新オリジンでパスキーを 2 本登録（旧 RP ID 用の 2 本は失効）
-- DSH 再起動後、新ホストで GUI が動作。`dsh-token-export` が 43 文字のトークンを再公開
-- PC とスマホ（docomo モバイル、IPv4 のみ）の両方から `https://app.serpent.pp.ua/` で
-  パスキーログインできることを確認。IPv6 不要の経路であることが実証された
-- `health-report.sh` は fail=0（WARN はディスク・journal 等の既存項目）
-
-### ロールバック
-
-バックアップは `backup/cutover-20261202-1725/` に取得済み。Pocket ID の `APP_URL` と
-oauth2-proxy の issuer を旧値に戻し、Caddy とプロキシを再起動すれば旧経路に戻る。
-DB は変更していない（callback の追加のみ）ので復元は不要。
-
-### 追記: Tailscale 撤去（2026-12-02 18:05〜18:20）
-
-PC とスマホの両方で新ホストのパスキーログインを確認した後、Tailscale を停止した。
-
-- `tailscale serve reset` で 4 マッピングを解除し、`systemctl disable --now tailscaled` で常駐停止
-- `dsh-web6.service`（IPv6 loopback フォワーダ）と `adguard-tailscale-bypass.service` を停止
-- Caddy の `@wrong_host` を新ホストのみに変更（14443 は `id.serpent.pp.ua`、18888〜18891 は
-  `app.serpent.pp.ua`）。bind mount は inode を固定するため、`sed -i` ではなく同一 inode への
-  上書きで反映した（`sed -i` は新 inode を作り、コンテナが旧内容を読み続ける）
-- DSH 2 unit から `--trusted-host *.ts.net` を除去し、`--public-url` を新ホストへ
-- `watchdog.sh` の `serve_healthy` / `restore_serve` と `health-report.sh` の serve マッピング検査を削除。
-  後者は Cloudflare Tunnel の接続数検査に置換
-- Pocket ID の OIDC クライアントから旧 callback 4 件を削除（新 callback のみ残置）
-- oauth2-proxy-agent の whitelist から旧ホストを除去
-- `scripts/start-gate-stack.sh` の末尾にあった `tailscale serve --https=8446` を
-  「tailscaled が稼働しているときだけ実行」に変更。停止後は必ず非 0 で終わり、
-  `set -e` により oneshot の `dsh-passkey-stack.service` が failed になっていたため
-- `scripts/health-report.sh` から旧ホスト（`:8445`）と `/agent` リダイレクトの検査を削除
-
-最終状態は「公開は `app.serpent.pp.ua` と `id.serpent.pp.ua` のみ、認証はパスキー、
-到達は Cloudflare Tunnel の外向き接続のみ」で、inbound ポート開放は無い。
-
-### 残タスク（任意）
-
-- `trial/compose.trial.yaml` の web / opencode / base プロキシには旧ホストの redirect と
-  whitelist が残る。これらのゲートは ts.net 専用で現在は到達不能なため、動作に影響しない。
-  再利用する場合は新ホストへ書き換える。
-- 旧パスキー行の掃除（新規 2 本に置き換わっているため実害なし）。
 
 確認は「現状把握 → 到達試験 → 切替前 → 切替後」の 4 段で行う。すべて bash。
 A〜B は読み取りと一時ユニットのみで、既存設定は変更しない。B は終了時に停止まで実行する。
@@ -746,3 +735,74 @@ echo | openssl s_client -connect "dsh.$ZONE:443" -servername "dsh.$ZONE" 2>/dev/
 # E-4 ログに起動トークンが残っていないか（0 が期待値）
 sudo journalctl -u caddy --since '10 min ago' 2>/dev/null | grep -c 'token='
 ```
+
+## 実施ログ（2026-12-02）
+
+設計のうち **案 B（Cloudflare Tunnel）を無料サブドメインで実施**した。有料ドメインは使っていない。
+選定理由は [無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md) の案 A。
+
+| 項目 | 値 |
+| --- | --- |
+| ゾーン | `serpent.pp.ua`（pp.ua / nic.ua、無料） |
+| 公開ホスト | `app.serpent.pp.ua`（DSH）、`id.serpent.pp.ua`（Pocket ID） |
+| トンネル | `cloudflared` 2026.11.2、`tunnelID 9d97b864-8d07-4b6f-a467-d6e48ae5730d`、nrt01/05/17/18 に 4 接続 |
+| 名前解決 | Cloudflare NS（`armando` / `magdalena`）。Universal SSL は 1 階層下まで |
+| 実施時刻 | 2026-12-02 17:25〜17:40 JST |
+
+### 変更したもの
+
+- `register/pocket-id.env` と `register/compose.register.yaml`: `APP_URL=https://id.serpent.pp.ua`
+- `trial/compose.trial.yaml`: oauth2-proxy 4 本の issuer。agent の redirect を
+  `https://app.serpent.pp.ua/oauth2/callback`、whitelist に新ホストを追加（旧ホストも残置）
+- `login-entry/Caddyfile.login`: 14443 の Host 検査に `id.serpent.pp.ua` を追加
+- `trial/caddy/Caddyfile.staging`: 18889 の Host 検査に `app.serpent.pp.ua` を追加し、
+  Host 転送と `rd=` を `{hostport}` 化（旧ホスト経路の Cookie authority は不変）
+- `~/.config/systemd/user/dsh-web-agentrouter.service`:
+  `--trusted-host app.serpent.pp.ua` を追加、`--public-url https://app.serpent.pp.ua/`
+- Pocket ID の OIDC クライアント callback に `https://app.serpent.pp.ua/oauth2/callback` を追加
+- `scripts/watchdog.sh` と `scripts/health-report.sh` の監視先を新ホストへ（旧ホストは TS_HOST として残置）
+
+### 結果
+
+- `https://id.serpent.pp.ua/` は 200（Pocket ID ログイン画面）、
+  `https://app.serpent.pp.ua/` は 302 → `/oauth2/sign_in?rd=https://app.serpent.pp.ua/`
+- 新オリジンでパスキーを 2 本登録（旧 RP ID 用の 2 本は失効）
+- DSH 再起動後、新ホストで GUI が動作。`dsh-token-export` が 43 文字のトークンを再公開
+- PC とスマホ（docomo モバイル、IPv4 のみ）の両方から `https://app.serpent.pp.ua/` で
+  パスキーログインできることを確認。IPv6 不要の経路であることが実証された
+- `health-report.sh` は fail=0（WARN はディスク・journal 等の既存項目）
+
+### ロールバック
+
+バックアップは `backup/cutover-20261202-1725/` に取得済み。Pocket ID の `APP_URL` と
+oauth2-proxy の issuer を旧値に戻し、Caddy とプロキシを再起動すれば旧経路に戻る。
+DB は変更していない（callback の追加のみ）ので復元は不要。
+
+### 追記: Tailscale 撤去（2026-12-02 18:05〜18:20）
+
+PC とスマホの両方で新ホストのパスキーログインを確認した後、Tailscale を停止した。
+
+- `tailscale serve reset` で 4 マッピングを解除し、`systemctl disable --now tailscaled` で常駐停止
+- `dsh-web6.service`（IPv6 loopback フォワーダ）と `adguard-tailscale-bypass.service` を停止
+- Caddy の `@wrong_host` を新ホストのみに変更（14443 と 18888 は `id.serpent.pp.ua`、
+  18889〜18891 は `app.serpent.pp.ua`）。bind mount は inode を固定するため、`sed -i` ではなく同一 inode への
+  上書きで反映した（`sed -i` は新 inode を作り、コンテナが旧内容を読み続ける）
+- DSH 2 unit から `--trusted-host *.ts.net` を除去し、`--public-url` を新ホストへ
+- `watchdog.sh` の `serve_healthy` / `restore_serve` と `health-report.sh` の serve マッピング検査を削除。
+  後者は Cloudflare Tunnel の接続数検査に置換
+- Pocket ID の OIDC クライアントから旧 callback 4 件を削除（新 callback のみ残置）
+- oauth2-proxy-agent の whitelist から旧ホストを除去
+- `scripts/start-gate-stack.sh` の末尾にあった `tailscale serve --https=8446` を
+  「tailscaled が稼働しているときだけ実行」に変更。停止後は必ず非 0 で終わり、
+  `set -e` により oneshot の `dsh-passkey-stack.service` が failed になっていたため
+- `scripts/health-report.sh` から旧ホスト（`:8445`）と `/agent` リダイレクトの検査を削除
+
+最終状態は「公開は `app.serpent.pp.ua` と `id.serpent.pp.ua` のみ、認証はパスキー、
+到達は Cloudflare Tunnel の外向き接続のみ」で、inbound ポート開放は無い。
+
+### 残タスク（任意）
+
+- `trial/compose.trial.yaml` の web / opencode / base プロキシには旧ホストの redirect と
+  whitelist が残る。これらのゲートは ts.net 専用で現在は到達不能なため、動作に影響しない。
+  再利用する場合は新ホストへ書き換える。
+- 旧パスキー行の掃除（新規 2 本に置き換わっているため実害なし）。
