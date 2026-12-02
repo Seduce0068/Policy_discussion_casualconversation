@@ -18,16 +18,12 @@ status: draft
 
 ## 未着手
 
+- [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
 ### 優先度: 高
 
-- [ ] 認証ゲートが公開 IdP（`https://id.serpent.pp.ua`）へ依存する循環がある（トンネル断で oauth2-proxy が起動不能）— 根拠 `trial/compose.trial.yaml:31-32` / R4-OPS10 / likely
-- [ ] `watchdog` の再起動が「稼働中だが異常」なコンテナに効かない（`up -d` は Running を再作成しない）— 根拠 `scripts/watchdog.sh:87` / confirmed
-- [ ] Caddy の再作成が 10 秒超の全断を伴う（`stop_grace_period` / `grace_period` 未設定、reload rc=3 を無視）— 根拠 `trial/caddy/Caddyfile.gate:4` / confirmed
-- [ ] RTO/RPO が未定義で、復元は手作業（ingress の IaC 化・イメージ退避・鍵の別媒体保管が前提）— 根拠 `docs/backup-restore.md:24` / confirmed
 ### 優先度: 中
 
 - [ ] 層ごとのタイムアウト未定義（Cloudflare 100 秒 vs 監視 3〜4 秒の不整合）— 根拠 `trial/caddy/Caddyfile.gate:63` / likely
-- [ ] リソース上限が稼働コンテナに未適用（Pocket ID は Memory=0 / PidsLimit=nil）と healthcheck 未使用 — 根拠 `register/compose.register.yaml:16` / confirmed
 ### 優先度: 高
 
 - [ ] E2E 検証が実行不能（`verify-staging.sh` が退役済みスクリプトを exec）。入口の存在検査は追加済みだが、E2E 本体の再構築が必要 — 根拠 `scripts/verify-staging.sh:6` / R3-TQ01 / confirmed
@@ -37,7 +33,6 @@ status: draft
 - [ ] ログアウト・cross-site・Cookie 属性の回帰テストが無い（一度 403 と id_token 失敗が実際に発生） — 根拠 `login-entry/Caddyfile.login:73-89` / R3-TQ06 / confirmed
 - [ ] トークン配布の不変条件（不正値保持・inode 不変・0600）が手動確認のみで docs と矛盾 — 根拠 `scripts/dsh-token-export.sh:44-59` / R3-TQ07 / confirmed
 - [ ] CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
-- [ ] `dsh-selftest.service` に timer が無く、`security-scan` の `Wants=` 依存でのみ起動 — 根拠 `~/.config/systemd/user/dsh-selftest.service` / R3-TQ08 / confirmed
 - [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
 ### 優先度: 高
 
@@ -47,6 +42,12 @@ status: draft
 
 ## 完了
 
+- [x] `dsh-selftest.timer`（週次 月 06:40）を作成・有効化 — 2026-12-02
+- [x] Pocket ID を再作成し Memory=256MB / PidsLimit=256 を適用（`id=200`） — 2026-12-02
+- [x] RTO/RPO と起動順・イメージ退避の注意を `backup-restore.md` に追記 — 2026-12-02
+- [x] Caddy に `stop_grace_period: 20s` を設定（SIGKILL による強制終了を回避） — 2026-12-02
+- [x] watchdog に「稼働中でも応答しないコンテナを個別に `docker restart`」する経路を追加 — 2026-12-02
+- [x] 起動順の依存を実測・文書化（RTO/RPO と「cloudflared→入口 Caddy→Pocket ID」の順序、`pull_policy: never` の注意） — 2026-12-02
 - [x] token 鮮度検査を値ベースに修正（10 秒毎の書き直しで mtime 判定が無効だった） — 2026-12-02
 - [x] ingress 検査をホスト→サービスの対応比較に強化（`3 hosts mapped`） — 2026-12-02
 - [x] `start-gate-stack.sh` の起動待機に :14181 と :18889 を追加 — 2026-12-02
