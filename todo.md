@@ -20,12 +20,27 @@ status: draft
 
 ### 優先度: 高
 
+- [ ] `/logout` がゲート Cookie を消さない可能性（Pocket ID の `logout_callback_urls` が空で、end-session が IdP の SPA に着地する）。ダッシュボードで `https://app.serpent.pp.ua/oauth2/sign_out` を logout callback に登録するか、Cookie 削除を先に行う順序へ変更 — 2026-12-02
+- [ ] hostname 集約の残り: `configure.trial.yaml` の oauth2-proxy 引数と `register` の `APP_URL`、Caddyfile の 400 文言が直書き（site.env と二重管理） — 2026-12-02
+- [ ] `:18889` にセキュリティヘッダが無い（14445 経由では付くが直叩きで無防備）。`Caddyfile.staging` にも `header` ブロックを置く — 2026-12-02
+- [ ] `{$DSH_AGENT_UPSTREAM}` に既定値が無く、未設定時に「起動失敗」ではなく全リクエスト 502 で静かに壊れる（`caddy validate` も通る） — 2026-12-02
+- [ ] `/pwa/*` バイパスが拡張子ワイルドカードで、コメントの「静的のみ」を設定が保証していない。実ファイル列挙へ変更 — 2026-12-02
+- [ ] 退役で参照が消えた設定の掃除: `dsh-routes.caddy` のマウント、`OPENCODE_AUTH` の生成、`/_assets` バイパス、`:8443` 前提コメント — 2026-12-02
+- [ ] 旧前提の docs 4 本（rollback / cutover / open-questions / passkey-enrollment）を deprecated 化し、戻し手順はレポート §8.1 を指す — 2026-12-02
+- [ ] レポートのドリフト修正（概要の「未実施」・§7 の 4 本・§11 の 39 件・§12 の 14183 検査・cookie 30日→7日） — 2026-12-02
+- [ ] 監視の残課題: advisory の SKIP/壊れブロック、security-scan の鮮度、token-export の stale 検知（exit 0 のまま）、backup の `INT/TERM` トラップ — 2026-12-02
+- [ ] 通知の二重送信（health-report 直接 + OnFailure）にクールダウンを入れる — 2026-12-02
 ### 優先度: 中
 
 ### 優先度: 低
 
 ## 完了
 
+- [x] cloudflared に `OnFailure` を追加し、watchdog に tunnel の 3 回リトライ検査を追加（トンネル断が 24h 見逃される穴を塞いだ） — 2026-12-02
+- [x] backup の `if ! tar; then log "$?"` が常に 0 になるバグを修正し、失敗ステップ名を記録 — 2026-12-02
+- [x] バックアップの復元 README を実態へ（env 非同梱・起動トークンは同梱） — 2026-12-02
+- [x] Caddy の 4xx/5xx ログからクエリの `token` を削除（`format filter` + `query delete token`。ログに残らないことを実測） — 2026-12-02
+- [x] 起動トークン入りの `inbox/dsh-launch-url-web.txt` を git 追跡から外し、`inbox/` を除外 — 2026-12-02
 - [x] `sign_out` のサーバ側失効: `/logout` を追加し IdP の end-session へ 302。モバイル回線でログアウト→パスキー再ログインを実機確認（audit_logs に SIGN_IN 2 件） — 2026-12-02
 - [x] 静的起動トークン: DSH が起動毎に新トークンを生成するため実質ローテーション済み。loopback 直叩きは DSH 側の設計で封じ込め不可と整理 — 2026-12-02
 - [x] 400 エラーを HTML（日英併記）で返すよう変更（`handle` + `header Content-Type` 構成。text/html を実測） — 2026-12-02
