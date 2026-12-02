@@ -18,6 +18,16 @@ status: draft
 
 ## 未着手
 
+### 優先度: 高
+
+- [ ] E2E 検証が実行不能（`verify-staging.sh` が退役済みスクリプトを exec）。入口の存在検査は追加済みだが、E2E 本体の再構築が必要 — 根拠 `scripts/verify-staging.sh:6` / R3-TQ01 / confirmed
+### 優先度: 中
+
+- [ ] selftest の glob が非再帰で compose（trial/, login-entry/, register/）と README.md を検査していない — 根拠 `scripts/selftest.sh:56-89` / R3-TQ02 / confirmed
+- [ ] ログアウト・cross-site・Cookie 属性の回帰テストが無い（一度 403 と id_token 失敗が実際に発生） — 根拠 `login-entry/Caddyfile.login:73-89` / R3-TQ06 / confirmed
+- [ ] トークン配布の不変条件（不正値保持・inode 不変・0600）が手動確認のみで docs と矛盾 — 根拠 `scripts/dsh-token-export.sh:44-59` / R3-TQ07 / confirmed
+- [ ] CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
+- [ ] `dsh-selftest.service` に timer が無く、`security-scan` の `Wants=` 依存でのみ起動 — 根拠 `~/.config/systemd/user/dsh-selftest.service` / R3-TQ08 / confirmed
 - [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
 ### 優先度: 高
 
@@ -27,6 +37,10 @@ status: draft
 
 ## 完了
 
+- [x] selftest に Caddy validate・compose config・unittest を追加（`RESULT: PASS`） — 2026-12-02
+- [x] `health-report` の Host 検査を 4 入口（18889/14443/14445/14446）へ拡張（すべて 400 を実測） — 2026-12-02
+- [x] `verify-staging.sh` に退役スクリプトの存在検査を追加し、参照切れの doc link を修正 — 2026-12-02
+- [x] `rd` のコメントを実態（クエリは載せない・認証後に `/` で再注入）に修正 — 2026-12-02
 - [x] `/logout` の cross-site ガードを「トップレベル遷移は許可・サブリソースは拒否」に調整（img=403 / リンク=302 / 直接=302 を実測） — 2026-12-02
 - [x] `ENCRYPTION_KEY` を持ち出せるよう `scripts/export-encryption-key.sh` を追加（パスフレーズ暗号化・値は非表示）。**別媒体への搬送と `age` の導入は利用者操作** — 2026-12-02
 - [x] 本番 Caddyfile を `trial/caddy/Caddyfile.gate` へ改名し、compose・README・スクリプトの参照を更新 — 2026-12-02
