@@ -805,20 +805,20 @@ PY
 ### E. 切替後の確認
 
 ```bash
-ZONE=example.org   # 実際のゾーン名に置換
+ZONE=serpent.pp.ua   # 現行ゾーン
 
 # E-1 issuer が新ホストになったか
 curl -s "https://id.$ZONE/.well-known/openid-configuration" \
   | python3 -m json.tool | grep issuer
 
 # E-2 各入口の HTTP 応答（5xx でないこと）
-for u in "https://dsh.$ZONE/" "https://app.serpent.pp.ua/"; do
+for u in "https://app.$ZONE/" "https://id.$ZONE/" "https://code.$ZONE/"; do
   printf '%s -> ' "$u"
   curl -s -o /dev/null -w '%{http_code}\n' "$u"
 done
 
 # E-3 証明書の SAN と有効期限
-echo | openssl s_client -connect "dsh.$ZONE:443" -servername "dsh.$ZONE" 2>/dev/null \
+echo | openssl s_client -connect "app.$ZONE:443" -servername "app.$ZONE" 2>/dev/null \
   | openssl x509 -noout -subject -dates
 
 # E-4 ログに起動トークンが残っていないか（0 が期待値）
