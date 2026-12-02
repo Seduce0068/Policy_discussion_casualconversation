@@ -27,29 +27,19 @@ status: draft
 
 ### 優先度: 中
 
-- [ ] ログイン後の戻り先が常に `/` でディープリンクが失われる（`rd` を `{path}` に）— 根拠 `trial/caddy/Caddyfile.staging:101` / R5-VU02 / confirmed
 - [ ] `Sec-Fetch-Site` の上書きと `SameSite=None` 書換が DSH の cross-site 防護を経路依存にしている — 根拠
   `trial/caddy/Caddyfile.staging:49,112-113` / R3-SEC02 / confirmed
 - [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
   R3-SEC04 / confirmed
 - [ ] Host 検査の既定値が公開ホスト名でフェイルオープン（env 欠落でも既定ホストを受理）— 根拠 `login-entry/Caddyfile.login:15` / R3-SEC05 / confirmed
-- [ ] 400 応答にセキュリティヘッダが付かない（`header` が `respond` より後ろ）— 根拠 `login-entry/Caddyfile.login:18-23` / R3-SEC06 / confirmed
-- [ ] 14445→18889 で `X-Forwarded-For` / `X-Forwarded-Host` を上書きしていない — 根拠 `login-entry/Caddyfile.login:82-84` /
-  R3-SEC07 / confirmed
 - [ ] 公開ホスト名の実効設定が Cloudflare 側にあり `site.env` だけでは切り替えられない（ingress 表の管理・検査が無い）— 根拠 `site.env:2-3` / R1-CF04 /
   confirmed
 - [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
   `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
-- [ ] `dsh-routes.caddy` のマウントが残存（本番 Caddyfile は import していない）— 根拠 `trial/compose.trial.override.yaml:9` / R1-CF08 /
-  confirmed
 - [ ] backup の `INT/TERM` トラップが `$?=0` を見て stage を消し、FAIL/step を残さず続行する — 根拠 `scripts/backup-offsite.sh:28-41` /
   R4-OPS04 / confirmed
-- [ ] watchdog の復旧ループが `TimeoutStartSec=120` を超え得る（`tunnel_up` の 3 リトライ×30 回）— 根拠 `scripts/watchdog.sh:30-36` /
-  R4-OPS03 / confirmed
 - [ ] `watchdog` heartbeat が timer 発火時刻しか見ず、watchdog 自身の失敗を検知できない — 根拠 `scripts/health-report.sh:161-168` / R4-OPS07 /
   confirmed
-- [ ] `dsh-token-export.service` に `OnFailure` が無く、失敗しても通知されない — 根拠
-  `~/.config/systemd/user/dsh-token-export.service:1-4` / R4-OPS08 / confirmed
 - [ ] レポート付録 E が実在しない `dsh.$ZONE` を使い実測 000 で誤判定を誘発 — 根拠 `reports/2026-12-02-dsh-tailscale-exit-design.md:815-827` /
   R5-DC06 / confirmed
 - [ ] 退役ポート前提の運用スクリプト 3 本（`start-web-gate.sh`・`cold-start-test.sh`・`verify_staging.py`）が実行不能 — 根拠
@@ -71,6 +61,12 @@ status: draft
 
 ## 完了
 
+- [x] watchdog の復旧ループに 90 秒の実時間デッドラインを追加 — 2026-12-02
+- [x] `dsh-token-export.service` に `OnFailure` を追加 — 2026-12-02
+- [x] dsh-routes の死んだマウントを削除 — 2026-12-02
+- [x] `X-Forwarded-For` を `{client_ip}` で上書き — 2026-12-02
+- [x] `header` ブロックを Host 検査より前へ移動し 400 にも適用 — 2026-12-02
+- [x] ログイン後の戻り先を `{path}` にしてディープリンクを保持（`/sessions/abc` を実測） — 2026-12-02
 - [x] README の切替前節を履歴化、DECISIONS の D1/D4/D5/D6 を現行へ、FINAL-SUMMARY にバナー追加 — 2026-12-02
 - [x] verify 判定も最終行基準に変更（FAIL は即 NG） — 2026-12-02
 - [x] バックアップ判定を最新記録行（OK/FAIL/無記録）で行うよう修正 — 2026-12-02
