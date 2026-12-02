@@ -77,7 +77,7 @@ status: draft
 - [x] cloudflared を `Restart=always` + StartLimit 指定へ変更（user scope の `network-online.target` 依存も削除） — 2026-12-02
 - [x] 設計レポートの付録構造破損を修正し、受入基準の達成状況表とロールバック手順（Tunnel / Tailscale / DB）を追記 — 2026-12-02
 - [x] 切替後の完全バックアップ（設定 13 点 + Pocket ID DB スナップショット + SHA256SUMS）を取得 — 2026-12-02
-- [x] fork の README 3 言語と配布元 URL を 1.0.20 / <account> に統一 — 2026-11-29
+- [x] fork の README 3 言語と配布元 URL を 1.0.20 と配布元に統一 — 2026-11-29
 - [x] README / USAGE に fork 固有の挙動を追記 — 2026-11-29
 - [x] DSH 起動トークンの抽出を journal 依存から脱却し fail-closed 提案を ADR に記録 — 2026-11-29
 - [x] 平文トークンの永続化を見直し（0600 + gitignore + ADR） — 2026-11-29
