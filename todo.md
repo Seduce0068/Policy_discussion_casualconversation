@@ -26,7 +26,7 @@ status: draft
 
 ## 完了
 
-- [x] `sign_out` のサーバ側失効: `/logout` を追加し IdP の end-session へ 302 することを実測（ブラウザ確認は未実施） — 2026-12-02
+- [x] `sign_out` のサーバ側失効: `/logout` を追加し IdP の end-session へ 302。モバイル回線でログアウト→パスキー再ログインを実機確認（audit_logs に SIGN_IN 2 件） — 2026-12-02
 - [x] 静的起動トークン: DSH が起動毎に新トークンを生成するため実質ローテーション済み。loopback 直叩きは DSH 側の設計で封じ込め不可と整理 — 2026-12-02
 - [x] 400 エラーを HTML（日英併記）で返すよう変更（`handle` + `header Content-Type` 構成。text/html を実測） — 2026-12-02
 - [x] `~/.agents/bin/check.sh` に 3 ゲートを追加（hooks 実行権限・skill-lock の skillPath 存在・references 導線）。未整備の skillPath 12 件を検出 — 2026-12-02
