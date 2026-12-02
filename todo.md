@@ -40,6 +40,7 @@ status: draft
 
 ## 完了
 
+- [x] code 専用 OIDC クライアント分離の手順書（`docs/code-client-separation.md`）と切替スクリプト（`apply-code-client.sh`）を用意 — 2026-12-02
 - [x] code ホストを 24h セッション化し、許可リストを `allowed-users-code.txt` に分離（0600・非追跡） — 2026-12-02
 - [x] `:14446`（code）に `/logout`・`/logged-out`・cross-site ガードを移植（logout=302 / logged-out=200 / 画像経由=403 を実測） — 2026-12-02
 - [x] code ホストの認証後リダイレクトでパスを保持（`/auth/connect/abc123` が `rd` に残ることを実測） — 2026-12-02
