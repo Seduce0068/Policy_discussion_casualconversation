@@ -20,7 +20,6 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] `/logout` がゲート Cookie を消さない可能性（Pocket ID の `logout_callback_urls` が空で、end-session が IdP の SPA に着地する）。ダッシュボードで `https://app.serpent.pp.ua/oauth2/sign_out` を logout callback に登録するか、Cookie 削除を先に行う順序へ変更 — 2026-12-02
 - [ ] hostname 集約の残り: `configure.trial.yaml` の oauth2-proxy 引数と `register` の `APP_URL`、Caddyfile の 400 文言が直書き（site.env と二重管理） — 2026-12-02
 - [ ] `:18889` にセキュリティヘッダが無い（14445 経由では付くが直叩きで無防備）。`Caddyfile.staging` にも `header` ブロックを置く — 2026-12-02
 - [ ] `{$DSH_AGENT_UPSTREAM}` に既定値が無く、未設定時に「起動失敗」ではなく全リクエスト 502 で静かに壊れる（`caddy validate` も通る） — 2026-12-02
@@ -36,6 +35,7 @@ status: draft
 
 ## 完了
 
+- [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計（`/logout`→`/oauth2/sign_out?rd=/after-logout`→`/after-logout`→IdP）。IdP 側の logout callback 登録に依存しない — 2026-12-02
 - [x] cloudflared に `OnFailure` を追加し、watchdog に tunnel の 3 回リトライ検査を追加（トンネル断が 24h 見逃される穴を塞いだ） — 2026-12-02
 - [x] backup の `if ! tar; then log "$?"` が常に 0 になるバグを修正し、失敗ステップ名を記録 — 2026-12-02
 - [x] バックアップの復元 README を実態へ（env 非同梱・起動トークンは同梱） — 2026-12-02
