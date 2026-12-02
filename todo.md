@@ -20,13 +20,13 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] hostname 集約の残り: `configure.trial.yaml` の oauth2-proxy 引数と `register` の `APP_URL`、Caddyfile の 400 文言が直書き（site.env と二重管理） — 2026-12-02
 ### 優先度: 中
 
 ### 優先度: 低
 
 ## 完了
 
+- [x] hostname 集約を完了（400 文言を `{$PUBLIC_HOST}` 化、register の `APP_URL` を `${ID_HOST}` 化） — 2026-12-02
 - [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 — 2026-12-02
 - [x] `:18889` に security header を追加（nosniff / Referrer-Policy / HSTS / -Via） — 2026-12-02
 - [x] `DSH_AGENT_UPSTREAM` に既定値 `127.0.0.1:3081` を設定 — 2026-12-02
