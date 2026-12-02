@@ -27,8 +27,7 @@ status: draft
 
 ### 優先度: 中
 
-- [ ] トークン配布の不変条件（不正値保持・inode 不変・0600）が手動確認のみで docs と矛盾 — 根拠 `scripts/dsh-token-export.sh:44-59` / R3-TQ07 / confirmed
-- [ ] CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
+- [ ] **保留（外部制約）**: CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
 - [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
 ### 優先度: 高
 
@@ -38,6 +37,7 @@ status: draft
 
 ## 完了
 
+- [x] `scripts/test_token_export.py` を追加（正常値の更新・inode 不変・0600・短値/起動行なしで前値保持）。selftest が全 `test_*.py` を実行 — 2026-12-02
 - [x] selftest の JSON/YAML 検査を `rglob` に変更（compose を対象化） — 2026-12-02
 - [x] 上記 E2E に画像経由 403・リンク 302・`/logged-out` 200 を含めた — 2026-12-02
 - [x] `scripts/verify-gate.sh` を新設（ホスト検査 4 入口・リダイレクト・ログアウト・ヘッダ・公開 3 ホスト）。selftest から実行し `RESULT: PASS` — 2026-12-02
