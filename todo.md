@@ -18,6 +18,7 @@ status: draft
 
 ## 未着手
 
+- [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
 ### 優先度: 高
 
 ### 優先度: 中
@@ -26,6 +27,7 @@ status: draft
 
 ## 完了
 
+- [x] `/logout` の cross-site ガードを「トップレベル遷移は許可・サブリソースは拒否」に調整（img=403 / リンク=302 / 直接=302 を実測） — 2026-12-02
 - [x] `ENCRYPTION_KEY` を持ち出せるよう `scripts/export-encryption-key.sh` を追加（パスフレーズ暗号化・値は非表示）。**別媒体への搬送と `age` の導入は利用者操作** — 2026-12-02
 - [x] 本番 Caddyfile を `trial/caddy/Caddyfile.gate` へ改名し、compose・README・スクリプトの参照を更新 — 2026-12-02
 - [x] Cookie 名を `__Host-dsh-passkey-agent` / `__Host-dsh-passkey-code` へ変更（`__Host-` 制約を満たすため Path=/ と Secure 前提）。既存セッションは再ログインが必要 — 2026-12-02
