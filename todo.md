@@ -21,7 +21,7 @@ status: draft
 ### 優先度: 高
 
 - [ ] ホスト名の単一情報源化の残り（監視スクリプトは `site.env` 参照に変更済み。残りは compose・Caddyfile・systemd の直書き） — 2026-12-02
-- [ ] セッション設計の残課題（`cookie-expire` は 168h に短縮済み。残りは `cookie-refresh` の有効化と `sign_out` のサーバ側失効・CSRF 対策） — 2026-12-02
+- [ ] セッション設計の残課題（`cookie-refresh` は Pocket ID の refresh token ローテーションと競合してセッションを破棄するため 0 固定が正。残りは `sign_out` のサーバ側失効と CSRF 対策） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
 ### 優先度: 中
@@ -36,7 +36,6 @@ status: draft
 
 - [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
-- [ ] 共有正本の未 push コミット `7ce4f77` を origin/master へ反映（要ユーザー承認: 外部送信） — 2026-11-30
 
 ### 優先度: 低
 
@@ -44,6 +43,8 @@ status: draft
 
 ## 完了
 
+- [x] 共有正本 `7ce4f77` は既に origin/master へ push 済み（0 ahead）と確認 — 2026-12-02
+- [x] `cookie-refresh` は再検討の結果 0 固定を維持（Pocket ID の refresh token ローテーション競合でセッション破棄の実績があるため） — 2026-12-02
 - [x] oauth2-proxy の 4 本構成はゲート退役で 1 本（agent）のみになり、共通化は不要化 — 2026-12-02
 - [x] Cookie 方針の不揃いは 1 本化で解消（残る `SameSite=None` と `Sec-Fetch-Site` 上書きは PWA 要件として妥協、理由を §13 に記載） — 2026-12-02
 - [x] ログ鮮度の閾値を実装（backup 30h/54h、verify 8d、selftest 15d`＋時刻付きログ） — 2026-12-02
