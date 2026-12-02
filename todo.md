@@ -29,29 +29,27 @@ status: draft
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
 - [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
-- [ ] dsh-web(3080) の `--trusted-host` と `--public-url`（公開 URL の所有者が 3080/3081 で二重） — 2026-12-02
 - [ ] 400/401/403/404 の HTML 化と日英併記（現状は日本語の平文メッセージに改善済み。HTML 化と英語併記が残り） — 2026-12-02
 - [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
 - [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
 - [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
 - [ ] passkey-gateway の git 化（README の現行化と `.bak` 69 個の退避は完了） — 2026-12-02
-- [ ] `compose.trial.yaml` の旧 pocket-id 定義（別 APP_URL・存在しないパス参照）の削除 — 2026-12-02
 - [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
 
-- [ ] LAN 公開の棚卸し（HA 8123、matter-hub 8482、旧イメージ・可変タグ） — 2026-12-02
 - [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 - [ ] 共有正本の未 push コミット `7ce4f77` を origin/master へ反映（要ユーザー承認: 外部送信） — 2026-11-30
 
 ### 優先度: 低
 
-- [ ] PWA 公開資産の棚卸し（`via` は除去済み。`/pwa/*` に機密を置かない規約の明記が残り） — 2026-12-02
 - [ ] 固定ポート化（`Caddyfile.staging:253` の 49374 がエフェメラル） — 2026-12-02
-- [ ] 付録コマンドの更新（A-1 の `tailscale status`、E-2 の `dsh.$ZONE:8445`、E-4 の `journalctl -u caddy` は現在通らない） — 2026-12-02
 - [ ] selftest / backup / security-scan ログの鮮度閾値（23 日前の PASS を OK と表示している） — 2026-12-02
 
 ## 完了
 
+- [x] 退役済み 3080 の unit から trusted-host / public-url を除去 — 2026-12-02
+- [x] 付録コマンドを現行構成へ修正（A-1 は cloudflared、E-2 は app ホスト、E-4 は docker ログ） — 2026-12-02
+- [x] 周辺露出の棚卸しと PWA 公開資産の規約をレポート §13 に追記 — 2026-12-02
 - [x] 内部 Caddy の h2c を無効化（グローバル `servers { protocols h1 }`、HTTP/1.1 のみを実測） — 2026-12-02
 - [x] README を現行構成（app/id・Tunnel・待受・退役一覧）に更新 — 2026-12-02
 - [x] Caddy コンテナログの `?token=` を削除（ユーザーが sudo で実行） — 2026-12-02
