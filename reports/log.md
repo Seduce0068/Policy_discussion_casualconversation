@@ -2,6 +2,10 @@
 
 ## 2026-12-02
 
+- 17:40 - Cloudflare Tunnel + 無料サブドメイン（serpent.pp.ua）への切替を実施し、
+  [DSH の Tailscale 脱却設計](2026-12-02-dsh-tailscale-exit-design.md) に実施ログを追記。
+  Pocket ID の APP_URL、oauth2-proxy 4 本、Caddy の Host 検査、DSH の trusted-host、
+  監視スクリプトを新ホストへ更新。Tailscale は安定確認のため併用を継続。
 - 02:12 - [DSH 公開を 0 円で行うための無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md)
   を追加。無料トンネル・無料サブドメイン・無料 VPS・無料 TLS を比較し、0 円で成立する
   pp.ua + Cloudflare Tunnel / Tailscale Funnel / zrok と、それぞれの隠れコストを整理。
