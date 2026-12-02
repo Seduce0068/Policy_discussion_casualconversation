@@ -20,10 +20,7 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 で IdP が平文取得できる） — 2026-12-02
-- [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
-- [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
 - [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
 - [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
@@ -63,6 +60,9 @@ status: draft
 
 ## 完了
 
+- [x] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.` は 301、HSTS は max-age 15552000） — 2026-12-02
+- [x] Cloudflare のレート制限を 1 ルールに集約（`/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s）。12 連打で 11 回目が 429 になることを実測 — 2026-12-02
+- [x] cloudflared トークンを再発行（再発行後も 4 接続を維持） — 2026-12-02
 - [x] オフサイトバックアップを復旧（tar の権限エラーと `tailscale serve` の exit 1）。新世代 `auto-20261202-191111` は verify PASS、現行パスキー 2 本を同梱 — 2026-12-02
 - [x] Pocket ID を v2.19.3 へ更新（image digest 固定・DB integrity ok・パスキー 2 本維持・OIDC 遷移確認） — 2026-12-02
 - [x] 旧ホスト残骸の一掃: 3 プロキシと 18888/18890/18891 を廃止し、`:18889` と `oauth2-proxy-agent` のみ残した（`ts.net` 参照 0 件） — 2026-12-02

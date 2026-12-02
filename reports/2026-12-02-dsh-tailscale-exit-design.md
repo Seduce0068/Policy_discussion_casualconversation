@@ -645,10 +645,16 @@ stderr を `$stage/*.err` とログに残し、失敗時は stage を `backup/fa
 `health-report.sh` は `fail=1`（残りは `dsh-security-scan` の失敗のみ）、WARN 5。
 バックアップは `0h ago`・advisory は `none` になった。
 
-### 残り（Cloudflare ダッシュボード操作が必要）
+### Cloudflare Edge の設定（ユーザー操作で完了）
 
-Always Use HTTPS / HSTS / レート制限 / トンネルトークン再発行。API トークンも `cert.pem` も無いため
-CLI からは変更できない。
+API トークンも `cert.pem` も無いため CLI からは変更できず、ダッシュボードで実施した。
+
+| 設定 | 結果 |
+| --- | --- |
+| Always Use HTTPS | 有効（`http://id.serpent.pp.ua/` → 301） |
+| HSTS | 有効（`max-age=15552000; includeSubDomains`） |
+| レート制限 | `/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s。12 連打で 11 回目が 429 を実測 |
+| トンネルトークン | 再発行し、4 接続の維持を確認 |
 
 ## 付録: 調査方法
 
