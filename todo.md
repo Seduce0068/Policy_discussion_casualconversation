@@ -40,6 +40,7 @@ status: draft
 
 ## 完了
 
+- [x] 外部操作が必要な 6 件を `docs/REMAINING-ACTIONS.md` に順序付きコマンド集として整理（INDEX から導線） — 2026-12-02
 - [x] ログの秘密漏洩スキャン（ゲート/入口/oauth2 2 台/health・backup ログは 0 件。journal の `dsh web: ...?token=` は設計上の公開行、opencode ログの 1 件は無関係） — 2026-12-02
 - [x] 秘密ファイルのパーミッション一斉点検（token/env/cloudflared 通知設定すべて 600）と監視への不変条件追加 — 2026-12-02
 - [x] code 専用 OIDC クライアント分離の手順書（`docs/code-client-separation.md`）と切替スクリプト（`apply-code-client.sh`）を用意 — 2026-12-02
