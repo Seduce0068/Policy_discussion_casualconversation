@@ -626,9 +626,24 @@ Tailscale を撤去した後は「Tunnel 構成のまま直す」と「Tailscale
 
 ### バックアップ
 
-`tar` の stderr を破棄していたため 3 夜連続の失敗原因が残っていなかった。
-stderr を `$stage/*.err` とログに残すようにし、`sudoers.d` が無い場合はオペランドから落として
-継続するよう修正した（原因は次回実行で確定する）。
+3 夜連続の失敗は `tar` の exit 2 だったが、stderr を破棄していたため原因が残っていなかった。
+stderr を `$stage/*.err` とログに残し、失敗時は stage を `backup/failed-<ts>/` へ保全するよう変更して
+原因を特定した。
+
+1. **`tar` が root 専用ファイルを読めず exit 2**
+   `/usr/local/sbin/dsh-root-helper` と `block-tailnet-opencode.sh` は root 0700 で、
+   ユーザー実行の tar では `open 不能`。`set -e` 化で致命化していた。当該 2 ファイルを除外し、
+   `--ignore-failed-read` を付与。
+2. **`tailscale serve status` が exit 1**
+   Tailscale 撤去後に実行すると失敗し、`set -e` で中断。`|| echo` で明示的に許容。
+
+修正後 `auto-20261202-191111 (6.1G)` を取得し、`SHA256SUMS` 全一致・`verify-backup.sh` が PASS。
+同梱 DB のパスキーが現行 2 本（`f520d518…` / `c1dd1127…`）と一致することを確認した。
+
+### 監視の現状（修正後）
+
+`health-report.sh` は `fail=1`（残りは `dsh-security-scan` の失敗のみ）、WARN 5。
+バックアップは `0h ago`・advisory は `none` になった。
 
 ### 残り（Cloudflare ダッシュボード操作が必要）
 

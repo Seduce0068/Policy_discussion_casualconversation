@@ -23,7 +23,6 @@ status: draft
 - [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 で IdP が平文取得できる） — 2026-12-02
 - [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
-- [ ] オフサイトバックアップの復旧（3 日連続 status=2、stderr 破棄で原因不明）。最新 DB が削除済みパスキーのみで、復元するとロックアウトする — 2026-12-02
 - [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
 - [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
 - [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02
@@ -31,6 +30,8 @@ status: draft
 
 ### 優先度: 中
 
+- [ ] `dsh-security-scan.service` の失敗を解消（`ExecStart` 2 本目が走らず selftest が 23 日更新されていない。`-` プレフィックスか unit 分離で対応） — 2026-12-02
+- [ ] 3080（dsh-web）の扱いを決める（公開経路から外れ、3081 と同一 DSH_HOME・同一 public-url。退役か LAN 専用化） — 2026-12-02
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
 - [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
@@ -62,6 +63,7 @@ status: draft
 
 ## 完了
 
+- [x] オフサイトバックアップを復旧（tar の権限エラーと `tailscale serve` の exit 1）。新世代 `auto-20261202-191111` は verify PASS、現行パスキー 2 本を同梱 — 2026-12-02
 - [x] Pocket ID を v2.19.3 へ更新（image digest 固定・DB integrity ok・パスキー 2 本維持・OIDC 遷移確認） — 2026-12-02
 - [x] 旧ホスト残骸の一掃: 3 プロキシと 18888/18890/18891 を廃止し、`:18889` と `oauth2-proxy-agent` のみ残した（`ts.net` 参照 0 件） — 2026-12-02
 - [x] `/trial` と 14443 の `/oauth2/*`（14180 行き）を撤去し、Pocket ID 専用オリジンに整理 — 2026-12-02
