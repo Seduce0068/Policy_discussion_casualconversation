@@ -20,13 +20,12 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] `sign_out` のサーバ側失効（Pocket ID の `end_session_endpoint` は `/api/oidc/end-session` と判明。ブラウザでの実機検証が必要） — 2026-12-02
+- [ ] `sign_out` のサーバ側失効（IdP の `end_session_endpoint` は判明済み。ブラウザ実機での確認が必要） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
 ### 優先度: 中
 
 - [ ] 400/401/403/404 の HTML 化（日英併記は完了。HTML 化のみ残り） — 2026-12-02
-- [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
 
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 
