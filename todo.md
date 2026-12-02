@@ -20,15 +20,13 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] **`ENCRYPTION_KEY` がオフサイト媒体に存在しない**（`*.env*` 除外、控えは同一ディスクの backup/ のみ）— 根拠 `scripts/backup-offsite.sh:114` /
-  R2-FG05 / confirmed
-
 ### 優先度: 中
 
 ### 優先度: 低
 
 ## 完了
 
+- [x] `ENCRYPTION_KEY` を持ち出せるよう `scripts/export-encryption-key.sh` を追加（パスフレーズ暗号化・値は非表示）。**別媒体への搬送と `age` の導入は利用者操作** — 2026-12-02
 - [x] 本番 Caddyfile を `trial/caddy/Caddyfile.gate` へ改名し、compose・README・スクリプトの参照を更新 — 2026-12-02
 - [x] Cookie 名を `__Host-dsh-passkey-agent` / `__Host-dsh-passkey-code` へ変更（`__Host-` 制約を満たすため Path=/ と Secure 前提）。既存セッションは再ログインが必要 — 2026-12-02
 - [x] `Sec-Fetch-Site` 上書きは PWA 経路（`/` と `/gate-done`）に限定済みで、PWA cold launch の要件として維持（理由を本行に記録） — 2026-12-02
