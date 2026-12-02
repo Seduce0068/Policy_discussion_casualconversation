@@ -18,6 +18,7 @@ status: draft
 
 ## 未着手
 
+- [ ] `system-all-update-boot.service` が 2026-11-22 の起動時に失敗したまま（最終再起動が 11-22 のため現在も同一起動内）。`sudo system-all-update` の再実行で解消できるか確認が必要 — 2026-12-02
 - [ ] system journal が 3.9G（`SystemMaxUse` 未設定）。`sudo sed -i "s/^#SystemMaxUse=.*/SystemMaxUse=1G/" /etc/systemd/journald.conf && sudo systemctl restart systemd-journald` を**利用者が実行** — 2026-12-02
 - [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
 ### 優先度: 高
@@ -38,6 +39,7 @@ status: draft
 
 ## 完了
 
+- [x] 監査: 外部公開は 22/8123 のみ（DSH の LAN 系 unit は inactive）、`boot update` の陳腐化判定を追加 — 2026-12-02
 - [x] 監査: compose の bind mount 元はすべて存在、token ファイルは 0600/44B、レート制限は 429 と回復を実測 — 2026-12-02
 - [x] `OnFailure` 未設定だった 6 unit（advisory / backup-verify / github-inventory / plugin-update / update / web-agentrouter）に通知を追加 — 2026-12-02
 - [x] エラー画面を整備（doctype・viewport・説明的 title・ホスト別リンク・英語の `lang=en` 分離）。実測で 3 入口とも正しいホストへ誘導 — 2026-12-02
