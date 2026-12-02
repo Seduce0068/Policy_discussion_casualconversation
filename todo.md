@@ -20,6 +20,16 @@ status: draft
 
 ### 優先度: 高
 
+- [ ] 認証ゲートが公開 IdP（`https://id.serpent.pp.ua`）へ依存する循環がある（トンネル断で oauth2-proxy が起動不能）— 根拠 `trial/compose.trial.yaml:31-32` / R4-OPS10 / likely
+- [ ] `watchdog` の再起動が「稼働中だが異常」なコンテナに効かない（`up -d` は Running を再作成しない）— 根拠 `scripts/watchdog.sh:87` / confirmed
+- [ ] Caddy の再作成が 10 秒超の全断を伴う（`stop_grace_period` / `grace_period` 未設定、reload rc=3 を無視）— 根拠 `trial/caddy/Caddyfile.gate:4` / confirmed
+- [ ] RTO/RPO が未定義で、復元は手作業（ingress の IaC 化・イメージ退避・鍵の別媒体保管が前提）— 根拠 `docs/backup-restore.md:24` / confirmed
+### 優先度: 中
+
+- [ ] 層ごとのタイムアウト未定義（Cloudflare 100 秒 vs 監視 3〜4 秒の不整合）— 根拠 `trial/caddy/Caddyfile.gate:63` / likely
+- [ ] リソース上限が稼働コンテナに未適用（Pocket ID は Memory=0 / PidsLimit=nil）と healthcheck 未使用 — 根拠 `register/compose.register.yaml:16` / confirmed
+### 優先度: 高
+
 - [ ] E2E 検証が実行不能（`verify-staging.sh` が退役済みスクリプトを exec）。入口の存在検査は追加済みだが、E2E 本体の再構築が必要 — 根拠 `scripts/verify-staging.sh:6` / R3-TQ01 / confirmed
 ### 優先度: 中
 
@@ -37,6 +47,9 @@ status: draft
 
 ## 完了
 
+- [x] token 鮮度検査を値ベースに修正（10 秒毎の書き直しで mtime 判定が無効だった） — 2026-12-02
+- [x] ingress 検査をホスト→サービスの対応比較に強化（`3 hosts mapped`） — 2026-12-02
+- [x] `start-gate-stack.sh` の起動待機に :14181 と :18889 を追加 — 2026-12-02
 - [x] selftest に Caddy validate・compose config・unittest を追加（`RESULT: PASS`） — 2026-12-02
 - [x] `health-report` の Host 検査を 4 入口（18889/14443/14445/14446）へ拡張（すべて 400 を実測） — 2026-12-02
 - [x] `verify-staging.sh` に退役スクリプトの存在検査を追加し、参照切れの doc link を修正 — 2026-12-02
