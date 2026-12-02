@@ -23,14 +23,10 @@ status: draft
 
 ### 優先度: 中
 
-- [ ] 層ごとのタイムアウト未定義（Cloudflare 100 秒 vs 監視 3〜4 秒の不整合）— 根拠 `trial/caddy/Caddyfile.gate:63` / likely
 ### 優先度: 高
 
-- [ ] E2E 検証が実行不能（`verify-staging.sh` が退役済みスクリプトを exec）。入口の存在検査は追加済みだが、E2E 本体の再構築が必要 — 根拠 `scripts/verify-staging.sh:6` / R3-TQ01 / confirmed
 ### 優先度: 中
 
-- [ ] selftest の glob が非再帰で compose（trial/, login-entry/, register/）と README.md を検査していない — 根拠 `scripts/selftest.sh:56-89` / R3-TQ02 / confirmed
-- [ ] ログアウト・cross-site・Cookie 属性の回帰テストが無い（一度 403 と id_token 失敗が実際に発生） — 根拠 `login-entry/Caddyfile.login:73-89` / R3-TQ06 / confirmed
 - [ ] トークン配布の不変条件（不正値保持・inode 不変・0600）が手動確認のみで docs と矛盾 — 根拠 `scripts/dsh-token-export.sh:44-59` / R3-TQ07 / confirmed
 - [ ] CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
 - [ ] `__Host-` Cookie 接頭辞を再検証（導入直後に `could not verify id_token: fetching keys context canceled` が 1 件。原因が接頭辞か JWKS 取得の一時失敗か未確定。現状は旧 Cookie 名へ巻き戻し済み） — 2026-12-02
@@ -42,6 +38,10 @@ status: draft
 
 ## 完了
 
+- [x] selftest の JSON/YAML 検査を `rglob` に変更（compose を対象化） — 2026-12-02
+- [x] 上記 E2E に画像経由 403・リンク 302・`/logged-out` 200 を含めた — 2026-12-02
+- [x] `scripts/verify-gate.sh` を新設（ホスト検査 4 入口・リダイレクト・ログアウト・ヘッダ・公開 3 ホスト）。selftest から実行し `RESULT: PASS` — 2026-12-02
+- [x] `reverse_proxy` に `dial_timeout 5s` / `response_header_timeout 30s` を明示 — 2026-12-02
 - [x] `dsh-selftest.timer`（週次 月 06:40）を作成・有効化 — 2026-12-02
 - [x] Pocket ID を再作成し Memory=256MB / PidsLimit=256 を適用（`id=200`） — 2026-12-02
 - [x] RTO/RPO と起動順・イメージ退避の注意を `backup-restore.md` に追記 — 2026-12-02
