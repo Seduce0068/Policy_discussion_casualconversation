@@ -22,8 +22,6 @@ status: draft
 
 - [ ] **`ENCRYPTION_KEY` がオフサイト媒体に存在しない**（`*.env*` 除外、控えは同一ディスクの backup/ のみ）— 根拠 `scripts/backup-offsite.sh:114` /
   R2-FG05 / confirmed
-- [ ] **通知のクールダウンが送信前に記録され、失敗時に 30 分抑止される**（修正済みだが journal に理由が残らない）— 根拠 `~/.local/bin/dsh-notify.sh` / R4-OPS01 /
-  再発防止として記録
 
 ### 優先度: 中
 
@@ -31,19 +29,19 @@ status: draft
   `trial/caddy/Caddyfile.staging:49,112-113` / R3-SEC02 / confirmed
 - [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
   R3-SEC04 / confirmed
-- [ ] 公開ホスト名の実効設定が Cloudflare 側にあり `site.env` だけでは切り替えられない（ingress 表の管理・検査が無い）— 根拠 `site.env:2-3` / R1-CF04 /
-  confirmed
 - [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
   `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
 
 ### 優先度: 低
 
-- [ ] `failed user units` の表示が DSH 関連のみを数えて「0」と出す（ラベルは修正済み、対象外 6 件は未表示）— 根拠 `scripts/health-report.sh:217-221` /
-  R5-VU06 / confirmed
-- [ ] compose 4 本でセキュリティ設定が重複し、`x-restricted` が 3 変種に分裂 — 根拠 `trial/compose.trial.yaml:13` / R1-CF09 / confirmed
 
 ## 完了
 
+- [x] `/gate-done` 直接アクセス時にトークンを注入し、DSH のデバイスコード画面に入らないよう修正 — 2026-12-02
+- [x] 通知の抑止・失敗理由を journal に残す（`suppressed by cooldown` / `send failed rc=`） — 2026-12-02
+- [x] `health-report` に ingress 整合検査を追加（`site.env` と `/config` の host 一致、`OK (...)`） — 2026-12-02
+- [x] register / login に `pids_limit` / `mem_limit` / `tmpfs` を追加し 4 本で揃えた — 2026-12-02
+- [x] `DSH関連の failed user units` に対象外件数と名前を表示（`OK (0 (他 6 は対象外))`） — 2026-12-02
 - [x] 付録 E を `app/id/code.$ZONE` に修正（ZONE=serpent.pp.ua） — 2026-12-02
 - [x] Host 検査の既定値を `invalid.invalid`（フェイルクローズ）に変更 — 2026-12-02
 - [x] 両 Caddyfile に `handle_errors` を追加し、502 を日本語の説明ページに — 2026-12-02
