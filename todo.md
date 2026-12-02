@@ -20,32 +20,108 @@ status: draft
 
 ### 優先度: 高
 
+- [ ] **復元手順が現行構成で実行できない**（system unit を `--user` で再起動、`tailscale serve` 前提、8443/8445 の疎通確認）— 根拠
+  `docs/backup-restore.md:25-27,74` / R5-DC01 / confirmed
+- [ ] **`ENCRYPTION_KEY` がオフサイト媒体に存在しない**（`*.env*` 除外、控えは同一ディスクの backup/ のみ）— 根拠 `scripts/backup-offsite.sh:114` /
+  R2-FG05 / confirmed
+- [ ] **`apply-web-gate.sh` が失敗時に本番設定を 11/8 の ts.net 版へ上書きする**（`cp -a` で現行 compose/Caddyfile を置換）— 根拠
+  `scripts/apply-web-gate.sh:15,21` / R1-CF01 / confirmed
+- [ ] **`start-gate-stack.sh` が退役 opencode ゲートの資格情報を毎起動生成**（`OPENCODE_AUTH` を caddy.env へ、8446 Serve を再登録し得る）— 根拠
+  `scripts/start-gate-stack.sh:35-72,97-101` / R1-CF02 / confirmed
+- [ ] **バックアップに cloudflared の設定・unit が含まれず公開経路を復元できない**（`~/.cloudflared` と unit 3 点が対象外、ingress はダッシュボードのみ）— 根拠
+  `scripts/backup-offsite.sh:121-155` / R2-FG04 / confirmed
+- [ ] **監査ログの送信元 IP が全件 127.0.0.1**（入口 Caddy が XFF を loopback で上書き、TRUST_PROXY がそれを採用）— 根拠
+  `login-entry/Caddyfile.login:40-41` / 実測 `audit_logs` 158 行 / R2-FG06 / confirmed
+- [ ] **`/logout` が GET のみで CSRF なしに IdP セッションまで終了できる**（`<img>` 1 枚でログアウト可能）— 根拠 `login-entry/Caddyfile.login:66-71` /
+  R3-SEC03 / confirmed
+- [ ] **`/` と `/gate-done` の 401 に日本語案内が無く英語の行き止まりになる**（トークン抽出失敗時に恒久化し得る）— 根拠 `trial/caddy/Caddyfile.staging:89-124` /
+  R5-VU01 / confirmed
+- [ ] **`health-report` が「起動トークンが古い」障害を検知できない**（`entry /` は 302 期待値、`:3081` は 401 でも OK）— 根拠
+  `scripts/health-report.sh:24-38` / R5-VU03 / confirmed
+- [ ] **通知のクールダウンが送信前に記録され、失敗時に 30 分抑止される**（修正済みだが journal に理由が残らない）— 根拠 `~/.local/bin/dsh-notify.sh` / R4-OPS01 /
+  再発防止として記録
+
 ### 優先度: 中
 
+- [ ] ログイン後の戻り先が常に `/` でディープリンクが失われる（`rd` を `{path}` に）— 根拠 `trial/caddy/Caddyfile.staging:101` / R5-VU02 / confirmed
+- [ ] `Sec-Fetch-Site` の上書きと `SameSite=None` 書換が DSH の cross-site 防護を経路依存にしている — 根拠
+  `trial/caddy/Caddyfile.staging:49,112-113` / R3-SEC02 / confirmed
+- [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
+  R3-SEC04 / confirmed
+- [ ] Host 検査の既定値が公開ホスト名でフェイルオープン（env 欠落でも既定ホストを受理）— 根拠 `login-entry/Caddyfile.login:15` / R3-SEC05 / confirmed
+- [ ] `--whitelist-domain` が env 化から取り残されている（`PUBLIC_HOST` 変更時にログアウトが壊れる）— 根拠 `trial/compose.trial.yaml:53` / R3-SEC09
+  / confirmed
+- [ ] 400 応答にセキュリティヘッダが付かない（`header` が `respond` より後ろ）— 根拠 `login-entry/Caddyfile.login:18-23` / R3-SEC06 / confirmed
+- [ ] 14445→18889 で `X-Forwarded-For` / `X-Forwarded-Host` を上書きしていない — 根拠 `login-entry/Caddyfile.login:82-84` /
+  R3-SEC07 / confirmed
+- [ ] `.env` シンボリックリンクが未追跡で生成手順も無く、clone/復元で compose が起動不能 — 根拠 `.gitignore:2`, `trial/.env` / R1-CF06 / confirmed
+- [ ] 公開ホスト名の実効設定が Cloudflare 側にあり `site.env` だけでは切り替えられない（ingress 表の管理・検査が無い）— 根拠 `site.env:2-3` / R1-CF04 /
+  confirmed
+- [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
+  `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
+- [ ] `dsh-routes.caddy` のマウントが残存（本番 Caddyfile は import していない）— 根拠 `trial/compose.trial.override.yaml:9` / R1-CF08 /
+  confirmed
+- [ ] `security-scan` の 2 つの `ExecStart` が直列で、スキャン失敗時に selftest が走らない — 根拠
+  `~/.config/systemd/user/dsh-security-scan.service:8-9` / R4-OPS05 / confirmed
+- [ ] backup の `INT/TERM` トラップが `$?=0` を見て stage を消し、FAIL/step を残さず続行する — 根拠 `scripts/backup-offsite.sh:28-41` /
+  R4-OPS04 / confirmed
+- [ ] watchdog の復旧ループが `TimeoutStartSec=120` を超え得る（`tunnel_up` の 3 リトライ×30 回）— 根拠 `scripts/watchdog.sh:30-36` /
+  R4-OPS03 / confirmed
+- [ ] `watchdog` heartbeat が timer 発火時刻しか見ず、watchdog 自身の失敗を検知できない — 根拠 `scripts/health-report.sh:161-168` / R4-OPS07 /
+  confirmed
+- [ ] `dsh-token-export.service` に `OnFailure` が無く、失敗しても通知されない — 根拠
+  `~/.config/systemd/user/dsh-token-export.service:1-4` / R4-OPS08 / confirmed
+- [ ] backup の成否を「最後の OK 行」で判定し、当日の FAIL や無記録実行を見逃す — 根拠 `scripts/health-report.sh:80-86` / R4-OPS09 / confirmed
+- [ ] backup verify の鮮度判定が古い PASS を採用し、その後の FAIL を無視する — 根拠 `scripts/health-report.sh:88-99` / R4-OPS10 / confirmed
+- [ ] 文書の旧前提: README が切替前の選択肢を現行として併記、DECISIONS/ FINAL-SUMMARY が tailnet・30 日・3 本のまま — 根拠 `README.md:62-71`,
+  `docs/DECISIONS.md:6-34` / R5-DC03,05,09 / confirmed
+- [ ] レポート付録 E が実在しない `dsh.$ZONE` を使い実測 000 で誤判定を誘発 — 根拠 `reports/2026-12-02-dsh-tailscale-exit-design.md:815-827` /
+  R5-DC06 / confirmed
+- [ ] 退役ポート前提の運用スクリプト 3 本（`start-web-gate.sh`・`cold-start-test.sh`・`verify_staging.py`）が実行不能 — 根拠
+  `scripts/start-web-gate.sh:6-21` / R2-FG01,02,03 / confirmed
+- [ ] 日次通知が慢性 WARN で毎日 high になり、本文に原因・復旧先が無い（alarm fatigue）— 根拠 `scripts/health-report.sh:230-233` / R5-VU04 /
+  confirmed
+- [ ] IdP/ゲート停止時に空の 502 で、`handle_errors` も公開 status も無い — 根拠 両 Caddyfile / R5-VU08 / likely
+
 ### 優先度: 低
+
+- [ ] `/logout` 後に完了表示が無く、そのままログイン画面へ戻る（`/logged-out` の用意）— 根拠 `login-entry/Caddyfile.login:66-71` / R5-VU05 / likely
+- [ ] Pocket ID のクライアント名が `Relapsing1394` のままで同意画面が英語 — 根拠 `register/data/pocket-id.db` / R5-VU09 / likely
+- [ ] `failed user units` の表示が DSH 関連のみを数えて「0」と出す（ラベルは修正済み、対象外 6 件は未表示）— 根拠 `scripts/health-report.sh:217-221` /
+  R5-VU06 / confirmed
+- [ ] compose 4 本でセキュリティ設定が重複し、`x-restricted` が 3 変種に分裂 — 根拠 `trial/compose.trial.yaml:13` / R1-CF09 / confirmed
+- [ ] 退役 tailnet 名がスクリプト・テンプレートに残存（`apply-strict-issuer.sh` 再実行でログイン不能）— 根拠 `scripts/apply-strict-issuer.sh:17` /
+  R2-FG08 / confirmed
+- [ ] 設計レポートの受入基準表と 30 日セッションの記述が実測と不一致 — 根拠 `reports/...:469,478` / R5-DC07,08 / confirmed
 
 ## 完了
 
 - [x] hostname 集約を完了（400 文言を `{$PUBLIC_HOST}` 化、register の `APP_URL` を `${ID_HOST}` 化） — 2026-12-02
-- [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 — 2026-12-02
+- [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 —
+  2026-12-02
 - [x] `:18889` に security header を追加（nosniff / Referrer-Policy / HSTS / -Via） — 2026-12-02
 - [x] `DSH_AGENT_UPSTREAM` に既定値 `127.0.0.1:3081` を設定 — 2026-12-02
 - [x] PWA バイパスを実ファイル列挙に変更（`/pwa/x.json` は 302 で認証要求を実測） — 2026-12-02
 - [x] 退役設定の掃除（`dsh-routes.caddy` のマウント削除） — 2026-12-02
 - [x] 旧前提 docs 4 本に deprecated バナーを追加 — 2026-12-02
 - [x] レポートのドリフト修正（実施済み・1 本・cookie 7日・14181 検査） — 2026-12-02
-- [x] 監視の穴を修正（security-scan 鮮度 40 日・advisory SKIP を WARN・token-export の stale で exit 1・backup の INT/TERM トラップ） — 2026-12-02
+- [x] 監視の穴を修正（security-scan 鮮度 40 日・advisory SKIP を WARN・token-export の stale で exit 1・backup の INT/TERM トラップ） —
+  2026-12-02
 - [x] 通知にクールダウンを追加（同一タイトル 30 分） — 2026-12-02
-- [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計。Pocket ID 側の Logout callback に `/oauth2/sign_out` を登録済み（DB で確認） — 2026-12-02
+- [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計。Pocket ID 側の Logout callback に `/oauth2/sign_out` を登録済み（DB
+  で確認） —
+  2026-12-02
 - [x] cloudflared に `OnFailure` を追加し、watchdog に tunnel の 3 回リトライ検査を追加（トンネル断が 24h 見逃される穴を塞いだ） — 2026-12-02
 - [x] backup の `if ! tar; then log "$?"` が常に 0 になるバグを修正し、失敗ステップ名を記録 — 2026-12-02
 - [x] バックアップの復元 README を実態へ（env 非同梱・起動トークンは同梱） — 2026-12-02
 - [x] Caddy の 4xx/5xx ログからクエリの `token` を削除（`format filter` + `query delete token`。ログに残らないことを実測） — 2026-12-02
 - [x] 起動トークン入りの `inbox/dsh-launch-url-web.txt` を git 追跡から外し、`inbox/` を除外 — 2026-12-02
-- [x] `sign_out` のサーバ側失効: `/logout` を追加し IdP の end-session へ 302。モバイル回線でログアウト→パスキー再ログインを実機確認（audit_logs に SIGN_IN 2 件） — 2026-12-02
+- [x] `sign_out` のサーバ側失効: `/logout` を追加し IdP の end-session へ 302。モバイル回線でログアウト→パスキー再ログインを実機確認（audit_logs に SIGN_IN 2 件） —
+  2026-12-02
 - [x] 静的起動トークン: DSH が起動毎に新トークンを生成するため実質ローテーション済み。loopback 直叩きは DSH 側の設計で封じ込め不可と整理 — 2026-12-02
 - [x] 400 エラーを HTML（日英併記）で返すよう変更（`handle` + `header Content-Type` 構成。text/html を実測） — 2026-12-02
-- [x] `~/.agents/bin/check.sh` に 3 ゲートを追加（hooks 実行権限・skill-lock の skillPath 存在・references 導線）。未整備の skillPath 12 件を検出 — 2026-12-02
+- [x] `~/.agents/bin/check.sh` に 3 ゲートを追加（hooks 実行権限・skill-lock の skillPath 存在・references 導線）。未整備の skillPath 12 件を検出 —
+  2026-12-02
 - [x] ホスト名を `site.env` に集約（Caddyfile は env 参照、compose は `env_file`）。到達と Host 400 を実測 — 2026-12-02
 - [x] watchdog の heartbeat を health-report に追加（timer の `LastTriggerUSec` で 10 分以内を判定、`OK (0m)` を確認） — 2026-12-02
 - [x] 49374 の固定化は不要化（opencode ゲート退役で Caddyfile の参照が 0 件） — 2026-12-02
@@ -53,7 +129,8 @@ status: draft
 - [x] エラーメッセージを日英併記に — 2026-12-02
 - [x] `ENCRYPTION_KEY` は `register/pocket-id.env` を正とし、バックアップ内の写しは意図的な控え（0600）と整理 — 2026-12-02
 - [x] マニフェスト 2 本は DSH 側の配信物で、ゲートでは変更不可と判断（アプリ側課題として分離） — 2026-12-02
-- [x] `?token=` をログイン後の `rd` から除去（`{uri}` → `/`）。`?token=TEST` 付きリクエストでも `rd=https://app.serpent.pp.ua/` になることを実測 — 2026-12-02
+- [x] `?token=` をログイン後の `rd` から除去（`{uri}` → `/`）。`?token=TEST` 付きリクエストでも `rd=https://app.serpent.pp.ua/` になることを実測 —
+  2026-12-02
 - [x] 起動トークン抽出の競合を修正（プロセス起動時刻以降の journal 行のみ対象に。実トークン 43 文字の再公開を確認） — 2026-12-02
 - [x] 共有正本 `7ce4f77` は既に origin/master へ push 済み（0 ahead）と確認 — 2026-12-02
 - [x] `cookie-refresh` は再検討の結果 0 固定を維持（Pocket ID の refresh token ローテーション競合でセッション破棄の実績があるため） — 2026-12-02
@@ -80,16 +157,19 @@ status: draft
 - [x] セッション Cookie を 720h → 168h に短縮（agent ゲート） — 2026-12-02
 - [x] トークン更新後の再起動漏れを恒久対策（`cloudflared-config-watch.path` + reload service 経由） — 2026-12-02
 - [x] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.` は 301、HSTS は max-age 15552000） — 2026-12-02
-- [x] Cloudflare のレート制限を 1 ルールに集約（`/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s）。12 連打で 11 回目が 429 になることを実測 — 2026-12-02
+- [x] Cloudflare のレート制限を 1 ルールに集約（`/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s）。12 連打で 11 回目が 429 になることを実測 —
+  2026-12-02
 - [x] cloudflared トークンを再発行（再発行後も 4 接続を維持） — 2026-12-02
-- [x] オフサイトバックアップを復旧（tar の権限エラーと `tailscale serve` の exit 1）。新世代 `auto-20261202-191111` は verify PASS、現行パスキー 2 本を同梱 — 2026-12-02
+- [x] オフサイトバックアップを復旧（tar の権限エラーと `tailscale serve` の exit 1）。新世代 `auto-20261202-191111` は verify PASS、現行パスキー 2 本を同梱 —
+  2026-12-02
 - [x] Pocket ID を v2.19.3 へ更新（image digest 固定・DB integrity ok・パスキー 2 本維持・OIDC 遷移確認） — 2026-12-02
 - [x] 旧ホスト残骸の一掃: 3 プロキシと 18888/18890/18891 を廃止し、`:18889` と `oauth2-proxy-agent` のみ残した（`ts.net` 参照 0 件） — 2026-12-02
 - [x] `/trial` と 14443 の `/oauth2/*`（14180 行き）を撤去し、Pocket ID 専用オリジンに整理 — 2026-12-02
 - [x] health-report の穴埋め: user unit の failed、DSH/14183 の検査、advisory の走査、鮮度 30h/54h、tunnel の現在接続数 — 2026-12-02
 - [x] watchdog の監視対象を現行構成へ更新（退役ポート削除、診断行の誤誘導を解消） — 2026-12-02
 - [x] cloudflared の metrics ポートを 20242 に固定 — 2026-12-02
-- [x] 監視の通知経路を追加: `dsh-notify@.service` を 4 unit の `OnFailure=` に接続し、health-report は fail>0 か WARN 3 件以上で日次ダイジェストを送る — 2026-12-02
+- [x] 監視の通知経路を追加: `dsh-notify@.service` を 4 unit の `OnFailure=` に接続し、health-report は fail>0 か WARN 3 件以上で日次ダイジェストを送る —
+  2026-12-02
 - [x] 起動トークンのファイル権限を 0600 に（コンテナ UID 1000 で読めることを確認） — 2026-12-02
 - [x] バックアップの stderr 破棄を廃止し、`sudoers.d` 欠落時はオペランドを落として継続（原因特定のため） — 2026-12-02
 - [x] 監査で検出した oauth2-proxy の `jwks-url`/`login-url` の旧ホスト残留を修正（新規ログイン不能だった） — 2026-12-02
