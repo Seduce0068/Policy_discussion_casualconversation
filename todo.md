@@ -39,6 +39,8 @@ status: draft
 
 ## 完了
 
+- [x] `scripts/doctor.sh`（回帰・静的検証・監視を 1 コマンドで実行）を追加し、「すべて正常」を確認 — 2026-12-02
+- [x] `docs/CURRENT-STATE.md`（公開・ポート・運用コマンド・復旧・注意の 1 ページ要約）を作成し README からリンク — 2026-12-02
 - [x] 依存の鮮度を確認（advisory-check: oauth2-proxy 7.15.6 / pocket-id 2.19.3 / caddy 2.11.9 がすべて最新・advisory なし） — 2026-12-02
 - [x] 未使用イメージを削除（pocket-id v2.19.2 と dangling で 48.9MB 解放、残 16 イメージ） — 2026-12-02
 - [x] 一斉検証が PASS（verify-gate / selftest / health fail=0 / watchdog exit=0） — 2026-12-02
