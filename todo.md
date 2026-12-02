@@ -40,6 +40,8 @@ status: draft
 
 ## 完了
 
+- [x] バックアップ実走で cloudflared バンドル（config.yml・unit 3 点・ingress.json・site.env）の同梱を確認。`auto-20261202-234330` が verify PASS — 2026-12-02
+- [x] `SHA256SUMS` に cloudflared/ 配下を含めるよう修正（従来は 5 ファイルのみで未検証だった） — 2026-12-02
 - [x] 未認証許可パスを全数検証（実在 6 種は 200 / 許可外 4 種は 302 を実測）。`/pwa/favicon.svg` は 404 だったため許可リストから除去し、E2E に全数検査を追加 — 2026-12-02
 - [x] `/robots.txt` の 200 は Cloudflare の管理機能によるもので、DSH 由来ではないことを確認 — 2026-12-02
 - [x] 外部操作が必要な 6 件を `docs/REMAINING-ACTIONS.md` に順序付きコマンド集として整理（INDEX から導線） — 2026-12-02
