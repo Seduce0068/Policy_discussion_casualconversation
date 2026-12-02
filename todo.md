@@ -21,7 +21,7 @@ status: draft
 ### 優先度: 高
 
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
-- [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
+- [ ] ホスト名の単一情報源化の残り（監視スクリプトは `site.env` 参照に変更済み。残りは compose・Caddyfile・systemd の直書き） — 2026-12-02
 - [ ] セッション設計の残課題（`cookie-expire` は 168h に短縮済み。残りは `cookie-refresh` の有効化と `sign_out` のサーバ側失効・CSRF 対策） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
@@ -58,6 +58,7 @@ status: draft
 
 ## 完了
 
+- [x] `site.env` を作成し、watchdog / health-report がホスト名を参照するよう変更（health-report は fail=0 を確認） — 2026-12-02
 - [x] `dsh-security-scan` を解消（ベンダー物・`.dsh/.env`・AWS 例示キーを除外、selftest に時刻ログ、Timeout 1800s）。単体 exit 0 を確認 — 2026-12-02
 - [x] 3080（dsh-web）を退役（disable + stop、接続 0 件・参照 0 件を確認） — 2026-12-02
 - [x] セッション Cookie を 720h → 168h に短縮（agent ゲート） — 2026-12-02
