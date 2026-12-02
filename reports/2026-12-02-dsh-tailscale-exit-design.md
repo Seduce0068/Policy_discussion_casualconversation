@@ -592,6 +592,10 @@ PC とスマホの両方で新ホストのパスキーログインを確認し�
   後者は Cloudflare Tunnel の接続数検査に置換
 - Pocket ID の OIDC クライアントから旧 callback 4 件を削除（新 callback のみ残置）
 - oauth2-proxy-agent の whitelist から旧ホストを除去
+- `scripts/start-gate-stack.sh` の末尾にあった `tailscale serve --https=8446` を
+  「tailscaled が稼働しているときだけ実行」に変更。停止後は必ず非 0 で終わり、
+  `set -e` により oneshot の `dsh-passkey-stack.service` が failed になっていたため
+- `scripts/health-report.sh` から旧ホスト（`:8445`）と `/agent` リダイレクトの検査を削除
 
 最終状態は「公開は `app.serpent.pp.ua` と `id.serpent.pp.ua` のみ、認証はパスキー、
 到達は Cloudflare Tunnel の外向き接続のみ」で、inbound ポート開放は無い。
