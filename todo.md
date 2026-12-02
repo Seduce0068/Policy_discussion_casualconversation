@@ -20,27 +20,28 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] ホスト名の単一情報源化の残り（監視スクリプトは `site.env` 参照に変更済み。残りは compose・Caddyfile・systemd の直書き） — 2026-12-02
 - [ ] `sign_out` のサーバ側失効（Pocket ID の `end_session_endpoint` は `/api/oidc/end-session` と判明。ブラウザでの実機検証が必要） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
 ### 優先度: 中
 
-- [ ] 400/401/403/404 の HTML 化と日英併記（現状は日本語の平文メッセージに改善済み。HTML 化と英語併記が残り） — 2026-12-02
-- [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
-- [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
-- [ ] passkey-gateway の git 化（README の現行化と `.bak` 69 個の退避は完了） — 2026-12-02
+- [ ] 400/401/403/404 の HTML 化（日英併記は完了。HTML 化のみ残り） — 2026-12-02
 - [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
 
-- [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 
 ### 優先度: 低
 
-- [ ] 固定ポート化（`Caddyfile.staging:253` の 49374 がエフェメラル） — 2026-12-02
 
 ## 完了
 
+- [x] ホスト名を `site.env` に集約（Caddyfile は `{$PUBLIC_HOST}`/`{$ID_HOST}`、compose は `env_file` で site.env を渡す）。env 到達と Host 検査 400 を実測 — 2026-12-02
+- [x] watchdog の heartbeat を health-report に追加（timer の `LastTriggerUSec` で 10 分以内を判定、`OK (0m)` を確認） — 2026-12-02
+- [x] 49374 の固定化は不要化（opencode ゲート退役で Caddyfile の参照が 0 件） — 2026-12-02
+- [x] passkey-gateway を git 管理下に（`.gitignore` に backup/attic/node-a を追加、秘密ファイル 0 件を確認して初回コミット） — 2026-12-02
+- [x] エラーメッセージを日英併記に — 2026-12-02
+- [x] `ENCRYPTION_KEY` は稼働設定 `register/pocket-id.env` を正とし、バックアップ/退避内の写しは意図的な控え（0600）と整理。復元時は別経路で取得する方針を README に記載 — 2026-12-02
+- [x] マニフェスト 2 本は DSH 側の配信物で、ゲートでは変更不可と判断（アプリ側課題として分離） — 2026-12-02
 - [x] `?token=` をログイン後の `rd` から除去（`{uri}` → `/`）。`?token=TEST` 付きリクエストでも `rd=https://app.serpent.pp.ua/` になることを実測 — 2026-12-02
 - [x] 起動トークン抽出の競合を修正（プロセス起動時刻以降の journal 行のみ対象に。実トークン 43 文字の再公開を確認） — 2026-12-02
 - [x] 共有正本 `7ce4f77` は既に origin/master へ push 済み（0 ahead）と確認 — 2026-12-02
