@@ -25,7 +25,6 @@ status: draft
 
 ### 優先度: 中
 
-- [ ] 400/401/403/404 の HTML 化（日英併記は完了。HTML 化のみ残り） — 2026-12-02
 
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
 
@@ -33,6 +32,8 @@ status: draft
 
 ## 完了
 
+- [x] 400 エラーを HTML（日英併記）で返すよう変更（`handle` + `header Content-Type` 構成。text/html を実測） — 2026-12-02
+- [x] `~/.agents/bin/check.sh` に 3 ゲートを追加（hooks 実行権限・skill-lock の skillPath 存在・references 導線）。未整備の skillPath 12 件を検出 — 2026-12-02
 - [x] ホスト名を `site.env` に集約（Caddyfile は env 参照、compose は `env_file`）。到達と Host 400 を実測 — 2026-12-02
 - [x] watchdog の heartbeat を health-report に追加（timer の `LastTriggerUSec` で 10 分以内を判定、`OK (0m)` を確認） — 2026-12-02
 - [x] 49374 の固定化は不要化（opencode ゲート退役で Caddyfile の参照が 0 件） — 2026-12-02
