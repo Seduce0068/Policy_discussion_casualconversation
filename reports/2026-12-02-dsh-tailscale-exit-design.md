@@ -578,11 +578,29 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 oauth2-proxy の issuer を旧値に戻し、Caddy とプロキシを再起動すれば旧経路に戻る。
 DB は変更していない（callback の追加のみ）ので復元は不要。
 
-### 未実施（意図的に残した）
+### 追記: Tailscale 撤去（2026-12-02 18:05〜18:20）
 
-- Tailscale の停止。新経路の安定確認のため数日は併用する。`tailscale serve` は 4 マッピングのまま。
-- 旧ホストの受け入れ除去（Caddy の `@wrong_host` と DSH の `--trusted-host` から `*.ts.net` を外す）。
-- `watchdog.sh` の `serve_healthy` / `restore_serve` の削除（Tailscale 停止時に同時に行う）。
+PC とスマホの両方で新ホストのパスキーログインを確認した後、Tailscale を停止した。
+
+- `tailscale serve reset` で 4 マッピングを解除し、`systemctl disable --now tailscaled` で常駐停止
+- `dsh-web6.service`（IPv6 loopback フォワーダ）と `adguard-tailscale-bypass.service` を停止
+- Caddy の `@wrong_host` を新ホストのみに変更（14443 は `id.serpent.pp.ua`、18888〜18891 は
+  `app.serpent.pp.ua`）。bind mount は inode を固定するため、`sed -i` ではなく同一 inode への
+  上書きで反映した（`sed -i` は新 inode を作り、コンテナが旧内容を読み続ける）
+- DSH 2 unit から `--trusted-host *.ts.net` を除去し、`--public-url` を新ホストへ
+- `watchdog.sh` の `serve_healthy` / `restore_serve` と `health-report.sh` の serve マッピング検査を削除。
+  後者は Cloudflare Tunnel の接続数検査に置換
+- Pocket ID の OIDC クライアントから旧 callback 4 件を削除（新 callback のみ残置）
+- oauth2-proxy-agent の whitelist から旧ホストを除去
+
+最終状態は「公開は `app.serpent.pp.ua` と `id.serpent.pp.ua` のみ、認証はパスキー、
+到達は Cloudflare Tunnel の外向き接続のみ」で、inbound ポート開放は無い。
+
+### 残タスク（任意）
+
+- `trial/compose.trial.yaml` の web / opencode / base プロキシには旧ホストの redirect と
+  whitelist が残る。これらのゲートは ts.net 専用で現在は到達不能なため、動作に影響しない。
+  再利用する場合は新ホストへ書き換える。
 - 旧パスキー行の掃除（新規 2 本に置き換わっているため実害なし）。
 
 確認は「現状把握 → 到達試験 → 切替前 → 切替後」の 4 段で行う。すべて bash。
