@@ -33,7 +33,7 @@ status: draft
 
 ## 完了
 
-- [x] ホスト名を `site.env` に集約（Caddyfile は `{$PUBLIC_HOST}`/`{$ID_HOST}`、compose は `env_file` で site.env を渡す）。env 到達と Host 検査 400 を実測 — 2026-12-02
+- [x] ホスト名を `site.env` に集約（Caddyfile は env 参照、compose は `env_file`）。到達と Host 400 を実測 — 2026-12-02
 - [x] watchdog の heartbeat を health-report に追加（timer の `LastTriggerUSec` で 10 分以内を判定、`OK (0m)` を確認） — 2026-12-02
 - [x] 49374 の固定化は不要化（opencode ゲート退役で Caddyfile の参照が 0 件） — 2026-12-02
 - [x] passkey-gateway を git 管理下に（`.gitignore` に backup/attic/node-a を追加、秘密ファイル 0 件を確認して初回コミット） — 2026-12-02
