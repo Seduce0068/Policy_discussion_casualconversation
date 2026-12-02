@@ -22,13 +22,11 @@ status: draft
 
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
 - [ ] ホスト名の単一情報源化（`site.env` の `PUBLIC_HOST`/`ID_HOST` を compose・Caddy・systemd で共有。現在 約 60 箇所に直書き） — 2026-12-02
-- [ ] セッション設計の是正（`cookie-expire=720h` に対し IdP は 12h、`cookie-refresh=0`、`sign_out` はブラウザ側削除のみでサーバ失効なし） — 2026-12-02
+- [ ] セッション設計の残課題（`cookie-expire` は 168h に短縮済み。残りは `cookie-refresh` の有効化と `sign_out` のサーバ側失効・CSRF 対策） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
 
 ### 優先度: 中
 
-- [ ] `dsh-security-scan.service` の失敗を解消（`ExecStart` 2 本目が走らず selftest が 23 日更新されていない。`-` プレフィックスか unit 分離で対応） — 2026-12-02
-- [ ] 3080（dsh-web）の扱いを決める（公開経路から外れ、3081 と同一 DSH_HOME・同一 public-url。退役か LAN 専用化） — 2026-12-02
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
 - [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
@@ -60,6 +58,10 @@ status: draft
 
 ## 完了
 
+- [x] `dsh-security-scan` を解消（pnpm/uv/bun/go-mod/.android を除外、`.dsh/.env` 系と AWS 例示キーを誤検知として除外、selftest に時刻付きログを追加、unit の Timeout を 1800s へ）。単体実行が exit 0 になることを確認 — 2026-12-02
+- [x] 3080（dsh-web）を退役（disable + stop、接続 0 件・参照 0 件を確認） — 2026-12-02
+- [x] セッション Cookie を 720h → 168h に短縮（agent ゲート） — 2026-12-02
+- [x] トンネルトークン更新後の再起動漏れを恒久対策（`cloudflared-config-watch.path` + `cloudflared-reload.service`。`Unit=` に active な unit を指定しても再起動しない点を踏まえ reload service 経由に） — 2026-12-02
 - [x] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.` は 301、HSTS は max-age 15552000） — 2026-12-02
 - [x] Cloudflare のレート制限を 1 ルールに集約（`/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s）。12 連打で 11 回目が 429 になることを実測 — 2026-12-02
 - [x] cloudflared トークンを再発行（再発行後も 4 接続を維持） — 2026-12-02
