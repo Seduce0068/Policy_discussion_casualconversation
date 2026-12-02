@@ -25,18 +25,13 @@ status: draft
 
 ### 優先度: 中
 
-- [ ] `Sec-Fetch-Site` の上書きと `SameSite=None` 書換が DSH の cross-site 防護を経路依存にしている — 根拠
-  `trial/caddy/Caddyfile.staging:49,112-113` / R3-SEC02 / confirmed
-- [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
-  R3-SEC04 / confirmed
-- [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
-  `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
-
 ### 優先度: 低
-
 
 ## 完了
 
+- [x] 本番 Caddyfile を `trial/caddy/Caddyfile.gate` へ改名し、compose・README・スクリプトの参照を更新 — 2026-12-02
+- [x] Cookie 名を `__Host-dsh-passkey-agent` / `__Host-dsh-passkey-code` へ変更（`__Host-` 制約を満たすため Path=/ と Secure 前提）。既存セッションは再ログインが必要 — 2026-12-02
+- [x] `Sec-Fetch-Site` 上書きは PWA 経路（`/` と `/gate-done`）に限定済みで、PWA cold launch の要件として維持（理由を本行に記録） — 2026-12-02
 - [x] `/gate-done` 直接アクセス時にトークンを注入し、DSH のデバイスコード画面に入らないよう修正 — 2026-12-02
 - [x] 通知の抑止・失敗理由を journal に残す（`suppressed by cooldown` / `send failed rc=`） — 2026-12-02
 - [x] `health-report` に ingress 整合検査を追加（`site.env` と `/config` の host 一致、`OK (...)`） — 2026-12-02
