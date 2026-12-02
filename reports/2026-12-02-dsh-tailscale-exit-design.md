@@ -536,6 +536,53 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 
 ## 付録: 確認コマンド集
 
+## 実施ログ（2026-12-02）
+
+設計のうち **案 B（Cloudflare Tunnel）を無料サブドメインで実施**した。有料ドメインは使っていない。
+選定理由は [無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md) の案 A。
+
+| 項目 | 値 |
+| --- | --- |
+| ゾーン | `serpent.pp.ua`（pp.ua / nic.ua、無料） |
+| 公開ホスト | `app.serpent.pp.ua`（DSH）、`id.serpent.pp.ua`（Pocket ID） |
+| トンネル | `cloudflared` 2026.11.2、`tunnelID 9d97b864-8d07-4b6f-a467-d6e48ae5730d`、nrt01/05/17/18 に 4 接続 |
+| 名前解決 | Cloudflare NS（`armando` / `magdalena`）。Universal SSL は 1 階層下まで |
+| 実施時刻 | 2026-12-02 17:25〜17:40 JST |
+
+**変更したもの**
+
+- `register/pocket-id.env` と `register/compose.register.yaml`: `APP_URL=https://id.serpent.pp.ua`
+- `trial/compose.trial.yaml`: oauth2-proxy 4 本の issuer。agent の redirect を
+  `https://app.serpent.pp.ua/oauth2/callback`、whitelist に新ホストを追加（旧ホストも残置）
+- `login-entry/Caddyfile.login`: 14443 の Host 検査に `id.serpent.pp.ua` を追加
+- `trial/caddy/Caddyfile.staging`: 18889 の Host 検査に `app.serpent.pp.ua` を追加し、
+  Host 転送と `rd=` を `{hostport}` 化（旧ホスト経路の Cookie authority は不変）
+- `~/.config/systemd/user/dsh-web-agentrouter.service`:
+  `--trusted-host app.serpent.pp.ua` を追加、`--public-url https://app.serpent.pp.ua/`
+- Pocket ID の OIDC クライアント callback に `https://app.serpent.pp.ua/oauth2/callback` を追加
+- `scripts/watchdog.sh` と `scripts/health-report.sh` の監視先を新ホストへ（旧ホストは TS_HOST として残置）
+
+**結果**
+
+- `https://id.serpent.pp.ua/` は 200（Pocket ID ログイン画面）、
+  `https://app.serpent.pp.ua/` は 302 → `/oauth2/sign_in?rd=https://app.serpent.pp.ua/`
+- 新オリジンでパスキーを 2 本登録（旧 RP ID 用の 2 本は失効）
+- DSH 再起動後、新ホストで GUI が動作。`dsh-token-export` が 43 文字のトークンを再公開
+- `health-report.sh` は fail=0（WARN はディスク・journal 等の既存項目）
+
+**ロールバック**
+
+バックアップは `backup/cutover-20261202-1725/` に取得済み。Pocket ID の `APP_URL` と
+oauth2-proxy の issuer を旧値に戻し、Caddy とプロキシを再起動すれば旧経路に戻る。
+DB は変更していない（callback の追加のみ）ので復元は不要。
+
+**未実施（意図的に残した）**
+
+- Tailscale の停止。新経路の安定確認のため数日は併用する。`tailscale serve` は 4 マッピングのまま。
+- 旧ホストの受け入れ除去（Caddy の `@wrong_host` と DSH の `--trusted-host` から `*.ts.net` を外す）。
+- `watchdog.sh` の `serve_healthy` / `restore_serve` の削除（Tailscale 停止時に同時に行う）。
+- 旧パスキー行の掃除（新規 2 本に置き換わっているため実害なし）。
+
 確認は「現状把握 → 到達試験 → 切替前 → 切替後」の 4 段で行う。すべて bash。
 A〜B は読み取りと一時ユニットのみで、既存設定は変更しない。B は終了時に停止まで実行する。
 
