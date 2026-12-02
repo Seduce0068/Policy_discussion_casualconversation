@@ -44,23 +44,21 @@ status: draft
   R5-DC06 / confirmed
 - [ ] 退役ポート前提の運用スクリプト 3 本（`start-web-gate.sh`・`cold-start-test.sh`・`verify_staging.py`）が実行不能 — 根拠
   `scripts/start-web-gate.sh:6-21` / R2-FG01,02,03 / confirmed
-- [ ] 日次通知が慢性 WARN で毎日 high になり、本文に原因・復旧先が無い（alarm fatigue）— 根拠 `scripts/health-report.sh:230-233` / R5-VU04 /
-  confirmed
 - [ ] IdP/ゲート停止時に空の 502 で、`handle_errors` も公開 status も無い — 根拠 両 Caddyfile / R5-VU08 / likely
 
 ### 優先度: 低
 
-- [ ] `/logout` 後に完了表示が無く、そのままログイン画面へ戻る（`/logged-out` の用意）— 根拠 `login-entry/Caddyfile.login:66-71` / R5-VU05 / likely
-- [ ] Pocket ID のクライアント名が `Relapsing1394` のままで同意画面が英語 — 根拠 `register/data/pocket-id.db` / R5-VU09 / likely
 - [ ] `failed user units` の表示が DSH 関連のみを数えて「0」と出す（ラベルは修正済み、対象外 6 件は未表示）— 根拠 `scripts/health-report.sh:217-221` /
   R5-VU06 / confirmed
 - [ ] compose 4 本でセキュリティ設定が重複し、`x-restricted` が 3 変種に分裂 — 根拠 `trial/compose.trial.yaml:13` / R1-CF09 / confirmed
-- [ ] 退役 tailnet 名がスクリプト・テンプレートに残存（`apply-strict-issuer.sh` 再実行でログイン不能）— 根拠 `scripts/apply-strict-issuer.sh:17` /
-  R2-FG08 / confirmed
-- [ ] 設計レポートの受入基準表と 30 日セッションの記述が実測と不一致 — 根拠 `reports/...:469,478` / R5-DC07,08 / confirmed
 
 ## 完了
 
+- [x] レポート §7 の 5 番を「Edge で代替済み（429 実測）」に、30 日→7 日に修正 — 2026-12-02
+- [x] 同一内容の慢性 WARN は通知しない（`docs/.health-warn-signature` で比較） — 2026-12-02
+- [x] スクリプト・テンプレートの `ts.net` 名を現行ホストへ置換（残存 0 件、`bash -n` OK） — 2026-12-02
+- [x] IdP のクライアント名を `DSH` に変更（DB 更新） — 2026-12-02
+- [x] `/logged-out`（未認証で見られる完了画面）を追加 — 2026-12-02
 - [x] watchdog の復旧ループに 90 秒の実時間デッドラインを追加 — 2026-12-02
 - [x] `dsh-token-export.service` に `OnFailure` を追加 — 2026-12-02
 - [x] dsh-routes の死んだマウントを削除 — 2026-12-02
