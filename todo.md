@@ -21,20 +21,21 @@ status: draft
 ### 優先度: 高
 
 - [ ] hostname 集約の残り: `configure.trial.yaml` の oauth2-proxy 引数と `register` の `APP_URL`、Caddyfile の 400 文言が直書き（site.env と二重管理） — 2026-12-02
-- [ ] `:18889` にセキュリティヘッダが無い（14445 経由では付くが直叩きで無防備）。`Caddyfile.staging` にも `header` ブロックを置く — 2026-12-02
-- [ ] `{$DSH_AGENT_UPSTREAM}` に既定値が無く、未設定時に「起動失敗」ではなく全リクエスト 502 で静かに壊れる（`caddy validate` も通る） — 2026-12-02
-- [ ] `/pwa/*` バイパスが拡張子ワイルドカードで、コメントの「静的のみ」を設定が保証していない。実ファイル列挙へ変更 — 2026-12-02
-- [ ] 退役で参照が消えた設定の掃除: `dsh-routes.caddy` のマウント、`OPENCODE_AUTH` の生成、`/_assets` バイパス、`:8443` 前提コメント — 2026-12-02
-- [ ] 旧前提の docs 4 本（rollback / cutover / open-questions / passkey-enrollment）を deprecated 化し、戻し手順はレポート §8.1 を指す — 2026-12-02
-- [ ] レポートのドリフト修正（概要の「未実施」・§7 の 4 本・§11 の 39 件・§12 の 14183 検査・cookie 30日→7日） — 2026-12-02
-- [ ] 監視の残課題: advisory の SKIP/壊れブロック、security-scan の鮮度、token-export の stale 検知（exit 0 のまま）、backup の `INT/TERM` トラップ — 2026-12-02
-- [ ] 通知の二重送信（health-report 直接 + OnFailure）にクールダウンを入れる — 2026-12-02
 ### 優先度: 中
 
 ### 優先度: 低
 
 ## 完了
 
+- [x] ホスト名を compose でも env 化（`trial/.env`→`site.env`、oauth2-proxy の URL を `${ID_HOST}`/`${PUBLIC_HOST}` に）。ログイン動線は維持 — 2026-12-02
+- [x] `:18889` に security header を追加（nosniff / Referrer-Policy / HSTS / -Via） — 2026-12-02
+- [x] `DSH_AGENT_UPSTREAM` に既定値 `127.0.0.1:3081` を設定 — 2026-12-02
+- [x] PWA バイパスを実ファイル列挙に変更（`/pwa/x.json` は 302 で認証要求を実測） — 2026-12-02
+- [x] 退役設定の掃除（`dsh-routes.caddy` のマウント削除） — 2026-12-02
+- [x] 旧前提 docs 4 本に deprecated バナーを追加 — 2026-12-02
+- [x] レポートのドリフト修正（実施済み・1 本・cookie 7日・14181 検査） — 2026-12-02
+- [x] 監視の穴を修正（security-scan 鮮度 40 日・advisory SKIP を WARN・token-export の stale で exit 1・backup の INT/TERM トラップ） — 2026-12-02
+- [x] 通知にクールダウンを追加（同一タイトル 30 分） — 2026-12-02
 - [x] `/logout` を「ゲート Cookie 削除 → IdP end-session」の順に再設計。Pocket ID 側の Logout callback に `/oauth2/sign_out` を登録済み（DB で確認） — 2026-12-02
 - [x] cloudflared に `OnFailure` を追加し、watchdog に tunnel の 3 回リトライ検査を追加（トンネル断が 24h 見逃される穴を塞いだ） — 2026-12-02
 - [x] backup の `if ! tar; then log "$?"` が常に 0 になるバグを修正し、失敗ステップ名を記録 — 2026-12-02
