@@ -549,7 +549,7 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 | 名前解決 | Cloudflare NS（`armando` / `magdalena`）。Universal SSL は 1 階層下まで |
 | 実施時刻 | 2026-12-02 17:25〜17:40 JST |
 
-**変更したもの**
+### 変更したもの
 
 - `register/pocket-id.env` と `register/compose.register.yaml`: `APP_URL=https://id.serpent.pp.ua`
 - `trial/compose.trial.yaml`: oauth2-proxy 4 本の issuer。agent の redirect を
@@ -562,7 +562,7 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 - Pocket ID の OIDC クライアント callback に `https://app.serpent.pp.ua/oauth2/callback` を追加
 - `scripts/watchdog.sh` と `scripts/health-report.sh` の監視先を新ホストへ（旧ホストは TS_HOST として残置）
 
-**結果**
+### 結果
 
 - `https://id.serpent.pp.ua/` は 200（Pocket ID ログイン画面）、
   `https://app.serpent.pp.ua/` は 302 → `/oauth2/sign_in?rd=https://app.serpent.pp.ua/`
@@ -570,13 +570,13 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 - DSH 再起動後、新ホストで GUI が動作。`dsh-token-export` が 43 文字のトークンを再公開
 - `health-report.sh` は fail=0（WARN はディスク・journal 等の既存項目）
 
-**ロールバック**
+### ロールバック
 
 バックアップは `backup/cutover-20261202-1725/` に取得済み。Pocket ID の `APP_URL` と
 oauth2-proxy の issuer を旧値に戻し、Caddy とプロキシを再起動すれば旧経路に戻る。
 DB は変更していない（callback の追加のみ）ので復元は不要。
 
-**未実施（意図的に残した）**
+### 未実施（意図的に残した）
 
 - Tailscale の停止。新経路の安定確認のため数日は併用する。`tailscale serve` は 4 マッピングのまま。
 - 旧ホストの受け入れ除去（Caddy の `@wrong_host` と DSH の `--trusted-host` から `*.ts.net` を外す）。
