@@ -31,7 +31,7 @@ status: draft
 ### 優先度: 中
 
 - [ ] **保留（外部制約）**: CI 基盤が無く、selftest も絶対パス・外部ツリー・生きたサービス依存 — 根拠 `scripts/selftest.sh:4,16` / R3-TQ08 / confirmed
-- [ ] `__Host-` Cookie 接頭辞の**ブラウザ確認待ち**（適用済み。CSRF Cookie が `Path=/; Secure; SameSite=None` で `__Host-` の要件を満たすことを実測。ログイン可を確認できれば完了） — 2026-12-02
+- [ ] `__Host-` Cookie 接頭辞の**ブラウザ確認待ち**（要件充足は実測済みだが、夜間に未検証の認証変更を残さないため安定状態へ戻した。試すときは `scripts/try-host-cookie.sh apply` → ログイン確認 → 失敗なら同 `revert`） — 2026-12-02
 ### 優先度: 高
 
 ### 優先度: 中
