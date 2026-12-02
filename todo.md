@@ -26,8 +26,6 @@ status: draft
 ### 優先度: 中
 
 
-- [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
-
 ### 優先度: 低
 
 ## 完了
