@@ -32,13 +32,10 @@ status: draft
 - [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
 - [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
 - [ ] dsh-web(3080) の `--trusted-host` と `--public-url`（公開 URL の所有者が 3080/3081 で二重） — 2026-12-02
-- [ ] `{$DSH_AUTH_GUIDE}` 未定義による 401 の白画面（既定文言のフォールバックを入れる） — 2026-12-02
-- [ ] 400/401/403/404 の HTML 化と日英併記（現状は `text/plain` 12 バイトの "invalid host"） — 2026-12-02
-- [ ] ルート直下アイコン（`/icon-*.png` 等）が認証必須で PWA アイコン取得が 302 になる — 2026-12-02
+- [ ] 400/401/403/404 の HTML 化と日英併記（現状は日本語の平文メッセージに改善済み。HTML 化と英語併記が残り） — 2026-12-02
 - [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
 - [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
 - [ ] `oauth2_sessions` の掃除（1083 行、期限切れ 1011 行が残存） — 2026-12-02
-- [ ] バックアップ文書の数値訂正（保持 14 世代 / 実測 5.7GiB、README の「env 含む」は事実と逆） — 2026-12-02
 - [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
 - [ ] README / docs の現行化と `.bak` 73 個の `attic/` 退避、passkey-gateway の git 化 — 2026-12-02
 - [ ] `compose.trial.yaml` の旧 pocket-id 定義（別 APP_URL・存在しないパス参照）の削除 — 2026-12-02
@@ -51,13 +48,18 @@ status: draft
 
 ### 優先度: 低
 
-- [ ] `via: 1.1 Caddy` の除去と PWA 公開資産の棚卸し — 2026-12-02
+- [ ] PWA 公開資産の棚卸し（`via` は除去済み。`/pwa/*` に機密を置かない規約の明記が残り） — 2026-12-02
 - [ ] 固定ポート化（`Caddyfile.staging:253` の 49374 がエフェメラル） — 2026-12-02
 - [ ] 付録コマンドの更新（A-1 の `tailscale status`、E-2 の `dsh.$ZONE:8445`、E-4 の `journalctl -u caddy` は現在通らない） — 2026-12-02
 - [ ] selftest / backup / security-scan ログの鮮度閾値（23 日前の PASS を OK と表示している） — 2026-12-02
 
 ## 完了
 
+- [x] 401 の白画面を解消（`{$DSH_AUTH_GUIDE:…}` の既定文言で再ログイン案内を表示） — 2026-12-02
+- [x] PWA アイコンを未認証で取得可能に（`/icon-*.png` `/apple-touch-icon.png` `/favicon*` をバイパスへ追加、200 を実測） — 2026-12-02
+- [x] `via: 1.1 Caddy` を除去（`-Via`） — 2026-12-02
+- [x] 不正ホストの 400 を日本語メッセージに変更（`invalid host` 12 バイト → 案内文） — 2026-12-02
+- [x] バックアップ文書を実測に合わせて訂正（毎日 04:00 / 14 世代 / 6.3GB/世代 / env は非同梱） — 2026-12-02
 - [x] `site.env` を作成し、watchdog / health-report がホスト名を参照するよう変更（health-report は fail=0 を確認） — 2026-12-02
 - [x] `dsh-security-scan` を解消（ベンダー物・`.dsh/.env`・AWS 例示キーを除外、selftest に時刻ログ、Timeout 1800s）。単体 exit 0 を確認 — 2026-12-02
 - [x] 3080（dsh-web）を退役（disable + stop、接続 0 件・参照 0 件を確認） — 2026-12-02
