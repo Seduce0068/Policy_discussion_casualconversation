@@ -39,6 +39,9 @@ status: draft
 
 ## 完了
 
+- [x] 依存の鮮度を確認（advisory-check: oauth2-proxy 7.15.6 / pocket-id 2.19.3 / caddy 2.11.9 がすべて最新・advisory なし） — 2026-12-02
+- [x] 未使用イメージを削除（pocket-id v2.19.2 と dangling で 48.9MB 解放、残 16 イメージ） — 2026-12-02
+- [x] 一斉検証が PASS（verify-gate / selftest / health fail=0 / watchdog exit=0） — 2026-12-02
 - [x] 監査: 外部公開は 22/8123 のみ（DSH の LAN 系 unit は inactive）、`boot update` の陳腐化判定を追加 — 2026-12-02
 - [x] 監査: compose の bind mount 元はすべて存在、token ファイルは 0600/44B、レート制限は 429 と回復を実測 — 2026-12-02
 - [x] `OnFailure` 未設定だった 6 unit（advisory / backup-verify / github-inventory / plugin-update / update / web-agentrouter）に通知を追加 — 2026-12-02
