@@ -34,10 +34,10 @@ status: draft
 - [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
 - [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
 - [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
-- [ ] README / docs の現行化と passkey-gateway の git 化（`.bak` 69 個の退避は完了） — 2026-12-02
+- [ ] passkey-gateway の git 化（README の現行化と `.bak` 69 個の退避は完了） — 2026-12-02
 - [ ] `compose.trial.yaml` の旧 pocket-id 定義（別 APP_URL・存在しないパス参照）の削除 — 2026-12-02
 - [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
-- [ ] 入口の `protocols h1` 明示と CL+TE 併用の 400 化（loopback で h2c 有効） — 2026-12-02
+
 - [ ] LAN 公開の棚卸し（HA 8123、matter-hub 8482、旧イメージ・可変タグ） — 2026-12-02
 - [ ] watchdog の system timer 化と heartbeat 監視（現状は user timer + `/run/user/1000` 固定） — 2026-12-02
 - [ ] `~/.agents/bin/check.sh` に hooks 参照先・skill-lock `skillPath`・references 導線の 3 ゲートを追加 — 2026-11-30（提案版を `/tmp` で検証済み、共通正本への適用は承認待ち）
@@ -52,6 +52,8 @@ status: draft
 
 ## 完了
 
+- [x] 内部 Caddy の h2c を無効化（グローバル `servers { protocols h1 }`、HTTP/1.1 のみを実測） — 2026-12-02
+- [x] README を現行構成（app/id・Tunnel・待受・退役一覧）に更新 — 2026-12-02
 - [x] Caddy コンテナログの `?token=` を削除（ユーザーが sudo で実行） — 2026-12-02
 - [x] docker json-file の上限を設定（caddy: max-size 10m / max-file 3）し、再作成で反映を確認 — 2026-12-02
 - [x] `oauth2_sessions` を整理（1083 → 0 行、スナップショット取得後に期限切れ・inactive を削除） — 2026-12-02
