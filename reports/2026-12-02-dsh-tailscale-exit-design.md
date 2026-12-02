@@ -58,7 +58,7 @@ status: draft
 | --- | --- | --- | --- |
 | Pocket ID | `register/pocket-id.env:3`、`register/compose.register.yaml:20` | 2 | RP ID と issuer の根源 |
 | OIDC クライアント | `register/data/pocket-id.db`（oidc_clients） | 4 callback | 不一致だとサインイン失敗 |
-| ゲート | `trial/compose.trial.yaml`（issuer/jwks/login/redirect/whitelist） | 20 | 4 本の oauth2-proxy |
+| ゲート | `trial/compose.trial.yaml`（issuer/jwks/login/redirect/whitelist） | 20 | 1 本の oauth2-proxy |
 | ゲート | `login-entry/Caddyfile.login`、`trial/caddy/Caddyfile.staging` | 1 + 15 | Host 検査・リダイレクト |
 | DSH | `~/.config/systemd/user/dsh-web.service:15`、`dsh-web-agentrouter.service:15` | 4 | trusted-host / public-url |
 | 運用 | `scripts/watchdog.sh`、`health-report.sh`、`apply-strict-issuer.sh` ほか | 11 | 監視・自動修復が旧名前提 |
@@ -468,7 +468,7 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
 | 4 | トークンのログ削除と `Referrer-Policy` | 部分達成 | 入口に `Referrer-Policy: no-referrer` を追加。アクセスログは `level WARN` で抑制。既存ログに 4 件残存（sudo で消去が必要） |
 | 5 | Caddy のレート制限 | 未達 | 標準 Caddy に無く custom build 未実施。Cloudflare 側の設定も未確認 |
 | 6 | Pocket ID のレート制限と実 IP | 部分達成 | `TRUST_PROXY=true` だが Tunnel 経由のため実 IP は `127.0.0.1` |
-| 7 | oauth2-proxy の reverse-proxy 設定 | 設計変更 | `--reverse-proxy=false` で XFF を信頼しない方針に変更（4 本） |
+| 7 | oauth2-proxy の reverse-proxy 設定 | 設計変更 | `--reverse-proxy=false` で XFF を信頼しない方針に変更（現行 1 本） |
 | 8 | DSH Cookie の `Secure` | 未達 | TLS 終端は Cloudflare Edge。DSH は HTTP を受けるため `Secure` が付かない |
 | 9 | 侵害想定の復旧手順 | 未文書化 | トークン再生成・Cookie 失効の手順が無い |
 | 10 | 公開後 1 週間の毎日確認 | 未実施 | 開始前 |
@@ -582,7 +582,7 @@ Tailscale を撤去した後は「Tunnel 構成のまま直す」と「Tailscale
 
 残りは `todo.md` に 39 項目（高 12 / 中 23 / 低 4）として追記した。
 特に重いのは、オフサイトバックアップが 3 日連続で失敗し最新 DB が削除済みパスキーしか持たないこと
-（復元＝ロックアウト）、`http://id.serpent.pp.ua/` が 200 を返すこと、30 日 Cookie が IdP の 12h
+（復元＝ロックアウト）、`http://id.serpent.pp.ua/` が 200 を返すこと、7 日 Cookie（168h） が IdP の 12h
 セッションを超えて生き残ることの 3 点。
 
 ## 12. 追加改善（2026-12-02 夜）
@@ -841,7 +841,7 @@ sudo grep -c 'token=' /var/lib/docker/containers/$(docker inspect -f '{{.Id}}' d
 ### 変更したもの
 
 - `register/pocket-id.env` と `register/compose.register.yaml`: `APP_URL=https://id.serpent.pp.ua`
-- `trial/compose.trial.yaml`: oauth2-proxy 4 本の issuer。agent の redirect を
+- `trial/compose.trial.yaml`: oauth2-proxy 1 本（agent）の issuer。agent の redirect を
   `https://app.serpent.pp.ua/oauth2/callback`、whitelist に新ホストを追加（旧ホストも残置）
 - `login-entry/Caddyfile.login`: 14443 の Host 検査に `id.serpent.pp.ua` を追加
 - `trial/caddy/Caddyfile.staging`: 18889 の Host 検査に `app.serpent.pp.ua` を追加し、
