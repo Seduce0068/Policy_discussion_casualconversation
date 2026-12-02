@@ -656,6 +656,23 @@ API トークンも `cert.pem` も無いため CLI からは変更できず、�
 | レート制限 | `/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s。12 連打で 11 回目が 429 を実測 |
 | トンネルトークン | 再発行し、4 接続の維持を確認 |
 
+## 13. 周辺の露出棚卸し（2026-12-02）
+
+Cloudflare Tunnel 以外の待受を実測で確認した。ゲート系はすべて `127.0.0.1` で、
+外部公開は Tunnel の 2 ホストのみ。
+
+| 待受 | 用途 | 外部到達 |
+| --- | --- | --- |
+| `0.0.0.0:22` | SSH | ufw で LAN のみ |
+| `0.0.0.0:8123` | Home Assistant | ufw で LAN のみ（API は 401） |
+| `*:8482` | matter-hub（`X-Powered-By: Express`） | ufw ルール無し＝遮断 |
+| `*:18555` | HA コンテナ起源 | ufw で明示 DENY |
+| `127.0.0.1:14181/14443/14445/18889/3081/14111/20242` | ゲート・DSH・IdP・metrics | 不可（loopback のみ） |
+
+**PWA 公開資産の規約**: `/sw.js`・`/manifest.webmanifest`・`/pwa/*`・ルート直下のアイコンは
+未認証で取得できる。**ここに機密（トークン・内部 URL・個人情報）を置かない**こと。
+DSH 側で新規の静的資産を追加する場合も同じ規則を適用する。
+
 ## 付録: 調査方法
 
 - R1: 6 観点（到達手段 / 国内 IPv6 / TLS / 認証 / セキュリティ / クライアント）で論点分解。
@@ -673,9 +690,10 @@ A〜B は読み取りと一時ユニットのみで、既存設定は変更し�
 ### A. 現状把握（読み取りのみ）
 
 ```bash
-# A-1 Tailscale が何を公開しているか
-tailscale status | head -5
-tailscale serve status
+# A-1 公開経路（Tailscale 撤去後は cloudflared が正）
+systemctl --user is-active cloudflared
+curl -s --max-time 5 http://127.0.0.1:20242/ready
+# 撤去前の確認は `tailscale status` / `tailscale serve status`（現在は inactive で失敗する）
 
 # A-2 待受ポート（DSH / Pocket ID / oauth2-proxy / Caddy）
 ss -tlnp | grep -E ':(3080|3081|14111|1418[0-3]|1444[35]|1888[89]|1889[01])\b'
@@ -794,7 +812,7 @@ curl -s "https://id.$ZONE/.well-known/openid-configuration" \
   | python3 -m json.tool | grep issuer
 
 # E-2 各入口の HTTP 応答（5xx でないこと）
-for u in "https://dsh.$ZONE/" "https://dsh.$ZONE:8445/"; do
+for u in "https://dsh.$ZONE/" "https://app.serpent.pp.ua/"; do
   printf '%s -> ' "$u"
   curl -s -o /dev/null -w '%{http_code}\n' "$u"
 done
@@ -804,7 +822,7 @@ echo | openssl s_client -connect "dsh.$ZONE:443" -servername "dsh.$ZONE" 2>/dev/
   | openssl x509 -noout -subject -dates
 
 # E-4 ログに起動トークンが残っていないか（0 が期待値）
-sudo journalctl -u caddy --since '10 min ago' 2>/dev/null | grep -c 'token='
+sudo grep -c 'token=' /var/lib/docker/containers/$(docker inspect -f '{{.Id}}' dsh-passkey-trial-caddy-1)/$(docker inspect -f '{{.Id}}' dsh-passkey-trial-caddy-1)-json.log
 ```
 
 ## 実施ログ（2026-12-02）
