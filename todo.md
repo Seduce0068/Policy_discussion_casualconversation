@@ -31,20 +31,10 @@ status: draft
   `trial/caddy/Caddyfile.staging:49,112-113` / R3-SEC02 / confirmed
 - [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
   R3-SEC04 / confirmed
-- [ ] Host 検査の既定値が公開ホスト名でフェイルオープン（env 欠落でも既定ホストを受理）— 根拠 `login-entry/Caddyfile.login:15` / R3-SEC05 / confirmed
 - [ ] 公開ホスト名の実効設定が Cloudflare 側にあり `site.env` だけでは切り替えられない（ingress 表の管理・検査が無い）— 根拠 `site.env:2-3` / R1-CF04 /
   confirmed
 - [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
   `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
-- [ ] backup の `INT/TERM` トラップが `$?=0` を見て stage を消し、FAIL/step を残さず続行する — 根拠 `scripts/backup-offsite.sh:28-41` /
-  R4-OPS04 / confirmed
-- [ ] `watchdog` heartbeat が timer 発火時刻しか見ず、watchdog 自身の失敗を検知できない — 根拠 `scripts/health-report.sh:161-168` / R4-OPS07 /
-  confirmed
-- [ ] レポート付録 E が実在しない `dsh.$ZONE` を使い実測 000 で誤判定を誘発 — 根拠 `reports/2026-12-02-dsh-tailscale-exit-design.md:815-827` /
-  R5-DC06 / confirmed
-- [ ] 退役ポート前提の運用スクリプト 3 本（`start-web-gate.sh`・`cold-start-test.sh`・`verify_staging.py`）が実行不能 — 根拠
-  `scripts/start-web-gate.sh:6-21` / R2-FG01,02,03 / confirmed
-- [ ] IdP/ゲート停止時に空の 502 で、`handle_errors` も公開 status も無い — 根拠 両 Caddyfile / R5-VU08 / likely
 
 ### 優先度: 低
 
@@ -54,6 +44,12 @@ status: draft
 
 ## 完了
 
+- [x] 付録 E を `app/id/code.$ZONE` に修正（ZONE=serpent.pp.ua） — 2026-12-02
+- [x] Host 検査の既定値を `invalid.invalid`（フェイルクローズ）に変更 — 2026-12-02
+- [x] 両 Caddyfile に `handle_errors` を追加し、502 を日本語の説明ページに — 2026-12-02
+- [x] `watchdog` 自身の `Result`/`ExecMainStatus` も検査（`OK (ok)`） — 2026-12-02
+- [x] `INT/TERM` で step とシグナルを記録し、stage を `.failed-*` へ退避 — 2026-12-02
+- [x] `verify_staging.py` も `attic/retired-scripts/` へ退役（3 本すべて解消） — 2026-12-02
 - [x] レポート §7 の 5 番を「Edge で代替済み（429 実測）」に、30 日→7 日に修正 — 2026-12-02
 - [x] 同一内容の慢性 WARN は通知しない（`docs/.health-warn-signature` で比較） — 2026-12-02
 - [x] スクリプト・テンプレートの `ts.net` 名を現行ホストへ置換（残存 0 件、`bash -n` OK） — 2026-12-02
