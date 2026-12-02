@@ -58,10 +58,10 @@ status: draft
 
 ## 完了
 
-- [x] `dsh-security-scan` を解消（pnpm/uv/bun/go-mod/.android を除外、`.dsh/.env` 系と AWS 例示キーを誤検知として除外、selftest に時刻付きログを追加、unit の Timeout を 1800s へ）。単体実行が exit 0 になることを確認 — 2026-12-02
+- [x] `dsh-security-scan` を解消（ベンダー物・`.dsh/.env`・AWS 例示キーを除外、selftest に時刻ログ、Timeout 1800s）。単体 exit 0 を確認 — 2026-12-02
 - [x] 3080（dsh-web）を退役（disable + stop、接続 0 件・参照 0 件を確認） — 2026-12-02
 - [x] セッション Cookie を 720h → 168h に短縮（agent ゲート） — 2026-12-02
-- [x] トンネルトークン更新後の再起動漏れを恒久対策（`cloudflared-config-watch.path` + `cloudflared-reload.service`。`Unit=` に active な unit を指定しても再起動しない点を踏まえ reload service 経由に） — 2026-12-02
+- [x] トークン更新後の再起動漏れを恒久対策（`cloudflared-config-watch.path` + reload service 経由） — 2026-12-02
 - [x] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.` は 301、HSTS は max-age 15552000） — 2026-12-02
 - [x] Cloudflare のレート制限を 1 ルールに集約（`/oauth2/` OR `/authorize`、IP 10 req/10s、Block 10s）。12 連打で 11 回目が 429 になることを実測 — 2026-12-02
 - [x] cloudflared トークンを再発行（再発行後も 4 接続を維持） — 2026-12-02
