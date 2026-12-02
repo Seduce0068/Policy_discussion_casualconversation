@@ -568,6 +568,8 @@ DSH はエージェント経由でシェルを実行できるため、公開は�
   `https://app.serpent.pp.ua/` は 302 → `/oauth2/sign_in?rd=https://app.serpent.pp.ua/`
 - 新オリジンでパスキーを 2 本登録（旧 RP ID 用の 2 本は失効）
 - DSH 再起動後、新ホストで GUI が動作。`dsh-token-export` が 43 文字のトークンを再公開
+- PC とスマホ（docomo モバイル、IPv4 のみ）の両方から `https://app.serpent.pp.ua/` で
+  パスキーログインできることを確認。IPv6 不要の経路であることが実証された
 - `health-report.sh` は fail=0（WARN はディスク・journal 等の既存項目）
 
 ### ロールバック
