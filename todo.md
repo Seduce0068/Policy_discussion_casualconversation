@@ -33,20 +33,15 @@ status: draft
 - [ ] ゲート Cookie が 7 日固定・`--cookie-refresh=0`・`__Host-` 接頭辞なしで IdP 失効が反映されない — 根拠 `trial/compose.trial.yaml:45-50` /
   R3-SEC04 / confirmed
 - [ ] Host 検査の既定値が公開ホスト名でフェイルオープン（env 欠落でも既定ホストを受理）— 根拠 `login-entry/Caddyfile.login:15` / R3-SEC05 / confirmed
-- [ ] `--whitelist-domain` が env 化から取り残されている（`PUBLIC_HOST` 変更時にログアウトが壊れる）— 根拠 `trial/compose.trial.yaml:53` / R3-SEC09
-  / confirmed
 - [ ] 400 応答にセキュリティヘッダが付かない（`header` が `respond` より後ろ）— 根拠 `login-entry/Caddyfile.login:18-23` / R3-SEC06 / confirmed
 - [ ] 14445→18889 で `X-Forwarded-For` / `X-Forwarded-Host` を上書きしていない — 根拠 `login-entry/Caddyfile.login:82-84` /
   R3-SEC07 / confirmed
-- [ ] `.env` シンボリックリンクが未追跡で生成手順も無く、clone/復元で compose が起動不能 — 根拠 `.gitignore:2`, `trial/.env` / R1-CF06 / confirmed
 - [ ] 公開ホスト名の実効設定が Cloudflare 側にあり `site.env` だけでは切り替えられない（ingress 表の管理・検査が無い）— 根拠 `site.env:2-3` / R1-CF04 /
   confirmed
 - [ ] 同名 `Caddyfile.staging` が隔離テストと本番ゲートの 2 スタックに存在し取り違えやすい — 根拠 `caddy/Caddyfile.staging:9`,
   `trial/compose.trial.yaml:65` / R1-CF07 / confirmed
 - [ ] `dsh-routes.caddy` のマウントが残存（本番 Caddyfile は import していない）— 根拠 `trial/compose.trial.override.yaml:9` / R1-CF08 /
   confirmed
-- [ ] `security-scan` の 2 つの `ExecStart` が直列で、スキャン失敗時に selftest が走らない — 根拠
-  `~/.config/systemd/user/dsh-security-scan.service:8-9` / R4-OPS05 / confirmed
 - [ ] backup の `INT/TERM` トラップが `$?=0` を見て stage を消し、FAIL/step を残さず続行する — 根拠 `scripts/backup-offsite.sh:28-41` /
   R4-OPS04 / confirmed
 - [ ] watchdog の復旧ループが `TimeoutStartSec=120` を超え得る（`tunnel_up` の 3 リトライ×30 回）— 根拠 `scripts/watchdog.sh:30-36` /
@@ -55,10 +50,6 @@ status: draft
   confirmed
 - [ ] `dsh-token-export.service` に `OnFailure` が無く、失敗しても通知されない — 根拠
   `~/.config/systemd/user/dsh-token-export.service:1-4` / R4-OPS08 / confirmed
-- [ ] backup の成否を「最後の OK 行」で判定し、当日の FAIL や無記録実行を見逃す — 根拠 `scripts/health-report.sh:80-86` / R4-OPS09 / confirmed
-- [ ] backup verify の鮮度判定が古い PASS を採用し、その後の FAIL を無視する — 根拠 `scripts/health-report.sh:88-99` / R4-OPS10 / confirmed
-- [ ] 文書の旧前提: README が切替前の選択肢を現行として併記、DECISIONS/ FINAL-SUMMARY が tailnet・30 日・3 本のまま — 根拠 `README.md:62-71`,
-  `docs/DECISIONS.md:6-34` / R5-DC03,05,09 / confirmed
 - [ ] レポート付録 E が実在しない `dsh.$ZONE` を使い実測 000 で誤判定を誘発 — 根拠 `reports/2026-12-02-dsh-tailscale-exit-design.md:815-827` /
   R5-DC06 / confirmed
 - [ ] 退役ポート前提の運用スクリプト 3 本（`start-web-gate.sh`・`cold-start-test.sh`・`verify_staging.py`）が実行不能 — 根拠
@@ -80,6 +71,12 @@ status: draft
 
 ## 完了
 
+- [x] README の切替前節を履歴化、DECISIONS の D1/D4/D5/D6 を現行へ、FINAL-SUMMARY にバナー追加 — 2026-12-02
+- [x] verify 判定も最終行基準に変更（FAIL は即 NG） — 2026-12-02
+- [x] バックアップ判定を最新記録行（OK/FAIL/無記録）で行うよう修正 — 2026-12-02
+- [x] `selftest` を独立 unit `dsh-selftest.service` に分割し、`Wants=` で連動 — 2026-12-02
+- [x] `site.env.example` を追跡し、`cp`/`ln -s` の bootstrap を README に明記 — 2026-12-02
+- [x] `--whitelist-domain` を `${PUBLIC_HOST:?}` に統一 — 2026-12-02
 - [x] `health-report` に token freshness 検査を追加（agentrouter 起動時刻と比較、`OK (current)`） — 2026-12-02
 - [x] `/` と `/gate-done` の 401 に日本語＋英語の案内を追加 — 2026-12-02
 - [x] `/logout` に cross-site ガードを追加（`Sec-Fetch-Site: cross-site` は 403、通常は 302） — 2026-12-02
