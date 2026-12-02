@@ -20,7 +20,6 @@ status: draft
 
 ### 優先度: 高
 
-- [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
 - [ ] ホスト名の単一情報源化の残り（監視スクリプトは `site.env` 参照に変更済み。残りは compose・Caddyfile・systemd の直書き） — 2026-12-02
 - [ ] セッション設計の残課題（`cookie-expire` は 168h に短縮済み。残りは `cookie-refresh` の有効化と `sign_out` のサーバ側失効・CSRF 対策） — 2026-12-02
 - [ ] 静的起動トークンの残課題（0600 化は完了。残りは起動毎ローテーションと、loopback 直叩きでのゲート迂回の封じ込め） — 2026-12-02
@@ -29,15 +28,13 @@ status: draft
 
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
-- [ ] journal（3.9G）と docker json-file の上限設定（`SystemMaxUse`、`max-size`/`max-file`） — 2026-12-02
 - [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
 - [ ] dsh-web(3080) の `--trusted-host` と `--public-url`（公開 URL の所有者が 3080/3081 で二重） — 2026-12-02
 - [ ] 400/401/403/404 の HTML 化と日英併記（現状は日本語の平文メッセージに改善済み。HTML 化と英語併記が残り） — 2026-12-02
 - [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
 - [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
-- [ ] `oauth2_sessions` の掃除（1083 行、期限切れ 1011 行が残存） — 2026-12-02
 - [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
-- [ ] README / docs の現行化と `.bak` 73 個の `attic/` 退避、passkey-gateway の git 化 — 2026-12-02
+- [ ] README / docs の現行化と passkey-gateway の git 化（`.bak` 69 個の退避は完了） — 2026-12-02
 - [ ] `compose.trial.yaml` の旧 pocket-id 定義（別 APP_URL・存在しないパス参照）の削除 — 2026-12-02
 - [ ] ハードウェアパスキーを 1 本追加（現状は Bitwarden と Google の同期型のみ） — 2026-12-02
 - [ ] 入口の `protocols h1` 明示と CL+TE 併用の 400 化（loopback で h2c 有効） — 2026-12-02
@@ -55,6 +52,10 @@ status: draft
 
 ## 完了
 
+- [x] Caddy コンテナログの `?token=` を削除（ユーザーが sudo で実行） — 2026-12-02
+- [x] docker json-file の上限を設定（caddy: max-size 10m / max-file 3）し、再作成で反映を確認 — 2026-12-02
+- [x] `oauth2_sessions` を整理（1083 → 0 行、スナップショット取得後に期限切れ・inactive を削除） — 2026-12-02
+- [x] `.bak` / `.pre` 69 個を `attic/20261202/` へ退避 — 2026-12-02
 - [x] 401 の白画面を解消（`{$DSH_AUTH_GUIDE:…}` の既定文言で再ログイン案内を表示） — 2026-12-02
 - [x] PWA アイコンを未認証で取得可能に（`/icon-*.png` `/apple-touch-icon.png` `/favicon*` をバイパスへ追加、200 を実測） — 2026-12-02
 - [x] `via: 1.1 Caddy` を除去（`-Via`） — 2026-12-02
