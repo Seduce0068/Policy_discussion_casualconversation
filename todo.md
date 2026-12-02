@@ -23,7 +23,7 @@ status: draft
 - [ ] Cloudflare で Always Use HTTPS と HSTS を有効化（`http://id.serpent.pp.ua/` が 200 で IdP が平文取得できる） — 2026-12-02
 - [ ] Cloudflare のレート制限を `/oauth2/*` と `/authorize` に入れる（現状 429 なし。Caddy 標準に機能が無いため Edge 側で担保） — 2026-12-02
 - [ ] Caddy アクセスログに残る `?token=` 4 件を削除し、クエリの恒久 redaction を実装（現在は `level WARN` で抑制、既存ログは sudo 必要） — 2026-12-02
-- [ ] 旧ホスト残骸の一掃: 3 プロキシの `redirect-url`/`whitelist-domain`（`compose.trial.yaml:93,168,205`）と Caddyfile の `:8443/:8445/:8446` 記述。`grep -rn 'ts.net'` を 0 件にする — 2026-12-02
+- [ ] 旧ホスト残骸の一掃: 3 プロキシの redirect/whitelist と Caddyfile の `:8443/:8445/:8446` 記述（`grep -rn 'ts.net'` を 0 件に） — 2026-12-02
 - [ ] `/trial` 経路の一本化または廃止（`rd` が死んだ `app.serpent.pp.ua:8443` を指し、ログインループになる） — 2026-12-02
 - [ ] オフサイトバックアップの復旧（3 日連続 status=2、stderr 破棄で原因不明）。最新 DB が削除済みパスキーのみで、復元するとロックアウトする — 2026-12-02
 - [ ] cloudflared トークンのローテーション（設定ファイルのコメントに平文で二重記載していた。0600 だが露出済みとして扱う） — 2026-12-02
@@ -73,7 +73,8 @@ status: draft
 - [x] watchdog の `code()` が `000000` を返し死活判定がデッドコード化していた問題と、引退済み 18890/18891 監視による 2 分毎の再起動ループを修正 — 2026-12-02
 - [x] `~/.cloudflared/config.yml` のトークン二重記載（コメント行）を削除 — 2026-12-02
 - [x] 入口 Caddy に `nosniff` / `Referrer-Policy` / HSTS を追加、アクセスログを `level WARN` に — 2026-12-02
-- [x] 二重定義の user unit `dsh-passkey-stack.service` を退避し system unit に一本化、cloudflared を `Restart=always` + StartLimit へ — 2026-12-02
+- [x] 二重定義の user unit `dsh-passkey-stack.service` を退避し system unit に一本化 — 2026-12-02
+- [x] cloudflared を `Restart=always` + StartLimit 指定へ変更（user scope の `network-online.target` 依存も削除） — 2026-12-02
 - [x] 設計レポートの付録構造破損を修正し、受入基準の達成状況表とロールバック手順（Tunnel / Tailscale / DB）を追記 — 2026-12-02
 - [x] 切替後の完全バックアップ（設定 13 点 + Pocket ID DB スナップショット + SHA256SUMS）を取得 — 2026-12-02
 - [x] fork の README 3 言語と配布元 URL を 1.0.20 / <account> に統一 — 2026-11-29
