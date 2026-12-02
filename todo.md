@@ -32,7 +32,6 @@ status: draft
 
 ### 優先度: 低
 
-
 ## 完了
 
 - [x] ホスト名を `site.env` に集約（Caddyfile は `{$PUBLIC_HOST}`/`{$ID_HOST}`、compose は `env_file` で site.env を渡す）。env 到達と Host 検査 400 を実測 — 2026-12-02
@@ -40,7 +39,7 @@ status: draft
 - [x] 49374 の固定化は不要化（opencode ゲート退役で Caddyfile の参照が 0 件） — 2026-12-02
 - [x] passkey-gateway を git 管理下に（`.gitignore` に backup/attic/node-a を追加、秘密ファイル 0 件を確認して初回コミット） — 2026-12-02
 - [x] エラーメッセージを日英併記に — 2026-12-02
-- [x] `ENCRYPTION_KEY` は稼働設定 `register/pocket-id.env` を正とし、バックアップ/退避内の写しは意図的な控え（0600）と整理。復元時は別経路で取得する方針を README に記載 — 2026-12-02
+- [x] `ENCRYPTION_KEY` は `register/pocket-id.env` を正とし、バックアップ内の写しは意図的な控え（0600）と整理 — 2026-12-02
 - [x] マニフェスト 2 本は DSH 側の配信物で、ゲートでは変更不可と判断（アプリ側課題として分離） — 2026-12-02
 - [x] `?token=` をログイン後の `rd` から除去（`{uri}` → `/`）。`?token=TEST` 付きリクエストでも `rd=https://app.serpent.pp.ua/` になることを実測 — 2026-12-02
 - [x] 起動トークン抽出の競合を修正（プロセス起動時刻以降の journal 行のみ対象に。実トークン 43 文字の再公開を確認） — 2026-12-02
