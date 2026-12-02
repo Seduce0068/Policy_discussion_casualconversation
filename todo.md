@@ -28,9 +28,7 @@ status: draft
 
 - [ ] 起動トークン抽出の競合（起動行はプロセス開始の約 21 秒後に出るため、再起動後 約 26 秒は旧トークンを公開） — 2026-12-02
 - [ ] トークンを `rd` に載せない（履歴・Referer・プロキシログに残る） — 2026-12-02
-- [ ] oauth2-proxy 4 本の共通化（YAML anchor）と、client_secret / cookie 署名鍵のゲート分離 — 2026-12-02
 - [ ] 400/401/403/404 の HTML 化と日英併記（現状は日本語の平文メッセージに改善済み。HTML 化と英語併記が残り） — 2026-12-02
-- [ ] Cookie 方針の不揃い（`SameSite` lax/none、`Sec-Fetch-Site` 上書き、Strict 前提の置換不一致） — 2026-12-02
 - [ ] マニフェスト 2 本（`manifest.webmanifest` と `dsh-mobile-maxxing.webmanifest`）の統一 — 2026-12-02
 - [ ] `ENCRYPTION_KEY` の管理（自動バックアップに含まれず、平文コピーが 3 箇所に散在） — 2026-12-02
 - [ ] passkey-gateway の git 化（README の現行化と `.bak` 69 個の退避は完了） — 2026-12-02
@@ -43,10 +41,12 @@ status: draft
 ### 優先度: 低
 
 - [ ] 固定ポート化（`Caddyfile.staging:253` の 49374 がエフェメラル） — 2026-12-02
-- [ ] selftest / backup / security-scan ログの鮮度閾値（23 日前の PASS を OK と表示している） — 2026-12-02
 
 ## 完了
 
+- [x] oauth2-proxy の 4 本構成はゲート退役で 1 本（agent）のみになり、共通化は不要化 — 2026-12-02
+- [x] Cookie 方針の不揃いは 1 本化で解消（残る `SameSite=None` と `Sec-Fetch-Site` 上書きは PWA 要件として妥協、理由を §13 に記載） — 2026-12-02
+- [x] ログ鮮度の閾値を実装（backup 30h/54h、verify 8d、selftest 15d`＋時刻付きログ） — 2026-12-02
 - [x] 退役済み 3080 の unit から trusted-host / public-url を除去 — 2026-12-02
 - [x] 付録コマンドを現行構成へ修正（A-1 は cloudflared、E-2 は app ホスト、E-4 は docker ログ） — 2026-12-02
 - [x] 周辺露出の棚卸しと PWA 公開資産の規約をレポート §13 に追記 — 2026-12-02
