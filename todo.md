@@ -18,6 +18,8 @@ status: draft
 
 ## 未着手
 
+- [ ] **code ホストの認可境界が app と同じ**（同一 OIDC クライアント・同一 allowed-users・IdP セッション共用のため、app に入れる人は pairing コード 5 分だけで opencode＝ホスト実行面へ到達できる）。code 専用クライアントと allowed-users の分離が必要 — 根拠 `trial/compose.trial.yaml:28,63,92` / R3-DE02 / confirmed
+- [ ] code ホストのセッションが app と同じ 168h（IdP 側の失効が最大 7 日反映されない）。code のみ 8〜24h へ短縮を検討 — 根拠 `trial/compose.trial.yaml:84-85` / R3-DE02 / confirmed
 - [ ] `system-all-update-boot.service` が 2026-11-22 の起動時に失敗したまま（最終再起動が 11-22 のため現在も同一起動内）。`sudo system-all-update` の再実行で解消できるか確認が必要 — 2026-12-02
 - [ ] system journal が 3.9G（`SystemMaxUse` 未設定）。`sudo sed -i "s/^#SystemMaxUse=.*/SystemMaxUse=1G/" /etc/systemd/journald.conf && sudo systemctl restart systemd-journald` を**利用者が実行** — 2026-12-02
 - [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
@@ -39,6 +41,11 @@ status: draft
 
 ## 完了
 
+- [x] `:14446`（code）に `/logout`・`/logged-out`・cross-site ガードを移植（logout=302 / logged-out=200 / 画像経由=403 を実測） — 2026-12-02
+- [x] code ホストの認証後リダイレクトでパスを保持（`/auth/connect/abc123` が `rd` に残ることを実測） — 2026-12-02
+- [x] code ホストのヘッダ衛生（`X-Auth-Request-*` の除去・XFF を `{client_ip}` に・`--whitelist-domain=${CODE_HOST}`） — 2026-12-02
+- [x] E2E に code ホストのログアウト・パス保持検査を追加（`verify-gate.sh` PASS） — 2026-12-02
+- [x] 文書の食い違い 8 件を修正（README 3 ホスト化・壊れたコードブロック・CURRENT-STATE の経路・DECISIONS D6 見出し・backup-restore の未対応欄・INDEX へ CURRENT-STATE 追加） — 2026-12-02
 - [x] `scripts/doctor.sh`（回帰・静的検証・監視を 1 コマンドで実行）を追加し、「すべて正常」を確認 — 2026-12-02
 - [x] `docs/CURRENT-STATE.md`（公開・ポート・運用コマンド・復旧・注意の 1 ページ要約）を作成し README からリンク — 2026-12-02
 - [x] 依存の鮮度を確認（advisory-check: oauth2-proxy 7.15.6 / pocket-id 2.19.3 / caddy 2.11.9 がすべて最新・advisory なし） — 2026-12-02
