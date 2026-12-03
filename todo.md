@@ -20,7 +20,6 @@ status: draft
 
 - [ ] **code ホストの認可境界が app と同じ**（同一 OIDC クライアント・同一 allowed-users・IdP セッション共用のため、app に入れる人は pairing コード 5 分だけで opencode＝ホスト実行面へ到達できる）。code 専用クライアントと allowed-users の分離が必要 — 根拠 `trial/compose.trial.yaml:28,63,92` / R3-DE02 / confirmed
 - [ ] `system-all-update-boot.service` が 2026-11-22 の起動時に失敗したまま（最終再起動が 11-22 のため現在も同一起動内）。`sudo system-all-update` の再実行で解消できるか確認が必要 — 2026-12-02
-- [ ] system journal が 3.9G（`SystemMaxUse` 未設定）。`sudo sed -i "s/^#SystemMaxUse=.*/SystemMaxUse=1G/" /etc/systemd/journald.conf && sudo systemctl restart systemd-journald` を**利用者が実行** — 2026-12-02
 - [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
 ### 優先度: 高
 
@@ -40,6 +39,8 @@ status: draft
 
 ## 完了
 
+- [x] journal を 3.9G → 1.02G に削減（opencode の作業を実測で確認） — 2026-12-03
+- [x] opencode の 502/リダイレクトループ修正を検証（`gate-reload.sh`・`gate-guard.sh`・`gate-events-watch.sh`・unit 3 点・incident 記録 2 本が存在、`verify-gate` PASS、`verify-all` は 6 回中 5 回 PASS） — 2026-12-03
 - [x] 復元ドリル `scripts/restore-drill.sh` を追加（非破壊・必要ファイルの存在と env 非混入を検査）。`auto-20261202-234330` で `DRILL: PASS` — 2026-12-02
 - [x] バックアップ実走で cloudflared バンドル（config.yml・unit 3 点・ingress.json・site.env）の同梱を確認。`auto-20261202-234330` が verify PASS — 2026-12-02
 - [x] `SHA256SUMS` に cloudflared/ 配下を含めるよう修正（従来は 5 ファイルのみで未検証だった） — 2026-12-02
