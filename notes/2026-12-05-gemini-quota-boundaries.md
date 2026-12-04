@@ -1,0 +1,128 @@
+---
+type: Note
+title: "Gemini 系 4 経路のクォータ境界と規約"
+description: "Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。"
+tags:
+  - gemini
+  - antigravity
+  - quota
+  - terms
+  - policy
+generated:
+  by: opencode
+  at: "2026-12-05T00:08:58+09:00"
+status: "draft"
+---
+
+## 結論
+
+- クォータは **4 つの別枠**。Gemini アプリ、Antigravity の Gemini 系モデル、
+  Antigravity の Claude 枠、Gemini API のクレジットは、それぞれ別の契約と
+  上限で動く。片方の残量は他方に振り替えられない。
+- 規約上いちばん危ないのは **Antigravity の OAuth トークンを取り出して
+  外部ツールのプロバイダとして使うこと**。これは Additional Terms が名指しで禁止する。
+- 逆に、**未改変の Antigravity を CLI（headless）やサブエージェントとして
+  別ハーネスから呼ぶ**ことは明示的に許可されている。連携するならこの形にする。
+- Gemini API の無料枠は入力が製品改善に使われ、人間のレビュー対象になり得る。
+  機密・個人情報は無料枠に送らない。業務利用は Paid Services が前提。
+
+## クォータの境界
+
+| 経路 | 契約 | 上限の単位 | 他経路との関係 |
+| --- | --- | --- | --- |
+| Gemini アプリ | Google One / Google AI Pro・Ultra | アプリ内の利用上限（モデル・機能別） | API キーは発行されない。API 残量とは無関係 |
+| Antigravity（Gemini 系） | Antigravity のプラン | エージェント枠。5 時間ごと＋週次（Pro 以上）、無料は週次ベースライン | アプリの上限とは別。AI クレジットの追加購入は上位プランのみ |
+| Antigravity（Claude 枠） | Anthropic の条件も適用 | 第三者パートナーモデル枠。Pro は非トライアルのみ | Gemini 枠とは別。Enterprise はトークン従量で別課金 |
+| Gemini API | AI Studio / Cloud Billing | プロジェクト単位の RPM/TPM とクレジット | サブスクの特典ではない。無料枠と有料枠も別 |
+
+補足:
+
+- Antigravity の料金ページは「Rate limits and AI credit pools vary by plan,
+  trial status, and task complexity」と明記し、プランごとに別プールであることを示す。
+- Claude Sonnet 5.5 / Opus 5.5 は「paid Google AI Pro for non-trial
+  subscriptions only」で、無料トライアルでは使えない。
+- Gemini API は EEA・スイス・英国の利用者に API クライアントを提供する場合、
+  Paid Services のみ許可される。
+- Google AI Pro は Gemini アプリと Antigravity の特典であり、Gemini API の
+  クレジットではない。API の残高は AI Studio / Cloud Billing 側で別に確認する。
+
+## 規約の要点
+
+### Gemini API
+
+Gemini API Additional Terms（2026-03-23 発効）:
+
+- 「Use of Google AI Studio and Gemini API is for developers building with
+  Google AI models for professional or business purposes, not for consumer use.」
+  個人の消費者向けアプリの backend として使うものではない。
+- 無料枠（AI Studio の直接利用、unpaid quota）は Unpaid Services と定義され、
+  送信内容が製品・モデル改善に使われる。レビュー目的で人も読む。
+- 有料枠（Paid Services）は、限られた例外を除き、プロンプトを製品改善に使わない。
+- 出力の帰属表示や Grounding の制約など、機能ごとの追加条件がある。
+
+### Antigravity
+
+Google Antigravity Additional Terms:
+
+- 禁止: 「using entitlements or credentials (such as OAuth tokens) provided by
+  the Antigravity service directly within third-party software, tools, or
+  services outside the official Antigravity runtime」。
+- 禁止: ランタイムの改変・回避、外部エージェントループや推論 backend のための
+  「raw model proxy」としての再利用、 entitlement の共有・プール・再販。
+- 許可: 未改変のハーネスをサポートされたインターフェースで動かすこと。
+  第三者の UI で包む（agent client protocol 経由）、別ハーネスから
+  tool / subagent として呼ぶ、CLI を headless で使う、custom agents・MCP・
+  skills・rules・hooks・plugins で拡張する、など。
+- Claude など第三者モデルを選ぶと、そのモデルの条件（Anthropic の
+  commercial terms）も適用される。
+- Interactions は Google の製品改善に使われ得る。設定でオプトアウトできるが、
+  サービス提供のための利用は残る。機密情報を入れない。
+
+### Gemini アプリ
+
+- Google 利用規約（2024-05-22 改定で AI 関連を統合）が適用される。
+  保護機構の回避、robots.txt に反する自動アクセス、モデルのリバースエンジニアリング、
+  AI 出力を使ったモデル開発などを禁止する。
+- アプリは API ではない。OAuth や Cookie を使って外部ツールから叩く形は
+  「bypassing our systems or protective measures」に当たり得る。
+- データの扱いは Gemini Apps Privacy Hub に従う。履歴の自動削除、人によるレビュー、
+  サービス提供者への委託などの条件がある。
+
+## 許可される連携の形
+
+| やりたいこと | 判定 | 理由 |
+| --- | --- | --- |
+| Antigravity CLI を headless で subagent から呼ぶ | 可 | Additional Terms が明示的に許可 |
+| Antigravity を ACP 対応 UI で包む | 可 | 未改変ハーネスのサポートインターフェース |
+| Antigravity の OAuth トークンを opencode の provider に登録 | 不可 | 第三者ソフトへの entitlement 持ち出しを名指しで禁止 |
+| Antigravity を raw model proxy として外部ループに接続 | 不可 | 「repurposing the Antigravity harness」に該当 |
+| Gemini アプリを自動操作して API 代わりにする | 不可 | 保護機構の回避・自動アクセスに該当し得る |
+| Gemini API の有料キーを業務データで使う | 可 | Paid Services。学習利用の対象外 |
+| Gemini API の無料枠に機密情報を送る | 避ける | Unpaid Services は改善利用・人レビューの対象 |
+
+## 運用への影響
+
+- Antigravity の Claude 枠・Gemini 枠を opencode から使いたい場合は、
+  トークン抽出ではなく **Antigravity CLI を subagent / tool として呼ぶ**。
+  モデル選択とクォータ消費は Antigravity 側に閉じる。
+- Gemini API のキーは、機密性の低い処理か有料枠に限定する。
+  無料枠は「公開情報の下書き」までにする。
+- Gemini アプリは人手の窓口として使う。自動化はしない。
+- Antigravity の残量は Claude 枠と Gemini 枠を別々に数える。
+  「Gemini が余っているから Claude も使える」は成り立たない。
+
+## 未確認
+
+- Gemini API の無料枠と有料枠の具体的な RPM/TPM は、プロジェクトとリージョンで
+  変わる。AI Studio の Quotas 画面で確認する。
+- Antigravity の 5 時間枠・週次枠の正確な数値は非公開で、プランと容量で変動する。
+- Google AI Pro に API クレジットが付くという記述は、今回参照した一次資料には
+  見当たらなかった。付与がある場合は AI Studio 側の表示を正とする。
+
+## 参照
+
+- [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms)
+- [Google Antigravity Additional Terms of Service](https://antigravity.google/terms)
+- [Google Antigravity Pricing](https://antigravity.google/pricing)
+- [Google Terms of Service](https://policies.google.com/terms)
+- [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961)

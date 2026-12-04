@@ -1,5 +1,11 @@
 # ノート更新履歴
 
+## 2026-12-05
+
+- 00:13 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を追加。
+  Gemini アプリ、Antigravity の Gemini 枠・Claude 枠、Gemini API クレジットが別枠であることと、
+  OAuth トークンの外部持ち出し禁止・CLI/subagent 連携の許可を一次資料で整理。
+
 ## 2026-10-28
 
 - 18:30 - [ADR-002](../adr/ADR-002-spring-boot-doma3-excel-to-markdown.md) と
