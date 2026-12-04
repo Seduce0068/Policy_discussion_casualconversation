@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 01:49 - `AGENTS.md` に主作業場（DSH メイン、opencode は無料リレー）を追記。
+  [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) を追加。
 - 01:25 - [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) を追加。
   Gemini をオーケストレーターの第一候補、Claude 未定、GPT 未契約として 15 本の索引を置いた。
 - 01:22 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を更新。

@@ -35,7 +35,6 @@ status: "approved"
 
 ## 目的
 
-
 - 人でもエージェントでも同じ品質で文書を追加できる手順を固定する。
 - Open Knowledge Format (OKF) フロントマターと markdownlint 準拠を必須とする。
 
