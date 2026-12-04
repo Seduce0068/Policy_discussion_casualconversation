@@ -6,6 +6,7 @@
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |
+| [セッション由来の X リンクと文書の棚卸し台帳](2026-12-05-session-link-inventory.md) | draft | 2026-12-02〜05 のセッションで参照した X 投稿・外部文書・作成物を、後から棚卸しできる形で保管する。 |
 | [移行先データベースの選定と最新トレンド](2026-10-27-database-selection.md) | draft | オープンソース DB の最新トレンドを整理し、レガシー Java の移行先として PostgreSQL を第一候補にする根拠を示す。 |
 | [設計書とソースの乖離分析と QA 管理](2026-10-27-gap-analysis-qa.md) | draft | 設計書とソースの乖離を深刻度で分類し、意図が不明なものを QA として管理する方法を整理する。 |
 | [Seasar2・JBoss・Excel 設計書で構成されたレガシー Java のモダナイズ方針](2026-10-27-legacy-java-seasar2-jboss-modernization.md) | approved | Seasar2 と JBoss EAP、Excel 設計書のレガシー Java 資産を、延命・段階移行・docs-as-code・CI 自動化で刷新する運用と開発手法を整理する。 |
