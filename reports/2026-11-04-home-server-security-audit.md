@@ -119,22 +119,22 @@ SSH を鍵認証のみにすれば優先度は下がるが、RDP サービスを
 - カーネルハードニングが有効（`kptr_restrict=1`、`dmesg_restrict=1`、`ptrace_scope=1`、
   `rp_filter=2`、`syncookies=1`）。
 - SSH 鍵のパーミッションが 700 / 600 で適切。
-- `.env` と `service.json` が 600。
+- 秘密情報を含む設定ファイルが 600。
 - 自動ログインが無効。
 - SSH の不正ログインは 30 日間で 4 件のみで、いずれも自分自身の試行ミス。
 
 ## 運用上の重大な問題
 
-### Ollama の再起動ループ
+### LLM 推論サービスの再起動ループ
 
-`ollama.service` の再起動回数が 65,745 回に達している。
-`Restart=always` と `RestartSec=3` により 3 秒間隔で再起動を繰り返している。
+`<llm-service>` の再起動回数が数万回に達している。
+`Restart=always` と短い `RestartSec` により短周期で再起動を繰り返している。
 
 - 影響: CPU 消費、ログ肥大化、ディスク圧迫。
-- 原因: `ollama` ユーザーのホームディレクトリ `/usr/share/ollama` が存在せず、
-  `mkdir /usr/share/ollama: permission denied` で起動に失敗していた。
-- 対策: `sudo mkdir -p /usr/share/ollama/.ollama` と
-  `sudo chown -R ollama:ollama /usr/share/ollama` で解消する。
+- 原因: サービス用ユーザーのホームディレクトリ `<service-home>` が存在せず、
+  作成に失敗して起動できなかった。
+- 対策: `sudo mkdir -p <service-home>` と
+  `sudo chown -R <service-user>:<service-user> <service-home>` で解消する。
 
 ## 対策手順
 
@@ -189,8 +189,8 @@ sudo ufw allow in on <vpn-iface> to any port <service-port> proto tcp
 sudo ufw status numbered
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
-sudo ufw allow from <private-ip>/24 to any port 22 proto tcp
-sudo ufw allow in on <vpn-iface> to any port 22 proto tcp
+sudo ufw allow from <private-ip>/24 to any port <ssh-port> proto tcp
+sudo ufw allow in on <vpn-iface> to any port <ssh-port> proto tcp
 ```
 
 ### 5. fail2ban（RDP サービスを残す場合）
@@ -236,7 +236,7 @@ sudo ss -tulnp | grep LISTEN
 - `sudo sshd -T`
 - `sudo ufw status numbered`
 - `sudo ss -tulnp | grep LISTEN`（待受ポートの洗い出し）
-- `sudo journalctl -u ollama -n 50`
+- `sudo journalctl -u <llm-service> -n 50`
 
 ## 訂正
 
@@ -244,7 +244,7 @@ sudo ss -tulnp | grep LISTEN
 
 - H3 の待受ポートのサービスは、当初想定していたものではなくホームオートメーションサービスだった。
 - M2 の待受ポートのサービスは、正体不明ではなくカメラストリーミングサービスだった。
-- Ollama の再起動ループはポート競合ではなく、`/usr/share/ollama` の権限不足だった。
+- LLM 推論サービスの再起動ループはポート競合ではなく、サービス用ホームディレクトリの権限不足だった。
 - 対策手順のコード例を Nushell から Bash に統一した。
 
 ## 参照
