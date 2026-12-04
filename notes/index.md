@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) | draft | 2026-12-05 に DSH をメインへ移すための引き継ぎ文。主作業場・モデル・ルーティング・制約・最初のタスクをまとめる。 |
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |
 | [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) | draft | ドメイン別ハーネス設計 15 本を後で棚卸しするための索引と、Gemini をオーケストレーターにする作業仮説、Claude と GPT の未決事項を整理する。 |
 | [セッション由来の X リンクと文書の棚卸し台帳](2026-12-05-session-link-inventory.md) | draft | 2026-12-02〜05 のセッションで参照した X 投稿・外部文書・作成物を、後から棚卸しできる形で保管する。 |
