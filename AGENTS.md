@@ -23,7 +23,18 @@ status: "approved"
 - 本ファイルとグローバルが矛盾する場合は、本ファイルの記述を優先する。
 - グローバルのメタルール（自律追記・導線接続・退役・承認不要の範囲）は本ファイルにも適用する。
 
+## 主作業場（2026-12-05）
+
+- このリポジトリは、**DSH をメイン**にした検討・設定・雑談の主作業場。
+  起動は `cd <repo> && dsh --profile web`。
+- **opencode は無料モデルのミートプロンプトプロキシ**と補助に限定する。
+  メインの判断・統合・書き込みは DSH 側で行う。
+- 引き継ぎプロンプト: `~/.agents/profile/handover/2026-12-05/dsh-main-handoff.md`。
+- DSH の AMD / Logfare は `~/.dsh/patches/model-amd.yml` /
+  `model-logfare.yml` を `DSH_PATCH` で指定する。
+
 ## 目的
+
 
 - 人でもエージェントでも同じ品質で文書を追加できる手順を固定する。
 - Open Knowledge Format (OKF) フロントマターと markdownlint 準拠を必須とする。
