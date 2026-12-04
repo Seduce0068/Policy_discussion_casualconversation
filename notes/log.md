@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 01:22 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を更新。
+  Gemini アプリの調査・下書きを Task + Gemini 4 Neon に固定。
 - 01:20 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) と
   [セッション由来の X リンク台帳](2026-12-05-session-link-inventory.md) を更新。
   Antigravity の 5 時間・週次枠、3 バケツ、Drive 中継、`.antigravityignore` を追記。
