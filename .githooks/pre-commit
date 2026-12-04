@@ -6,6 +6,15 @@ set -eu
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
+validator="scripts/okf-validate.rs"
+if [ -f "$validator" ]; then
+  if command -v rust-script >/dev/null 2>&1; then
+    rust-script "$validator"
+  else
+    echo "pre-commit: rust-script が見つからないため frontmatter 検証をスキップします" >&2
+  fi
+fi
+
 script="scripts/okf-index.rs"
 if [ -f "$script" ]; then
   if command -v rust-script >/dev/null 2>&1; then

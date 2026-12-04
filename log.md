@@ -1,5 +1,11 @@
 # 運用ログ
 
+## 2026-12-04
+
+- 23:20 - OKF frontmatter 検証 `scripts/okf-validate.rs` を追加し、pre-commit と
+  AGENTS.md の検証手順へ接続。必須キー・RFC 3339 オフセット・tags・型・
+  予約ファイルの形を機械検証する。既存 58 文書は通過。
+
 ## 2026-11-30
 
 - 02:26 - 既存 draft レポート 4 件と Harness 移行容易化 R2 設計レポートを

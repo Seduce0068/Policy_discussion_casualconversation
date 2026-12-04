@@ -13,6 +13,7 @@ generated:
 verified:
   by: opencode
   at: "2026-10-19T21:00:00+09:00"
+status: draft
 ---
 
 ## ADR-001: コンビニ電子レシート統合アーキテクチャ
