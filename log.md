@@ -1,5 +1,10 @@
 # 運用ログ
 
+## 2026-12-05
+
+- 00:13 - `.github/workflows/docs.yml` を追加。markdownlint、OKF frontmatter 検証、
+  索引の `--check` を CI で実行する。
+
 ## 2026-12-04
 
 - 23:20 - OKF frontmatter 検証 `scripts/okf-validate.rs` を追加し、pre-commit と
