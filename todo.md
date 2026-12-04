@@ -18,6 +18,14 @@ status: draft
 
 ## 未着手
 
+- [ ] ハーネス設計 15 本の統合タスク（2026-12-05 棚卸し完了に基づく）
+  - 完了: 棚卸し Note `notes/2026-12-05-harness-docs-consolidation.md`。
+    重複 P1〜P10、検証済み不整合 V2〜V10、採用候補 9 件、保留 6 件。
+    e76dc43 / ac2ba4a を push 済み。
+  - 次の 3 タスク: (1) 保証レベル 5 段の共通定義文書の作成と 15 本の差し替え、
+    (2) auto-mechanic O2/M2・family F4・feasibility 未確認節の修正（V8 / V9 / V10）、
+    (3) オーケストレーター比較試験（親 / Gemini Task + Neon / Claude）。
+    検証方法は棚卸し Note の「次に実行する 3 タスクと検証方法」を参照。
 - [ ] **code ホストの認可境界が app と同じ**（同一 OIDC クライアント・同一 allowed-users・IdP セッション共用のため、app に入れる人は pairing コード 5 分だけで opencode＝ホスト実行面へ到達できる）。code 専用クライアントと allowed-users の分離が必要 — 根拠 `trial/compose.trial.yaml:28,63,92` / R3-DE02 / confirmed
 - [ ] `system-all-update-boot.service` が 2026-11-22 の起動時に失敗したまま（最終再起動が 11-22 のため現在も同一起動内）。`sudo system-all-update` の再実行で解消できるか確認が必要 — 2026-12-02
 - [ ] oauth2-proxy の OIDC discovery を loopback 化する案（`--skip-oidc-discovery` + JWKS を 127.0.0.1）は**ブラウザでのログイン確認ができるまで保留**（トンネル断でもゲートを起動できる利点がある） — 2026-12-02
