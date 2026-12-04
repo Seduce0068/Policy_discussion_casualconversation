@@ -117,7 +117,7 @@ Google Antigravity Additional Terms:
   週次の天井で数日止まる。重い Neon High の数セッションで週次が大きく減る
   という報告がある（具体的な割合は公式未公開）。
 - 別枠として、Antigravity の Gemini 枠、Antigravity の Claude / GPT 枠、
-  Gemini アプリの Task、AI クレジットがある。Claude 枠と Gemini 枠が別なのは
+  Gemini アプリの Task（Gemini 4 Neon）、AI クレジットがある。Claude 枠と Gemini 枠が別なのは
   料金ページと CLI で確認できる。Task の正確な上限は未確認。
 - 守り方:
   - プロジェクト直下に `.antigravityignore` を置く。`agy` 1.5.24 のバイナリに
@@ -127,7 +127,7 @@ Google Antigravity Additional Terms:
   - `agy --agent` のカスタムエージェントは消費が重いという報告がある。
     4 倍という数字は未検証。薄い `AGENTS.md` ＋ Skills を優先する。
   - `/usage` で残量を見る。`useG1Credits` は通常オフ。
-- 5 時間待ちの間は、Gemini アプリの Task モードへ `HANDOFF.md` を渡す。
+- 5 時間待ちの間は、Gemini アプリの Task モード（Gemini 4 Neon）へ `HANDOFF.md` を渡す。
   自動リレーはない。Drive 同期に `.git` と `node_modules` を入れない。
 - 2026-12-01 の規約改定で、Antigravity の停止は Google アカウント全体に
   波及しないこと、未改変ハーネスを ACP / headless で呼ぶことが認められた
