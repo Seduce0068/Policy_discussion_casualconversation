@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 00:50 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) に
+  `gemini-proxy.py` のルーティングと人手リレーを追記。
 - 00:39 - [セッション由来の X リンクと文書の棚卸し台帳](2026-12-05-session-link-inventory.md) を追加。
   2026-12-02〜05 の X 103 件（ユーザー投入 90 件）と外部文書 410 件を
   `~/.local/share/session-archive/2026-12-05/` に保存し、テーマ別の TODO を置いた。

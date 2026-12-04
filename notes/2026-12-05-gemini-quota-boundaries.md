@@ -128,6 +128,33 @@ Google Antigravity Additional Terms:
 - OAuth トークンを VM から取り出して外部ツールに渡すのは、Antigravity の
   Additional Terms が禁じる entitlement の持ち出しに当たる。
 
+## プロンプトプロキシ
+
+窓口の違いを吸収する CLI を `~/.config/opencode/scripts/gemini-proxy.py` に置いた。
+プロンプトを渡す先を、規約とクォータに合わせて選ぶ。
+
+| 経路 | 使う条件 | 実装 |
+| --- | --- | --- |
+| `api` | 短いテキスト処理。再現性が要る | Gemini API。429/5xx は次のモデルへ |
+| `antigravity` | ローカルのファイル・コマンドを見る | `agy -p`。ツール／サブエージェントとして呼ぶ |
+| `colab` | ノートブック・GPU が前提 | バッチを作り、Colab のターミナルで人が実行 |
+| `app` | Web 参照・調査 | バッチを作り、Gemini アプリで人が実行 |
+
+```bash
+gemini-proxy.py route "このリポジトリのテストを直して"
+gemini-proxy.py run --route antigravity --cwd ~/repo "失敗しているテストを特定して"
+gemini-proxy.py relay --surface app "最新のAI規制を3点で整理して"
+gemini-proxy.py save <batch> answer.txt
+```
+
+- `--profile` で `review` / `research` / `writing` / `plan` / `extract` の
+  system instruction を前置する。
+- 機密は `--confidential --paid` を付けた API か、管理条件を確認した窓口だけ。
+- リレーのバッチは `~/.local/share/gemini-proxy/`、実行ログは `runs.jsonl`。
+  ログは経路・モデル・時間・トークン・文字数だけで、本文は残さない。
+- 実測: API `gemini-3.6-flash` 2.69 秒、Antigravity `hydrogen-low` 34.2 秒
+  （入力 22k トークン）。短文の連発は API、コード作業は Antigravity が向く。
+
 ## 未確認
 
 - Gemini API の無料枠と有料枠の具体的な RPM/TPM は、プロジェクトとリージョンで
