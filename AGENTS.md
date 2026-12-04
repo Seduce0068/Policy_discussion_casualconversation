@@ -148,9 +148,12 @@ status: "approved"
 ```bash
 markdownlint -c .markdownlint.jsonc --dot notes/ chats/ adr/ reports/ \
   templates/ README.md AGENTS.md index.md log.md
+rust-script scripts/okf-validate.rs
 rust-script scripts/okf-index.rs --check
 ```
 
+- `okf-validate.rs` は frontmatter の必須キー・RFC 3339 オフセット・tags・型・
+  予約ファイルの形を検証する。pre-commit でも実行される。
 - 索引が古い場合、`rust-script scripts/okf-index.rs` で更新してから再実行する。
 - コミット前に必ず実行し、警告 0 件を確認する。
 - markdownlint コマンドが無い環境では次の代替コマンドを使う。

@@ -1,5 +1,10 @@
 # ADR 更新履歴
 
+## 2026-12-04
+
+- 23:20 - [ADR-001](ADR-001-combini-e-receipt.md) に `status: draft` を追加し、
+  ADR の状態を明示。
+
 ## 2026-11-30
 
 - 04:25 - [ADR-003 ハーネス移行容易化の共通正本・アダプタ構成](ADR-003-harness-migration-ease.md)
