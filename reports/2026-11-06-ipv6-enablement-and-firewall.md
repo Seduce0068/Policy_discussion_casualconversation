@@ -63,17 +63,16 @@ default via fe80::1
 
 現在の許可:
 
-| ポート | 許可元 | 用途 |
+| 用途 | 許可元 | ポート |
 | --- | --- | --- |
-| 22/tcp | `<vpn-iface>` | Tailscale 経由の SSH |
-| 22/tcp | `2001:db8:1::/64` | LAN 内 IPv6 からの SSH |
-| 8123/tcp | `<vpn-iface>` | Tailscale 経由の Home Assistant |
-| 41641/udp | 全 IPv6 | Tailscale |
-| 5353/udp | LAN | mDNS |
-| 7000,7001,7100/tcp | LAN | KDE Connect |
-| 6000,6001,7011/udp | LAN | KDE Connect |
-| 1714:1764/tcp | IPv4 LAN | KDE Connect |
-| 1714:1764/udp | IPv4 LAN | KDE Connect |
+| SSH | `<vpn-iface>` | `<ssh-port>/tcp` |
+| SSH | `2001:db8:1::/64` | `<ssh-port>/tcp` |
+| ホームオートメーション | `<vpn-iface>` | `<service-port>/tcp` |
+| Tailscale | 全 IPv6 | `<tailscale-port>/udp` |
+| mDNS | LAN | `<mdns-port>/udp` |
+| KDE Connect | LAN（IPv4/IPv6） | 複数（TCP/UDP） |
+
+ポート番号は公開用に汎化している。実値は `sudo ufw status numbered` で確認する。
 
 ### 5. 外部到達性テスト
 
@@ -81,7 +80,7 @@ default via fe80::1
 
 ```text
 3 packets transmitted, 0 received, 100% packet loss
-nc: connect to ... port 22 (tcp) failed: Network is unreachable
+nc: connect to ... port <ssh-port> (tcp) failed: Network is unreachable
 ```
 
 `Network is unreachable` はスマホ側に IPv6 の経路がないことを示す。
@@ -105,8 +104,8 @@ nc: connect to ... port 22 (tcp) failed: Network is unreachable
 
 | 場所 | 経路 |
 | --- | --- |
-| 自宅 LAN | `ssh USER@<private-ip>` |
-| 外出先 | Android 版 Tailscale + `ssh USER@<tailnet-ip>` |
+| 自宅 LAN | `ssh <user>@<private-ip>` |
+| 外出先 | Android 版 Tailscale + `ssh <user>@<tailnet-ip>` |
 | IPv6 | LAN 内の通信に限定 |
 
 ## 参照
