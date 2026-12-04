@@ -120,6 +120,10 @@ Google Antigravity Additional Terms:
   Google AI Pro / Ultra は Carbon・Neon・Orchestrator も使える。
 - Colab Pro などの Colab プランは GPU と実行時間を変えるが、Antigravity の
   モデル枠を増やさない。
+- 逆に **Google AI Pro は Colab の compute unit を付ける**。2026-12-05 に
+  `colab --auth=adc usage` で 199.76 units（usage rate 0.00/hr）を確認した。
+  これは Colab の GPU/TPU 用で、Gemini API のクレジットでも Antigravity の
+  モデル枠でもない。無料トライアル中は Colab 特典の対象外なので注意する。
 - 初回は Google OAuth か GCP プロジェクト（ADC）でサインインする。
   認証はランタイム限りで、`colab exec` から OAuth は完了できない。
 - 利用規約画面の Interactions データ収集同意は初期オン。業務では外す。
