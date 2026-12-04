@@ -2,6 +2,9 @@
 
 ## 2026-12-05
 
+- 01:20 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) と
+  [セッション由来の X リンク台帳](2026-12-05-session-link-inventory.md) を更新。
+  Antigravity の 5 時間・週次枠、3 バケツ、Drive 中継、`.antigravityignore` を追記。
 - 01:16 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を更新。
   Google AI Pro の Colab 特典（199.76 compute units）を追記。
 - 00:50 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) に

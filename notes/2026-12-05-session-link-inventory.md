@@ -44,6 +44,9 @@ status: "draft"
 - [@daifukujinji の「思いどおりに直す 7 つの技」](https://x.com/daifukujinji/status/2128776339528597977)
 - [@ery_treasure の Colab × Antigravity 活用術](https://x.com/ery_treasure/status/2128612492092019124)
   - 無料 Colab と `agy` の組み合わせ。今回の Colab 検証と直結する。
+- [@29meat_ai の Antigravity 5 時間枠の教科書](https://x.com/29meat_ai/status/2128851836249534940)
+  - 週次上限、3 つの別バケツ、Drive 中継、`.antigravityignore`。
+  - 4 倍・30〜50% は未検証。`.antigravityignore` と `useG1Credits` はローカルで確認。
 - [@r__morita の deep-research スキル](https://x.com/r__morita/status/2128656022558646418)
   - Apache 2.0 で改変・再配布可。
 
