@@ -2,6 +2,9 @@
 
 ## 2026-12-05
 
+- 03:15 - [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md) を追加。
+  swarm-research（R2 6 担当 / R3 横断 / R4 敵対照合）で重複 P1〜P10 と
+  不整合 V1〜V10 を検証し、Gemini 役割表と次の 3 タスクを確定。
 - 01:49 - `AGENTS.md` に主作業場（DSH メイン、opencode は無料リレー）を追記。
   [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) を追加。
 - 01:25 - [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) を追加。
