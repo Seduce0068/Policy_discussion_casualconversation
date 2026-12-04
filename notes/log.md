@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 00:29 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を更新。
+  Colab の `agy` 同梱と、Colab の計算資源・Antigravity のモデル枠が別であることを追記。
 - 00:13 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) を追加。
   Gemini アプリ、Antigravity の Gemini 枠・Claude 枠、Gemini API クレジットが別枠であることと、
   OAuth トークンの外部持ち出し禁止・CLI/subagent 連携の許可を一次資料で整理。

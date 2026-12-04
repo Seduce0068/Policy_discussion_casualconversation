@@ -111,6 +111,23 @@ Google Antigravity Additional Terms:
 - Antigravity の残量は Claude 枠と Gemini 枠を別々に数える。
   「Gemini が余っているから Claude も使える」は成り立たない。
 
+## Colab の Antigravity CLI
+
+2026-12-02 に、Colab の全ランタイムへ Antigravity CLI（`agy`）が同梱された。
+無料枠を含む全プランで使えるが、**Colab の計算資源と Antigravity のモデル枠は別**。
+
+- モデルは Antigravity 側のアカウント／プランで決まる。無料は Gemini 4 Hydrogen、
+  Google AI Pro / Ultra は Carbon・Neon・Orchestrator も使える。
+- Colab Pro などの Colab プランは GPU と実行時間を変えるが、Antigravity の
+  モデル枠を増やさない。
+- 初回は Google OAuth か GCP プロジェクト（ADC）でサインインする。
+  認証はランタイム限りで、`colab exec` から OAuth は完了できない。
+- 利用規約画面の Interactions データ収集同意は初期オン。業務では外す。
+- 無料枠は SSH シェル・リモートデスクトップ・Web UI 主体の操作を禁止する。
+  `agy` は Colab のノートブック UI のターミナルで使う。
+- OAuth トークンを VM から取り出して外部ツールに渡すのは、Antigravity の
+  Additional Terms が禁じる entitlement の持ち出しに当たる。
+
 ## 未確認
 
 - Gemini API の無料枠と有料枠の具体的な RPM/TPM は、プロジェクトとリージョンで
