@@ -2,6 +2,9 @@
 
 ## 2026-12-05
 
+- 03:20 - `.antigravityignore` を追加。Antigravity 枠防衛のテンプレート
+  （`~/.config/opencode/templates/antigravityignore`）を主作業場へ配置した。
+  `/usage` の 1 週間記録は `~/.local/share/agy-usage-log/` で行う。
 - 00:13 - `.github/workflows/docs.yml` を追加。markdownlint、OKF frontmatter 検証、
   索引の `--check` を CI で実行する。
 
