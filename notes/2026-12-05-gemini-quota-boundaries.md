@@ -111,6 +111,29 @@ Google Antigravity Additional Terms:
 - Antigravity の残量は Claude 枠と Gemini 枠を別々に数える。
   「Gemini が余っているから Claude も使える」は成り立たない。
 
+## Antigravity の 5 時間・週次枠
+
+- 枠は「5 時間ごとの回復」と「週次上限」の二重。5 時間だけを見て使い切ると、
+  週次の天井で数日止まる。重い Neon High の数セッションで週次が大きく減る
+  という報告がある（具体的な割合は公式未公開）。
+- 別枠として、Antigravity の Gemini 枠、Antigravity の Claude / GPT 枠、
+  Gemini アプリの Task、AI クレジットがある。Claude 枠と Gemini 枠が別なのは
+  料金ページと CLI で確認できる。Task の正確な上限は未確認。
+- 守り方:
+  - プロジェクト直下に `.antigravityignore` を置く。`agy` 1.5.24 のバイナリに
+    文字列があり、機能として存在する。
+  - 軽い確認は Hydrogen / Low、設計・監査だけ Neon / High。
+  - 1 タスク 1 スレッド。150k トークン前で切り、別件は `/btw`。
+  - `agy --agent` のカスタムエージェントは消費が重いという報告がある。
+    4 倍という数字は未検証。薄い `AGENTS.md` ＋ Skills を優先する。
+  - `/usage` で残量を見る。`useG1Credits` は通常オフ。
+- 5 時間待ちの間は、Gemini アプリの Task モードへ `HANDOFF.md` を渡す。
+  自動リレーはない。Drive 同期に `.git` と `node_modules` を入れない。
+- 2026-12-01 の規約改定で、Antigravity の停止は Google アカウント全体に
+  波及しないこと、未改変ハーネスを ACP / headless で呼ぶことが認められた
+  （原文で確認）。複数アカウントの自動ローテーションと OAuth の外部利用は禁止。
+- 参照: [@29meat_ai の教科書](https://x.com/29meat_ai/status/2128851836249534940)。
+
 ## Colab の Antigravity CLI
 
 2026-12-02 に、Colab の全ランタイムへ Antigravity CLI（`agy`）が同梱された。
