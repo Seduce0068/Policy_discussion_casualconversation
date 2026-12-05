@@ -2,6 +2,11 @@
 
 ## 2026-12-05
 
+- 13:10 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) に
+  「接続方式の再確認」を追記。規約第 6 条の原文、DSH からの CLI 呼び出し可、
+  `agy acp` の実測（initialize → session/new → set_config_option → prompt、入力 25,120 トークン）、
+  ミートプロンプトプロキシの要否、制約を整理。`agy usage --json` を CLI で取れる
+  事実を確認し、前回の「TUI 内スラッシュコマンド」記録を訂正。
 - 03:15 - [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md) を追加。
   swarm-research（R2 6 担当 / R3 横断 / R4 敵対照合）で重複 P1〜P10 と
   不整合 V1〜V10 を検証し、Gemini 役割表と次の 3 タスクを確定。
