@@ -9,6 +9,7 @@
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |
 | [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md) | draft | deepseek-harness default-workspace docs のハーネス設計 15 文書を重複・矛盾・採用候補・保留で 1 枚に統合し、Gemini オーケストレーター役割表と Claude / GPT 未決事項、次の 3 タスクを確定する。 |
 | [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) | draft | ドメイン別ハーネス設計 15 本を後で棚卸しするための索引と、Gemini をオーケストレーターにする作業仮説、Claude と GPT の未決事項を整理する。 |
+| [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) | draft | OpenAI の mcpfs を一次資料と実測で確認し、DSH の MCP ツール定義がプロンプトを圧迫する問題に対して使えるか、制約と適用案を整理する。 |
 | [セッション由来の X リンクと文書の棚卸し台帳](2026-12-05-session-link-inventory.md) | draft | 2026-12-02〜05 のセッションで参照した X 投稿・外部文書・作成物を、後から棚卸しできる形で保管する。 |
 | [移行先データベースの選定と最新トレンド](2026-10-27-database-selection.md) | draft | オープンソース DB の最新トレンドを整理し、レガシー Java の移行先として PostgreSQL を第一候補にする根拠を示す。 |
 | [設計書とソースの乖離分析と QA 管理](2026-10-27-gap-analysis-qa.md) | draft | 設計書とソースの乖離を深刻度で分類し、意図が不明なものを QA として管理する方法を整理する。 |
