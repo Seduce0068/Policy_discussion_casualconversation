@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 22:25 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク C
+  （`~/.agents/AGENTS.md` への Memory MCP ブートストラップ規約追記）を追加。
 - 22:06 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) を追加。
   Policy リポジトリと Seduce0068 アカウント全体の最適化タスクをローカル DSH へ引き継ぐプロンプトを配置。
 - 13:40 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) に
