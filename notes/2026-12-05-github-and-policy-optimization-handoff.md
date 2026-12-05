@@ -1,0 +1,110 @@
+---
+type: Note
+title: "DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化"
+description: "Policy_discussion_casualconversation と Seduce0068 アカウント全体の最適化をローカル DSH へ引き継ぐための実行プロンプト。"
+tags:
+  - dsh
+  - handoff
+  - okf
+  - github
+  - housekeeping
+generated:
+  by: "gemini"
+  at: "2026-12-05T22:06:00+09:00"
+status: "draft"
+---
+
+## 役割と前提
+
+- ローカル環境の主担当エージェント（DSH）として、以下のタスク A・タスク B を順に実行する。
+- 秘密値（トークン・鍵・ユーザー名を含む生パス）をコミット・ログ・報告に出さない。
+- 自律実行してよい範囲: 非破壊的なファイル編集、ローカル検証、`gh repo edit` による Description / Topics 更新、通常コミット。
+- 実行前に 1 問だけ確認して止める範囲: リポジトリ削除、Public/Private 変更、Archive、新規公開リポジトリ作成（`Seduce0068/Seduce0068`）、git 履歴改変。
+
+## タスク A: Policy_discussion_casualconversation の最適化
+
+### 1. ローカル絶対パスと外部相対リンクの修正
+
+- リポジトリ全体から `/home/<user>/` および `/Users/<user>/` を検索し、プレースホルダ（`/home/USER/` 等）以外の実ユーザーパスを `~/` 表記へ置換する。
+  - 対象: `notes/2026-12-05-dsh-handoff-prompt.md`、`notes/2026-12-05-harness-docs-consolidation.md`、`reports/2026-11-28-dsh-plugin-hot-reload.md`、`reports/2026-11-29-dsh-acp-tui-consolidation-impact.md`、`reports/2026-11-29-dsh-connection-architecture.md`、`reports/2026-12-02-dsh-tailscale-exit-design.md`。
+- リポジトリ外を指す相対リンク（`reports/2026-11-27-dsh-opencode-plugin-survey.md` の `../../../` リンク 5 件、および上記 2 レポートの絶対パスリンク 5 件）をインラインコード表記へ変換する。
+- `reports/2026-11-09-ai-usage-restriction-policy-review.md` のフロントマター `type: Reference` を `type: Report` に修正する。
+
+### 2. 検証強化とフック軽量化
+
+- `scripts/okf-validate.rs`（std のみ・Rust 2021）に以下を追加する。
+  - ルート運用ファイル（`README.md`、`AGENTS.md`、`todo.md`、`index.md`、`log.md`）の検証
+  - 許容 `type` へ `Playbook`・`Todo` を追加
+  - ディレクトリと `type` の一致検証（`adr/`→`ADR`、`chats/`→`Chat`、`notes/`→`Note`、`reports/`→`Report`）
+  - ファイル名規約検証（`ADR-XXX-kebab.md` / `YYYY-MM-DD-kebab.md`）
+  - `/home/<user>/`・`/Users/<user>/` 混入検出（`USER`・`user`・`<user>`・`example` は除外）
+  - リポジトリ内相対 Markdown リンクの実在確認（コードブロック・インラインコード内は除外）
+- `.github/workflows/docs.yml` の `markdownlint` 対象に `todo.md` を追加する。
+- `.githooks/pre-commit` の `betterleaks` を全履歴走査からステージ済み差分走査へ変更する。`betterleaks --version` を実測し、v1 系なら `betterleaks git --pre-commit --staged --redact .`、v2 系なら `git diff --cached | betterleaks stdin --git-diff` を採用する。
+
+### 3. todo.md の軽量化
+
+- `## 完了` の完了済み 215 件を `notes/2026-12-05-todo-archive.md`（OKF 準拠・120 文字以内折り返し）へ退避する。
+- `todo.md` 内の重複した空見出し（`### 優先度: 高/中/低`）を整理し、120 文字超過行を折り返して `## 完了` にアーカイブへのリンクを残す。
+
+### 4. 規約・テンプレートの同期と検証
+
+- `AGENTS.md`: `判断権限` の主語を DSH 主担当へ統一、`ディレクトリ契約` と `検証手順` に `todo.md` を追加、`type` 許容一覧に運用ファイル用 `Playbook`・`Todo` を明記する。
+- `README.md` / `index.md`: `todo.md`、`scripts/okf-validate.rs`、新規テンプレートを反映する。
+- `templates/report.md` と `templates/adr.md` を既存テンプレートと同じ規約で追加する。
+- 以下の検証コマンドをすべてエラー 0 件で通過させ、ルート `log.md`・`notes/log.md`・`reports/log.md` に 1 行ずつ追記してコミットする。
+
+```bash
+rust-script scripts/okf-index.rs
+rust-script scripts/okf-validate.rs
+rust-script scripts/okf-index.rs --check
+npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot   notes/ chats/ adr/ reports/ templates/ README.md AGENTS.md index.md log.md todo.md
+```
+
+## タスク B: GitHub アカウント Seduce0068 全体の最適化
+
+### 1. Description と Topics の一括更新（自律実行可）
+
+`gh auth status` を確認した上で、以下の内容で `gh repo edit` を実行する。
+
+- Description 更新対象（7 リポジトリ）
+  - `system-diagnostics`: `System diagnostics tooling in Rust for Linux`（旧アカウント名表記を削除）
+  - `jarvis`: `Personal AI system on OpenCode V2 with Rust sidecars for policy, MCP gateway, and context boundaries`
+  - `openIllustration`: `OSS イラスト・小説プラットフォームのプロトタイプ（Rust / Leptos / libSQL / IPFS）`
+  - `system_all_update`: `Kubuntu・Ubuntu 系 / Termux 向けの依存ゼロ Rust システム一括更新ツール`
+  - `KubuntuStrageCleanRustscript`: `巨大・不要ディレクトリを特定する Rust 製システムストレージスキャンツール`
+  - `kaibunshoHokanko`: `Java / Spring Boot による文章管理アプリの学習用プロジェクト（2023）`
+  - `userscript`: `Violentmonkey 向け個人ユーザースクリプト集と配布 URL 一覧`
+- Topics 付与対象（自作 15 リポジトリ）
+  - `workflows`: `github-actions`, `ci`, `reusable-workflows`, `rust`, `security`
+  - `openclaw-workspace`: `ai-agent`, `workspace`, `configuration`
+  - `jarvis`: `rust`, `ai-agent`, `opencode`, `mcp`, `sidecar`
+  - `openIllustration`: `rust`, `leptos`, `ipfs`, `libsql`, `prototype`
+  - `system-diagnostics`: `rust`, `linux`, `diagnostics`, `cli`
+  - `system_all_update`: `rust`, `linux`, `ubuntu`, `termux`, `automation`
+  - `KubuntuStrageCleanRustscript`: `rust`, `linux`, `storage`, `cli`
+  - `howdy-notifier`: `rust`, `linux`, `howdy`, `notification`
+  - `kaibunshoHokanko`: `java`, `spring-boot`, `learning`
+  - `userscript`: `javascript`, `userscript`, `violentmonkey`
+  - `openrustbooks`: `rust`, `ebook`, `reader`
+  - `bitwarden-gpui-poc`: `rust`, `gpui`, `bitwarden`, `vaultwarden`, `poc`
+  - `gpui-task-manager`: `rust`, `gpui`, `linux`, `system-monitor`, `task-manager`, `wasm`
+  - `dsh-gpui-client-poc`: `rust`, `gpui`, `ai-agent`, `deepseek-harness`, `poc`
+  - `cordis-rs`: `rust`, `plugin-runtime`, `cordis`, `deepseek-harness`
+
+### 2. シークレット検査ワークフローの未導入 4 リポジトリ確認
+
+- 対象: `openclaw-workspace`、`KubuntuStrageCleanRustscript`、`howdy-notifier`、`kaibunshoHokanko`。
+- ローカル clone が存在するリポジトリへ `Seduce0068/workflows/.github/workflows/secret-gates.yml@v1`（Rust 製 2 件は `rust-gates.yml` も）を追加する。
+- `openclaw-workspace` の公開継続か Private 化かは変更前にユーザーへ確認する。
+
+### 3. プロフィール作成と大容量・Fork 棚卸し（確認付き / 調査のみ）
+
+- `Seduce0068/Seduce0068` の新規作成（公開リポジトリ）はユーザー確認後に `README.md` を配置する。
+- `gpui-task-manager`（約 50 MB）と `openIllustration`（約 13 MB）はローカル clone があれば大容量オブジェクト上位 10 件を調査して結果のみ報告する（履歴改変はしない）。
+
+## 完了報告フォーマット
+
+1. 完了した変更（コミットハッシュ・更新済みリポジトリ数）
+2. 検証コマンドの結果（`okf-validate`・`okf-index --check`・`markdownlint`・`gh repo list` の要点）
+3. ユーザー確認待ちの項目（`Seduce0068/Seduce0068` 作成、`openclaw-workspace` の公開可否、大容量履歴や Fork の扱い）

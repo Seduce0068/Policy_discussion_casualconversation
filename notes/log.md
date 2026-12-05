@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 22:06 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) を追加。
+  Policy リポジトリと Seduce0068 アカウント全体の最適化タスクをローカル DSH へ引き継ぐプロンプトを配置。
 - 13:40 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) に
   実装結果を追記。firefox / playwright / exa / memory の 4 サーバー 73 ツールを
   `~/.local/share/mcpfs/mnt` へ移し、systemd user unit で常駐。MCP サーバーは 12 → 8。

@@ -7,6 +7,7 @@
 | --- | --- | --- |
 | [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) | draft | 2026-12-05 に DSH をメインへ移すための引き継ぎ文。主作業場・モデル・ルーティング・制約・最初のタスクをまとめる。 |
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |
+| [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) | draft | Policy_discussion_casualconversation と Seduce0068 アカウント全体の最適化をローカル DSH へ引き継ぐための実行プロンプト。 |
 | [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md) | draft | deepseek-harness default-workspace docs のハーネス設計 15 文書を重複・矛盾・採用候補・保留で 1 枚に統合し、Gemini オーケストレーター役割表と Claude / GPT 未決事項、次の 3 タスクを確定する。 |
 | [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) | draft | ドメイン別ハーネス設計 15 本を後で棚卸しするための索引と、Gemini をオーケストレーターにする作業仮説、Claude と GPT の未決事項を整理する。 |
 | [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) | draft | OpenAI の mcpfs を一次資料と実測で確認し、DSH の MCP ツール定義がプロンプトを圧迫する問題に対して使えるか、制約と適用案を整理する。 |
