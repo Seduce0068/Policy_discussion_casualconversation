@@ -26,8 +26,11 @@ status: "draft"
 ### 1. ローカル絶対パスと外部相対リンクの修正
 
 - リポジトリ全体から `/home/<user>/` および `/Users/<user>/` を検索し、プレースホルダ（`/home/USER/` 等）以外の実ユーザーパスを `~/` 表記へ置換する。
-  - 対象: `notes/2026-12-05-dsh-handoff-prompt.md`、`notes/2026-12-05-harness-docs-consolidation.md`、`reports/2026-11-28-dsh-plugin-hot-reload.md`、`reports/2026-11-29-dsh-acp-tui-consolidation-impact.md`、`reports/2026-11-29-dsh-connection-architecture.md`、`reports/2026-12-02-dsh-tailscale-exit-design.md`。
-- リポジトリ外を指す相対リンク（`reports/2026-11-27-dsh-opencode-plugin-survey.md` の `../../../` リンク 5 件、および上記 2 レポートの絶対パスリンク 5 件）をインラインコード表記へ変換する。
+  - 対象: `notes/2026-12-05-dsh-handoff-prompt.md`、`notes/2026-12-05-harness-docs-consolidation.md`、
+    `reports/2026-11-28-dsh-plugin-hot-reload.md`、`reports/2026-11-29-dsh-acp-tui-consolidation-impact.md`、
+    `reports/2026-11-29-dsh-connection-architecture.md`、`reports/2026-12-02-dsh-tailscale-exit-design.md`。
+- リポジトリ外を指す相対リンク（`reports/2026-11-27-dsh-opencode-plugin-survey.md` の `../../../` リンク 5 件、
+  および上記 2 レポートの絶対パスリンク 5 件）をインラインコード表記へ変換する。
 - `reports/2026-11-09-ai-usage-restriction-policy-review.md` のフロントマター `type: Reference` を `type: Report` に修正する。
 
 ### 2. 検証強化とフック軽量化
@@ -40,7 +43,9 @@ status: "draft"
   - `/home/<user>/`・`/Users/<user>/` 混入検出（`USER`・`user`・`<user>`・`example` は除外）
   - リポジトリ内相対 Markdown リンクの実在確認（コードブロック・インラインコード内は除外）
 - `.github/workflows/docs.yml` の `markdownlint` 対象に `todo.md` を追加する。
-- `.githooks/pre-commit` の `betterleaks` を全履歴走査からステージ済み差分走査へ変更する。`betterleaks --version` を実測し、v1 系なら `betterleaks git --pre-commit --staged --redact .`、v2 系なら `git diff --cached | betterleaks stdin --git-diff` を採用する。
+- `.githooks/pre-commit` の `betterleaks` を全履歴走査からステージ済み差分走査へ変更する。
+  `betterleaks --version` を実測し、v1 系なら `betterleaks git --pre-commit --staged --redact .`、
+  v2 系なら `git diff --cached | betterleaks stdin --git-diff` を採用する。
 
 ### 3. todo.md の軽量化
 
@@ -49,7 +54,8 @@ status: "draft"
 
 ### 4. 規約・テンプレートの同期と検証
 
-- `AGENTS.md`: `判断権限` の主語を DSH 主担当へ統一、`ディレクトリ契約` と `検証手順` に `todo.md` を追加、`type` 許容一覧に運用ファイル用 `Playbook`・`Todo` を明記する。
+- `AGENTS.md`: `判断権限` の主語を DSH 主担当へ統一、`ディレクトリ契約` と `検証手順` に `todo.md` を追加、
+  `type` 許容一覧に運用ファイル用 `Playbook`・`Todo` を明記する。
 - `README.md` / `index.md`: `todo.md`、`scripts/okf-validate.rs`、新規テンプレートを反映する。
 - `templates/report.md` と `templates/adr.md` を既存テンプレートと同じ規約で追加する。
 - 以下の検証コマンドをすべてエラー 0 件で通過させ、ルート `log.md`・`notes/log.md`・`reports/log.md` に 1 行ずつ追記してコミットする。
@@ -95,7 +101,8 @@ npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot   notes/ chats/ a
 ### 2. シークレット検査ワークフローの未導入 4 リポジトリ確認
 
 - 対象: `openclaw-workspace`、`KubuntuStrageCleanRustscript`、`howdy-notifier`、`kaibunshoHokanko`。
-- ローカル clone が存在するリポジトリへ `Seduce0068/workflows/.github/workflows/secret-gates.yml@v1`（Rust 製 2 件は `rust-gates.yml` も）を追加する。
+- ローカル clone が存在するリポジトリへ `Seduce0068/workflows/.github/workflows/secret-gates.yml@v1`（Rust 製 2 件は `rust-gates.yml`
+  も）を追加する。
 - `openclaw-workspace` の公開継続か Private 化かは変更前にユーザーへ確認する。
 
 ### 3. プロフィール作成と大容量・Fork 棚卸し（確認付き / 調査のみ）
