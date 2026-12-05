@@ -2,6 +2,10 @@
 
 ## 2026-12-05
 
+- 13:40 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) に
+  実装結果を追記。firefox / playwright / exa / memory の 4 サーバー 73 ツールを
+  `~/.local/share/mcpfs/mnt` へ移し、systemd user unit で常駐。MCP サーバーは 12 → 8。
+  `cordis.patch.yml` が再起動なしで反映されること、firefox が 2 箇所定義されていたことを記録。
 - 13:22 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) を追加。
   @yokawasa の投稿を発端に openai/mcpfs を一次資料と実測で確認（ビルド 1 分 08 秒、
   FUSE マウント・検索・ツール実行まで通過）。DSH の 12 名前空間・約 180 ツールの固定コストに対し、
