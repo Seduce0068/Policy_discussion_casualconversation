@@ -16,7 +16,7 @@ status: "draft"
 
 ## 役割と前提
 
-- ローカル環境の主担当エージェント（DSH）として、以下のタスク A・タスク B を順に実行する。
+- ローカル環境の主担当エージェント（DSH）として、以下のタスク A〜C を順に実行する。
 - 秘密値（トークン・鍵・ユーザー名を含む生パス）をコミット・ログ・報告に出さない。
 - 自律実行してよい範囲: 非破壊的なファイル編集、ローカル検証、`gh repo edit` による Description / Topics 更新、通常コミット。
 - 実行前に 1 問だけ確認して止める範囲: リポジトリ削除、Public/Private 変更、Archive、新規公開リポジトリ作成（`Seduce0068/Seduce0068`）、git 履歴改変。
@@ -110,8 +110,18 @@ npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot   notes/ chats/ a
 - `Seduce0068/Seduce0068` の新規作成（公開リポジトリ）はユーザー確認後に `README.md` を配置する。
 - `gpui-task-manager`（約 50 MB）と `openIllustration`（約 13 MB）はローカル clone があれば大容量オブジェクト上位 10 件を調査して結果のみ報告する（履歴改変はしない）。
 
+## タスク C: ~/.agents/AGENTS.md への Memory MCP ブートストラップ規約追記（確認付き）
+
+- 背景: 外部 MCP（`memory`）は接続しただけでは各ハーネス（DSH / OpenCode / Antigravity 等）が
+  自律参照する契機を持たない。特に `mcpfs` 経由でオンデマンド化している環境では初回参照が抜けやすい。
+- 対象: `~/.agents/AGENTS.md`（リポジトリ外のグローバル設定変更のため、書き込み前に 1 問だけ確認する）。
+- 追記方針: 既存記述と重複しないか確認した上で、以下の趣旨を 3〜4 行のブートストラップ規約として追記する。
+  - ローカル環境・進行中プロジェクト・ハーネス運用・引き継ぎ手順の正本は `memory` MCP にある。
+  - これらに関わるタスクの冒頭で `memory` MCP を参照し、構成や前提が変わった場合は更新する。
+  - 秘密値や長文設計は `memory` MCP に置かず、長文は `Policy_discussion_casualconversation` へ記録する。
+
 ## 完了報告フォーマット
 
 1. 完了した変更（コミットハッシュ・更新済みリポジトリ数）
 2. 検証コマンドの結果（`okf-validate`・`okf-index --check`・`markdownlint`・`gh repo list` の要点）
-3. ユーザー確認待ちの項目（`Seduce0068/Seduce0068` 作成、`openclaw-workspace` の公開可否、大容量履歴や Fork の扱い）
+3. ユーザー確認待ちの項目（`Seduce0068/Seduce0068` 作成、`openclaw-workspace` の公開可否、大容量履歴や Fork の扱い、`~/.agents/AGENTS.md` への追記承認）
