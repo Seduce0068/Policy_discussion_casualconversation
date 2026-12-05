@@ -151,8 +151,9 @@ npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot   notes/ chats/ a
 - 背景: Gemini アプリでは登録・認証済みカスタムアプリでもスレッド内で `@` 指定するまでツール定義が注入されない
   仕様を実測で確認済み（2026-12-06）。複数 MCP を 1 本の `mcp-relay` ハブへ集約すれば `@` 1 回で全ツールへ到達できる。
 - 設計要件（既存 `passkey-gateway` / `mcp-relay` の構成を調査した上で ADR または設計ノートを作成）:
-  1. **名前空間と重複整理**: `memory__*`・`ha__*`・`context7__*`・`deepwiki__*` 等のプレフィックスで衝突を防ぎ、
-     `Exa` / `Tavily` など重複する検索系は主系 1 本へ絞る。
+  1. **名前空間と役割分離（Exa / Tavily 両方維持）**: `memory__*`・`ha__*`・`context7__*`・`deepwiki__*`・
+     `tavily__*`・`exa__*` で衝突を防ぎ、4 系統（標準 Web 検索=一般/一次 URL、Context7=公式 API、
+     Tavily=URL 抽出/巡回/調査、Exa=セマンティック深掘り/一覧化）を description で明確に分離して両方残す。
   2. **ハイブリッド公開（定義肥大対策）**: 高頻度の少数ツール（`memory` と主要 `ha` 操作）のみ直接公開し、
      低頻度ツールは `search_tools` / `call_tool` の 2 ツールファサード経由にする（`mcpfs` と同思想）。
   3. **認可境界と部分障害耐性**: 既存の Worker 側ツール allowlist（HA 書き込み 5 ツール制限等）を維持し、
