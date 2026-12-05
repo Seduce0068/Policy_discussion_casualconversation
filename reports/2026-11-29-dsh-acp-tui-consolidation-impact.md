@@ -63,7 +63,7 @@ status: "draft"
 - 現行 Web profile は web-app 以外にも多数の bundle（通知、モバイル、plugin market、
   voice input、inspector、subagent 等）を積んでおり、実測 RSS（約 822 MB /
   1.6 GB）の差を Web 表面層だけに归因できない。
-  — `/home/<user>/.dsh/profiles/web/package.json:7-22`
+  — `~/.dsh/profiles/web/package.json:7-22`
 - ブラウザ初期 JS は `index` 1,216,714 bytes + `vendor` 742,381 bytes。
   xterm chunk（508,747 bytes）は既に遅延読み込みされている。
   — `dsh-web-frontend/dist/assets/`、`dsh-client-ui-sidebar-terminal/README.md:50`
@@ -86,12 +86,12 @@ status: "draft"
 
 ### 現状の接続設定（変更していない）
 
-- Zed 1.28.1 が `/home/<user>/.local/bin/zed` にインストール済み。
+- Zed 1.28.1 が `~/.local/bin/zed` にインストール済み。
 - `~/.config/zed/settings.json:203-213` に custom agent server `DSH` が既に定義され、
-  command は `/home/<user>/.local/bin/dsh-acp`、env は
-  `DSH_HOME=/home/<user>/.dsh-agentrouter`。ラッパーは env ファイルを読み、
+  command は `~/.local/bin/dsh-acp`、env は
+  `DSH_HOME=~/.dsh-agentrouter`。ラッパーは env ファイルを読み、
   `dsh --profile acp` を実行する（秘密値は settings に書かない設計）。
-  — `/home/<user>/.local/bin/dsh-acp:1-24`
+  — `~/.local/bin/dsh-acp:1-24`
 - ACP profile は `dsh-base` + `dsh-acp-app` のみで Web UI を持たない。
   — `.dsh-agentrouter/profiles/acp/package.json:5-10`
 
@@ -134,11 +134,11 @@ status: "draft"
 
 ### 現状構成
 
-- 2 つの systemd user ユニットが同一 `DSH_HOME=/home/<user>/.dsh` で起動:
+- 2 つの systemd user ユニットが同一 `DSH_HOME=~/.dsh` で起動:
   `dsh-web.service`（:3080 / public-url ルート）と
   `dsh-web-agentrouter.service`（:3081 / public-url :8445）。
   — `~/.config/systemd/user/dsh-web.service:14`、`dsh-web-agentrouter.service:14`
-- セッションは `/home/<user>/.dsh/sessions/<workspace-key>/<session-id>/` の
+- セッションは `~/.dsh/sessions/<workspace-key>/<session-id>/` の
   `session.v4.jsonl.zstd` + `session.lock` に永続化され、両者で共有。
 - :8445 側 Caddy だけが、トークン注入 + 303 → `/gate-done` +
   `Set-Cookie: SameSite=None; Secure` 書換え + PWA 静的パス例外を持つ。
@@ -233,7 +233,7 @@ status: "draft"
 ## 参照
 
 - [前回の接続方式調査](2026-11-29-dsh-connection-architecture.md)
-- [DSH 公開デプロイガイド](/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh/docs/user/guide/public-deployments.md)
+- `DSH 公開デプロイガイド`
 - [ACP v2 migration](https://agentclientprotocol.com/protocol/v2/migration)
 - [Zed External Agents](https://zed.dev/docs/ai/external-agents)
-- [モデルレジストリ](/home/<user>/.agents/references/model-registry/index.md)
+- `モデルレジストリ`

@@ -95,9 +95,9 @@ DeepSeek Harness（以下 DSH）と OpenCode（v2.4.2）の両ハーネスにつ
 
 結論: スキルは手順・テンプレート・評価基準を提供する文的仕組みであり、
 実行時のツールや永続状態を提供しない。4候補の代替にはならない。
-根拠: [opencode-environment-report](../../../.agents/skills/opencode-environment-report/SKILL.md):73
+根拠: `opencode-environment-report`:73
 （「`.env`、認証ストア、セッションDB、ログ、service設定を読み出さない。」）、
-[swarm-coding](../../../.agents/skills/swarm-coding/SKILL.md):319（「各ラウンド終了時に親が成果を
+`swarm-coding`:319（「各ラウンド終了時に親が成果を
 担当単位で要約し、次ラウンドへ渡す。」）。
 
 ### DSH 既存機能との比較
@@ -113,7 +113,7 @@ DeepSeek Harness（以下 DSH）と OpenCode（v2.4.2）の両ハーネスにつ
   判定は**部分的代替可**（サイドバーで人間が監視・引き継ぎする PTY が必要な場合のみ独自価値）。
 - **dsh-mnemon**: `~/.agents/mcp.json` の memory 定義は DSH 側が `supported: false`。
   セッション検索と永続化はあっても自動抽出・自動注入は無く、代替不可。
-  根拠: [packages.md](../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/references/packages.md):406,423-424,234-237。
+  根拠: `packages.md`:406,423-424,234-237。
 
 ### OpenCode 既存機能との比較
 
@@ -275,8 +275,8 @@ klarkxy 製3プラグインを swarm-research（完全無制限プロファイ�
   機能そのものは対象スキルに委譲する。delegation プラグインとは役割が異なる。
 
 出典: `~/.agents/AGENTS.md:81`、`~/.agents/skills/swarm-coding/SKILL.md:129-130`、
-[skill-tool row](../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/references/packages.md):435、
-[practices.md](../../../.npm-global/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/references/practices.md):8-16。
+`skill-tool row`:435、
+`practices.md`:8-16。
 
 ### 3プラグインの再評価
 

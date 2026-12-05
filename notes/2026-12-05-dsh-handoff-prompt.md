@@ -18,13 +18,13 @@ status: "draft"
 
 DSH を `cd <repo> && dsh --profile web` で起動し、最初のメッセージに
 次のプロンプトを貼る。リポジトリは
-`/home/<user>/ドキュメント/作業用/Policy_discussion_casualconversation`。
+`~/ドキュメント/作業用/Policy_discussion_casualconversation`。
 
 ## プロンプト
 
 ```text
 あなたはこれから、この環境のメインハーネスとして動く。作業場所は
-/home/<user>/ドキュメント/作業用/Policy_discussion_casualconversation。
+~/ドキュメント/作業用/Policy_discussion_casualconversation。
 まず AGENTS.md と notes/index.md を読み、リポジトリの契約（OKF、markdownlint、
 log.md、scripts/okf-validate.rs）に従うこと。応答は日本語。
 

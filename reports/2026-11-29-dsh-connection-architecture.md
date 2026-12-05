@@ -30,8 +30,8 @@ status: "draft"
 ## 調査範囲と除外範囲
 
 - 対象: 実行中の DSH 0.2.3-alpha.2、`DSH_PROFILE=web`、インストール先
-  `/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh/`、ユーザープロファイル
-  `/home/<user>/.dsh/profiles/web/`。
+  `~/.npm-global/lib/node_modules/@deepseek-ai/dsh/`、ユーザープロファイル
+  `~/.dsh/profiles/web/`。
 - 情報源: 実行時観測（`ps` / `ss` / `tailscale serve status` / `curl`）、同梱ドキュメント
   とソース、プロファイル内のプラグイン資料。外部 Web 検索は不要と判断し使用しない。
 - 除外: スマホ実機での動作確認、TUI のベンチマーク（実装が存在しないため）、
@@ -126,7 +126,7 @@ status: "draft"
 - `web` プロファイルは `dsh-mobile-maxxing` を bundle と dependency に含む。
   インストール版は 1.0.18（ローカル fork tgz）。`cordis_inspect` でも
   マウント済みプラグインとして確認でき、PWA manifest の HTTP 応答は 200。
-  — `/home/<user>/.dsh/profiles/web/package.json:6-11,56`
+  — `~/.dsh/profiles/web/package.json:6-11,56`
 - プラグイン README は「HTTPS の DSH URL をスマートフォンで開く」手順を記載。
   — `dsh-mobile-maxxing/README.md:74-84`
 - ただし同 README の検証対象 DSH は 0.2.1-rc.2〜0.2.2-rc.4 までで、
@@ -186,6 +186,6 @@ status: "draft"
 ## 参照
 
 - [DSH インストール版ユーザードキュメント](../README.md)
-- [公開デプロイ（インストール版）](/home/<user>/.npm-global/lib/node_modules/@deepseek-ai/dsh/docs/user/guide/public-deployments.md)
-- [モデルレジストリ](/home/<user>/.agents/references/model-registry/index.md)
-- [dsh-mobile-maxxing README](/home/<user>/.dsh/profiles/web/node_modules/dsh-mobile-maxxing/README.md)
+- `公開デプロイ（インストール版）`
+- `モデルレジストリ`
+- `dsh-mobile-maxxing README`

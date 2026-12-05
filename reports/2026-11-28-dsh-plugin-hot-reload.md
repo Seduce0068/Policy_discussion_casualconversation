@@ -56,7 +56,7 @@ status: "draft"
 | --- | --- | --- |
 | 実行バージョン | `0.2.2-rc.5` | `DSH_INSTALL_DIR/package.json` |
 | HMR 依存 | `@deepseek-ai/dsh-hmr` を直接依存 | 同上 |
-| プロファイル | `web`、`DSH_PROFILE_DIR=/home/<user>/.dsh/profiles/web` | 環境変数 |
+| プロファイル | `web`、`DSH_PROFILE_DIR=~/.dsh/profiles/web` | 環境変数 |
 | HMR ランタイム行 | `include:hmr` / `@deepseek-ai/dsh-hmr` / `enabled: true` / `fiberPhase: active` | `plugin_manager list_plugins` |
 | HMR 設定 | `disabled: !!js '!ctx.get(''profileContext'')'`、`config.root: []` | `dsh --profile web --dump-config` |
 | Web 側 HMR | `client-hmr` / `@deepseek-ai/dsh-client-hmr` が常時マウント | 同じく `--dump-config` |
