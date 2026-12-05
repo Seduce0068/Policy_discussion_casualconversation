@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- 02:09 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) のタスク E を更新
+  （`Exa` / `Tavily` を両方維持し、標準 Web 検索・`Context7` 含む 4 系統で役割分離する方針へ修正）。
 - 01:46 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク E
   （`mcp-relay` 全 MCP 集約ハブの設計・実装検討）を追加。
 
