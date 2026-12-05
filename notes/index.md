@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [mcp-relay 全 MCP 集約ハブの設計](2026-12-06-mcp-relay-hub-design.md) | review | Gemini アプリの @ 1 回で全 MCP ツールへ到達するための集約ハブ設計。名前空間・ハイブリッド公開・認可境界・認証集約の 4 要件を定義する。 |
 | [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) | draft | 2026-12-05 に DSH をメインへ移すための引き継ぎ文。主作業場・モデル・ルーティング・制約・最初のタスクをまとめる。 |
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |
 | [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) | draft | Policy_discussion_casualconversation と Seduce0068 アカウント全体の最適化をローカル DSH へ引き継ぐための実行プロンプト。 |
