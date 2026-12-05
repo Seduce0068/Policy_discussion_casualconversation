@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 23:40 OKF 検証の拡張（ルート運用ファイル・ディレクトリ/型の一致・命名規約・ローカルパス・相対リンク）と todo.md のアーカイブ退避（215 件）を実施。
+
 - 03:20 - `.antigravityignore` を追加。Antigravity 枠防衛のテンプレート
   （`~/.config/opencode/templates/antigravityignore`）を主作業場へ配置した。
   `/usage` の 1 週間記録は `~/.local/share/agy-usage-log/` で行う。

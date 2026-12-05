@@ -8,6 +8,7 @@
 | [AGENTS.md](AGENTS.md) | エージェントと人間が共通で従う執筆・検証ルール |
 | [index.md](index.md) | 本索引 |
 | [log.md](log.md) | 運用ログ |
+| [todo.md](todo.md) | リポジトリ固有のタスク一覧 |
 
 ## ディレクトリ
 

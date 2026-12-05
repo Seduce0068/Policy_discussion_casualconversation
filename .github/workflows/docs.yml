@@ -24,7 +24,7 @@ jobs:
       - name: markdownlint
         run: >-
           npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot
-          notes/ chats/ adr/ reports/ templates/ README.md AGENTS.md index.md log.md
+          notes/ chats/ adr/ reports/ templates/ README.md AGENTS.md index.md log.md todo.md
 
       # Both checkers are std-only Rust, so rustc is enough and the CI does not
       # depend on rust-script being installed.

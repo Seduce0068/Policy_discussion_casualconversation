@@ -12,6 +12,7 @@
 | [ハーネス設計の棚卸しとオーケストレーター仮説](2026-12-05-harness-orchestration-hypothesis.md) | draft | ドメイン別ハーネス設計 15 本を後で棚卸しするための索引と、Gemini をオーケストレーターにする作業仮説、Claude と GPT の未決事項を整理する。 |
 | [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) | draft | OpenAI の mcpfs を一次資料と実測で確認し、DSH の MCP ツール定義がプロンプトを圧迫する問題に対して使えるか、制約と適用案を整理する。 |
 | [セッション由来の X リンクと文書の棚卸し台帳](2026-12-05-session-link-inventory.md) | draft | 2026-12-02〜05 のセッションで参照した X 投稿・外部文書・作成物を、後から棚卸しできる形で保管する。 |
+| [todo.md 完了タスクのアーカイブ](2026-12-05-todo-archive.md) | approved | Policy_discussion_casualconversation の todo.md から退避した完了済みタスクの記録。 |
 | [移行先データベースの選定と最新トレンド](2026-10-27-database-selection.md) | draft | オープンソース DB の最新トレンドを整理し、レガシー Java の移行先として PostgreSQL を第一候補にする根拠を示す。 |
 | [設計書とソースの乖離分析と QA 管理](2026-10-27-gap-analysis-qa.md) | draft | 設計書とソースの乖離を深刻度で分類し、意図が不明なものを QA として管理する方法を整理する。 |
 | [Seasar2・JBoss・Excel 設計書で構成されたレガシー Java のモダナイズ方針](2026-10-27-legacy-java-seasar2-jboss-modernization.md) | approved | Seasar2 と JBoss EAP、Excel 設計書のレガシー Java 資産を、延命・段階移行・docs-as-code・CI 自動化で刷新する運用と開発手法を整理する。 |

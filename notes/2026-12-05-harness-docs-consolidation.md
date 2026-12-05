@@ -189,13 +189,13 @@ P6 のとおり、15 本からオーケストレーションの直接根拠は�
 ### 確認・検証コマンド集（タスク 1 の実行順）
 
 ```bash
-cd /home/koppe/ドキュメント/作業用/Policy_discussion_casualconversation
+cd ~/ドキュメント/作業用/Policy_discussion_casualconversation
 # (1) 逐語反復の現状カウント（統合前の基準値。11 文書で 11 件以上を期待）
 grep -rn "参照 → 下書き → 承認後実行 → 事後監査 → 自律" \
-  /home/koppe/document/deepseek-harness/default-workspace/docs/ | wc -l
+  ~/document/deepseek-harness/default-workspace/docs/ | wc -l
 # (2) 共通定義作成・差し替え後に再カウント（1 件 + 接頭辞参照に減ったことを確認）
 grep -rn "参照 → 下書き → 承認後実行 → 事後監査 → 自律" \
-  /home/koppe/document/deepseek-harness/default-workspace/docs/ | wc -l
+  ~/document/deepseek-harness/default-workspace/docs/ | wc -l
 # (3) リポジトリのゲート検証
 markdownlint -c .markdownlint.jsonc --dot notes/ chats/ adr/ reports/ \
   templates/ README.md AGENTS.md index.md log.md

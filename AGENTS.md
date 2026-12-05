@@ -41,9 +41,9 @@ status: "approved"
 ## 判断権限
 
 - 作業の優先順位、実施可否、変更範囲、追記か新規作成か、コミットと push の
-  実行は opencode が単独で決定する。ユーザーの都度確認を前提にしない。
+  実行は DSH（主担当）が単独で決定する。ユーザーの都度確認を前提にしない。
 - ユーザーが優先順位や方針を明示した場合はそれを尊重する。指定がない場合に
-  opencode が技術的判断、依存関係、リスク、リソース効率で決める。
+  DSH（主担当）が技術的判断、依存関係、リスク、リソース効率で決める。
 - 選択肢を並べて「どちらにしますか」と聞かない。判断根拠を短く示し、
   そのまま実行して結果を報告する。
 - 確認を求めるのは次の場合に限る。
@@ -68,7 +68,10 @@ status: "approved"
 - `scripts/` は索引生成・メタデータ検索スクリプトの置き場であり、
   文書契約の対象外とする。
 - リポジトリ直下の運用ファイル（`README.md`、`index.md`、`log.md`、
-  本ファイル）はディレクトリ契約の対象外とする。
+  `todo.md`、本ファイル）はディレクトリ契約の対象外とする。
+- `todo.md` はこのリポジトリ固有のタスクを管理する。完了済みは
+  `notes/2026-12-05-todo-archive.md` へ退避し、ファイルを肥大化させない。
+  複数プロジェクト横断のタスクはグローバル TODO へ置く。
 - `index.md` は各コンテンツディレクトリに置ける予約ファイルであり、
   概念文書として数えない。
 - `log.md` はリポジトリ直下と各コンテンツディレクトリに置く。
@@ -83,10 +86,12 @@ status: "approved"
   - 正: `2026-10-19T12:17:46+09:00`
   - 誤: `2026-10-19`（日付のみ）、`2026-10-19T03:17:46Z`（`Z` 接尾）
 - `tags` は小文字の kebab-case で 1 つ以上 5 種以内に抑える。
-- `type` は `Note`、`Chat`、`Reference`、`ADR`、`Report` を許容する。
+- `type` は `Note`、`Chat`、`Reference`、`ADR`、`Report`、`Playbook`、`Todo` を許容する。
   新たな型を追加する場合、先に本セクションで定義してから使う。
   - `ADR` は意思決定とその背景・代替案・結果を記録する。
   - `Report` は調査・評価の結果を構造化して報告する。
+  - `Playbook` は運用手順・規約（`AGENTS.md` 等）に使う。
+  - `Todo` はリポジトリ固有のタスク一覧（`todo.md` 等）に使う。
 - `status` は `draft`、`review`、`approved`、`deprecated` のいずれか。
 - タイムスタンプ等の検証は `okf` スキルのチェックリストと markdownlint で行う。
 
@@ -157,7 +162,7 @@ status: "approved"
 
 ```bash
 markdownlint -c .markdownlint.jsonc --dot notes/ chats/ adr/ reports/ \
-  templates/ README.md AGENTS.md index.md log.md
+  templates/ README.md AGENTS.md index.md log.md todo.md
 rust-script scripts/okf-validate.rs
 rust-script scripts/okf-index.rs --check
 ```

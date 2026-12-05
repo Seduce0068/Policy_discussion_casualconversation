@@ -27,7 +27,9 @@ status: "approved"
 | `chats/` | 雑談記録。命名は `YYYY-MM-DD-topic.md` |
 | `adr/` | アーキテクチャ決定記録。命名は `ADR-XXX-topic.md` |
 | `reports/` | 技術報告書・評価レポート。命名は `YYYY-MM-DD-topic.md` |
-| `templates/` | 新規文書の起点となるテンプレート |
+| `templates/` | 新規文書の起点となるテンプレート（note / chat / report / adr） |
+| `todo.md` | このリポジトリ固有のタスク。完了済みは `notes/2026-12-05-todo-archive.md` へ退避 |
+| `scripts/` | 索引生成（`okf-index.rs`）とメタデータ検索（`okf-find.rs`） |
 | `index.md` | リポジトリ全体の索引。配下の一覧は各ディレクトリの `index.md` |
 | `log.md` | リポジトリ全体の運用ログ |
 | `*/log.md` | 各コンテンツディレクトリの変更履歴 |

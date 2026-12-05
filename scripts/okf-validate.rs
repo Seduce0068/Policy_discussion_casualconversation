@@ -26,7 +26,16 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const CONTENT_DIRS: [&str; 4] = ["adr", "chats", "notes", "reports"];
-const TYPES: [&str; 5] = ["Note", "Chat", "Reference", "ADR", "Report"];
+/// Directory contract: a content file must declare the type its directory names.
+const DIR_TYPES: [(&str, &str); 4] = [
+    ("adr", "ADR"),
+    ("chats", "Chat"),
+    ("notes", "Note"),
+    ("reports", "Report"),
+];
+/// Reserved files at the repository root that still need a shape check.
+const ROOT_FILES: [&str; 5] = ["README.md", "AGENTS.md", "todo.md", "index.md", "log.md"];
+const TYPES: [&str; 7] = ["Note", "Chat", "Reference", "ADR", "Report", "Playbook", "Todo"];
 const STATUSES: [&str; 4] = ["draft", "review", "approved", "deprecated"];
 
 #[derive(Debug)]
@@ -91,8 +100,34 @@ fn run() -> Result<usize, String> {
             }
             checked += 1;
             if let Err(message) = validate_concept(&text) {
+                failures.push(Failure { file: display(&file), message: message.clone() });
+                continue;
+            }
+            for message in validate_file_rules(&root, &file, name, &text) {
                 failures.push(Failure { file: display(&file), message });
             }
+        }
+    }
+
+    // Root operational files: shape + no local absolute paths.
+    for name in ROOT_FILES {
+        let file = root.join(name);
+        if !file.is_file() {
+            continue;
+        }
+        checked += 1;
+        let text = fs::read_to_string(&file)
+            .map_err(|e| format!("read {}: {e}", file.display()))?;
+        // README/AGENTS/todo carry Playbook/Todo frontmatter; index/log must not.
+        let messages = if name == "index.md" || name == "log.md" {
+            validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
+        } else if text.starts_with("---\n") {
+            validate_concept(&text).err().into_iter().collect::<Vec<_>>()
+        } else {
+            validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
+        };
+        for message in messages {
+            failures.push(Failure { file: display(&file), message });
         }
     }
 
@@ -109,6 +144,137 @@ fn run() -> Result<usize, String> {
 
 fn display(path: &Path) -> String {
     path.display().to_string()
+}
+
+/// Rules that need the path, not only the text: directory/type agreement,
+/// filename convention, local absolute paths, and repo-relative links.
+fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let dir = file
+        .parent()
+        .and_then(|parent| parent.file_name())
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+
+    // Directory and declared type must agree.
+    if let Some((_, expected)) = DIR_TYPES.iter().find(|(d, _)| *d == dir) {
+        let (frontmatter, _) = match split_frontmatter(text) {
+            Ok(value) => value,
+            Err(message) => {
+                out.push(message);
+                return out;
+            }
+        };
+        let fields = top_level_fields(frontmatter);
+        let kind = fields.get("type").copied().unwrap_or_default();
+        if kind != *expected && kind != "Reference" {
+            out.push(format!(
+                "type `{kind}` does not match directory `{dir}` (expected `{expected}`); fix: set type to {expected} or move the file"
+            ));
+        }
+    }
+
+    // Filename convention.
+    let stem = name.trim_end_matches(".md");
+    let valid_name = if dir == "adr" {
+        stem.starts_with("ADR-") && is_kebab(stem.splitn(3, '-').nth(2).unwrap_or(""))
+    } else {
+        has_date_prefix(stem)
+    };
+    if !valid_name {
+        out.push(format!(
+            "filename does not follow the convention; fix: rename to YYYY-MM-DD-kebab.md (or ADR-XXX-kebab.md), found `{name}`"
+        ));
+    }
+
+    // Local absolute paths must not be committed.
+    if let Some(found) = find_local_path(text) {
+        out.push(format!(
+            "local absolute path leaked: `{found}`; fix: replace /home/<user>/ with ~/ or inline code"
+        ));
+    }
+
+    // Repo-relative Markdown links must resolve.
+    for target in markdown_links(text) {
+        if target.starts_with("http://") || target.starts_with("https://") || target.starts_with('#') || target.starts_with("mailto:") {
+            continue;
+        }
+        if target.contains("://") || target.starts_with('/') || target.starts_with('~') {
+            out.push(format!(
+                "link escapes the repository: `{target}`; fix: link an existing repo file or rewrite as inline code"
+            ));
+            continue;
+        }
+        let resolved = file.parent().unwrap_or(root).join(&target);
+        if !resolved.exists() {
+            out.push(format!(
+                "relative link does not resolve: `{target}`; fix: link an existing repo file or rewrite as inline code"
+            ));
+        }
+    }
+    out
+}
+
+fn has_date_prefix(stem: &str) -> bool {
+    let bytes = stem.as_bytes();
+    if bytes.len() < 11 {
+        return false;
+    }
+    let date = &stem[..10];
+    let digits = date
+        .bytes()
+        .enumerate()
+        .all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+    digits && stem.as_bytes().get(10) == Some(&b'-')
+}
+
+/// First local absolute path that names a real user home.
+fn find_local_path(text: &str) -> Option<String> {
+    for line in text.lines() {
+        for marker in ["/home/", "/Users/"] {
+            let mut from = 0;
+            while let Some(pos) = line[from..].find(marker) {
+                let start = from + pos;
+                let rest = &line[start + marker.len()..];
+                let user: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect();
+                let allowed = ["USER", "user", "example", "<user>"];
+                if !user.is_empty() && !allowed.contains(&user.as_str()) && !user.starts_with('<') {
+                    return Some(format!("{marker}{user}"));
+                }
+                from = start + marker.len();
+            }
+        }
+    }
+    None
+}
+
+/// Markdown link targets in a body (code spans and fenced blocks excluded).
+fn markdown_links(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut in_fence = false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("```") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if in_fence {
+            continue;
+        }
+        let mut rest = line;
+        while let Some(open) = rest.find("](") {
+            let after = &rest[open + 2..];
+            let Some(close) = after.find(')') else { break };
+            let target = after[..close].split_whitespace().next().unwrap_or("");
+            // Skip inline code spans by checking the opening bracket is not inside a backtick pair.
+            let before = &rest[..open];
+            let backticks = before.chars().filter(|c| *c == '`').count();
+            if backticks % 2 == 0 && !target.is_empty() {
+                out.push(target.to_string());
+            }
+            rest = &after[close + 1..];
+        }
+    }
+    out
 }
 
 fn validate_reserved(text: &str) -> Result<(), String> {

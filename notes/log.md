@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 23:40 todo.md の完了 215 件を `2026-12-05-todo-archive.md` へ退避し、索引を更新。
+
 - 23:14 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク D
   （`okf-validate.rs` の自己修復エラー文面化と最小行動 eval 5 ケース定義）を追加。
 - 22:25 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク C

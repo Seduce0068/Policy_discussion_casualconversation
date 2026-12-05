@@ -780,7 +780,7 @@ curl -s http://127.0.0.1:14111/.well-known/openid-configuration \
 python3 - <<'PY'
 import sqlite3
 
-p = ('/home/koppe/document/deepseek-harness/default-workspace/'
+p = ('~/document/deepseek-harness/default-workspace/'
      'passkey-gateway/register/data/pocket-id.db')
 con = sqlite3.connect(f'file:{p}?mode=ro', uri=True)
 for table in ('users', 'webauthn_credentials', 'oidc_clients'):
@@ -791,9 +791,9 @@ PY
 python3 - <<'PY'
 import datetime, sqlite3
 
-src = ('/home/koppe/document/deepseek-harness/default-workspace/'
+src = ('~/document/deepseek-harness/default-workspace/'
        'passkey-gateway/register/data/pocket-id.db')
-dst = f"/home/koppe/pocket-id-backup-{datetime.datetime.now():%Y%m%d-%H%M}.db"
+dst = f"~/pocket-id-backup-{datetime.datetime.now():%Y%m%d-%H%M}.db"
 con = sqlite3.connect(f'file:{src}?mode=ro', uri=True)
 con.execute(f"VACUUM INTO '{dst}'")
 print(dst)
