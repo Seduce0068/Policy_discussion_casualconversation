@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- 23:48 ハーネス最小行動回帰テスト（5 ケース）の定義書 `2026-12-05-harness-behavioral-evals.md` を追加。
+
 - 23:40 todo.md の完了 215 件を `2026-12-05-todo-archive.md` へ退避し、索引を更新。
 
 - 23:14 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク D
