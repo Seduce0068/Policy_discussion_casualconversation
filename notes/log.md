@@ -2,6 +2,10 @@
 
 ## 2026-12-05
 
+- 13:22 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md) を追加。
+  @yokawasa の投稿を発端に openai/mcpfs を一次資料と実測で確認（ビルド 1 分 08 秒、
+  FUSE マウント・検索・ツール実行まで通過）。DSH の 12 名前空間・約 180 ツールの固定コストに対し、
+  常用は直接 MCP・低頻度だけ mcpfs のハイブリッドを提案。
 - 13:10 - [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) に
   「接続方式の再確認」を追記。規約第 6 条の原文、DSH からの CLI 呼び出し可、
   `agy acp` の実測（initialize → session/new → set_config_option → prompt、入力 25,120 トークン）、
