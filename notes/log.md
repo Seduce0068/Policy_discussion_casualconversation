@@ -1,5 +1,10 @@
 # ノート更新履歴
 
+## 2026-12-06
+
+- 01:46 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) にタスク E
+  （`mcp-relay` 全 MCP 集約ハブの設計・実装検討）を追加。
+
 ## 2026-12-05
 
 - 23:48 ハーネス最小行動回帰テスト（5 ケース）の定義書 `2026-12-05-harness-behavioral-evals.md` を追加。
