@@ -97,6 +97,70 @@ status: "draft"
 - 資源キャッシュは 256 エントリ / 16 MiB / 30 秒 TTL。ツール呼び出しごとに MCP リクエストが飛ぶ。
 - HTTP で bearer token を送るなら `https://` 必須（`http://` は平文）。
 
+## 実装（2026-12-05 実施）
+
+ハイブリッド案を実行した。低頻度 4 サーバーを mcpfs へ移し、常用は直接 MCP のまま残した。
+
+| 対象 | ツール数 | 措置 |
+| --- | --- | --- |
+| firefox | 37 | mcpfs へ移行（プラグイン `@local/dsh-firefox-mcp` を無効化） |
+| playwright | 25 | mcpfs へ移行（プラグイン `@local/dsh-playwright-mcp` を無効化） |
+| exa | 2 | mcpfs へ移行（`~/.dsh/cordis.patch.yml` に `disabled: true`） |
+| memory | 9 | mcpfs へ移行（同ファイルに `disabled: true`） |
+| chrome-devtools | 29 | 直接 MCP のまま（常用） |
+| context7 / github / jarvis / opencode_console / rustxng / tavily / web_search | 残り | 直接 MCP のまま |
+
+合計 **73 ツール**をプロンプトから外した。MCP サーバーは 12 から 8 に減った。
+
+### 構成
+
+- マウント: `~/.config/opencode/scripts/mcpfs-mount.sh` が 4 サーバーを
+  `~/.local/share/mcpfs/mnt` に統合マウントする。名前空間は `firefox/`、`playwright/`、
+  `exa/`、`memory/` に分かれ、`tools/` `resources/` `skills/` `search` は統合ビューになる。
+- 常駐: systemd user unit `mcpfs-mount.service`（enabled / active）。
+  落ちたら 15 秒後に再起動し、`ExecStopPost` で FUSE をアンマウントする。
+  npx の初回解決があるため `TimeoutStartSec=900`。
+- トークン: memory の Bearer はマウント時に `~/.dsh/cordis.patch.yml` から読み、
+  環境変数 `MCPFS_MEM_TOKEN` で渡す。新しい秘密ファイルは作っていない。
+- バイナリ: `~/.local/share/mcpfs/bin/`（`mcpfs-fusefs`、`mcpfs`）。
+
+### 検証
+
+- `ls ~/.local/share/mcpfs/mnt/tools | wc -l` が 73。
+- `~/.local/share/mcpfs/mnt/tools/read_graph` が memory MCP の実データを返した。
+- `~/.local/share/mcpfs/mnt/search --tools 'browser'` が playwright のツールを列挙した。
+- `head -30 .../tools/do_stuff` 相当で、ツールを実行せずにスキーマが読めることを確認。
+- 両方の `cordis.patch.yml` が YAML としてパースできた。
+
+### 重要な発見
+
+- **`cordis.patch.yml` の変更は再起動なしで反映された。** exa と memory に
+  `disabled: true` を入れた直後に、セッションの MCP リソース一覧から両者が消えた。
+  HMR か設定監視で即時反映される。DSH を再起動する必要はなかった。
+- **firefox は 2 箇所で定義されていた。** プロファイル側の `cordis.patch.yml` と
+  プラグイン `@local/dsh-firefox-mcp` の bundle patch の両方に `mcp-firefox` があり、
+  実際に効いていたのはプラグイン側（`--tool-preset=developer` 付き）だった。
+  プロファイル側だけコメントアウトしても firefox は消えず、プラグインを無効化して初めて外れた。
+- プラグイン無効化時に既存の警告が出る（`git-commit` と `current-title` の
+  `cannot get property "root" without inject`）。今回の変更とは無関係の既存事象。
+
+### ロールバック
+
+- mcpfs を止める: `systemctl --user disable --now mcpfs-mount.service`。
+- 直接 MCP に戻す: `~/.dsh/cordis.patch.yml` の `disabled: true` を外し、
+  `plugin_manager` で `@local/dsh-firefox-mcp` / `@local/dsh-playwright-mcp` を
+  enabled に戻す。プロファイル側の firefox ブロックもコメントを外す。
+- バックアップ: `~/.dsh/cordis.patch.yml.bak-mcpfs-20261205-132927`、
+  `~/.dsh/profiles/web/cordis.patch.yml.bak-mcpfs-20261205-132927`。
+
+### 残った制約
+
+- context7 / opencode_console（OAuth）、tavily（カスタムヘッダ `X-Tavily-Access-Mode`）、
+  github（認証）、rustxng（既存常駐とポート 29483 が衝突）は mcpfs に移せない。
+  rustxng は 2 ツールなので影響は小さい。
+- mcpfs は読み取り専用。ツールの副作用は通常どおり MCP 側で起きる。
+- ツール実行は bash 承認に乗る。MCP ツール単位の許可は失われる。
+
 ## 未確認
 
 - DSH のプロンプトに実際に載っている MCP ツール定義のトークン数は未計測。
