@@ -182,6 +182,136 @@ gemini-proxy.py save <batch> answer.txt
 - 実測: API `gemini-3.6-flash` 2.69 秒、Antigravity `hydrogen-low` 34.2 秒
   （入力 22k トークン）。短文の連発は API、コード作業は Antigravity が向く。
 
+## 接続方式の再確認（2026-12-05 追記）
+
+規約と CLI / ACP の実挙動を再確認した。結論は前節までと変わらないが、
+`agy` 1.5.24 の実測で確定した事実と、前回記録の誤りを訂正する。
+
+### 規約の原文（再取得）
+
+[Google Antigravity Additional Terms](https://antigravity.google/terms) 第 6 条の原文:
+
+- 禁止 (a): 「using entitlements or credentials (such as OAuth tokens) provided by
+  the Antigravity service directly within third-party software, tools, or services
+  outside the official Antigravity runtime」
+- 禁止 (b): 「modifying or bypassing the Antigravity runtime, or repurposing the
+  Antigravity harness to act as a raw model proxy for an external agent loop or
+  inference backend」
+- 禁止 (c): 個々の entitlement を複数ユーザーで共有・プール・再販すること。
+- 許可: 「running the unmodified Antigravity harness through its supported
+  interfaces—such as wrapping it with a third-party user interface (e.g., via
+  agent client protocol), calling it as a tool or subagent from another harness,
+  using the Antigravity CLI in headless mode, or configuring it through supported
+  customization and extension mechanisms」。
+- 違反時の措置: 「suspension of your Antigravity access with an appeal path for
+  re-enablement. This will have no impact on your broader Google account.」
+
+つまり **ACP 経由のラップ・別ハーネスからの tool/subagent 呼び出し・headless CLI は
+3 つとも明示許可**であり、禁止は「トークン持ち出し」と「raw model proxy 化」の 2 点に集約される。
+
+### DSH から CLI で呼ぶ
+
+- 規約: 可。「using the Antigravity CLI in headless mode」と「calling it as a tool or
+  subagent from another harness」の両方に該当する。
+- 既存手段: `~/.config/opencode/scripts/agy-task.sh` が `agy --mode plan -p "$*"
+  --output-format text` を実行する。DSH の bash ツールからそのまま呼べる。
+- DSH のサブエージェント（モデル登録）にはできない。サブエージェントは
+  `list_subagent_models` のプロバイダ（opencode-go / console-nvidia / console-google /
+  amd / logfare）だけを選ぶ。Antigravity はプロバイダではないため、
+  **ツール呼び出し（bash 経由）として使う**のが正しい形。
+- 構造化出力は `--output-format json` と `--json-schema` が使える。
+
+### ACP のやり方（実測済み）
+
+`agy acp` は stdio で JSON-RPC を話す ACP サーバー。2026-12-05 に
+`--disable-telemetry` で起動し、initialize → session/new → session/prompt を通した。
+
+実測結果:
+
+- `initialize` は protocolVersion 1 で応答。agentInfo は
+  `Antigravity ACP Server 1.5.24`。認証方式は oauth-personal / oauth-business /
+  gemini-api-key / agent-platform の 4 種。
+- `session/new` の戻りに `models`・`modes`・`configOptions` が入る。
+  `configOptions` の `model` は Neon / Carbon / Hydrogen / Orchestrator（Neon・Carbon・
+  Argon）/ Claude Opus 5.5 / Claude Sonnet 5.5 の 8 種、`thought_level` も選べる。
+  `modes` は default / accept-edits / plan。
+- モデルは `session/set_config_option`（params: `sessionId` / `configId: "model"` /
+  `value`）で切り替える。`agy acp` は `--settings` を受け付けないため、
+  モデル指定はこのメソッドで行う。
+- `session/prompt` は `session/update` 通知でストリームし、最後に
+  `stopReason` と `usage` を返す。
+- 必要なもの: **ACP クライアント**。ACP はエディタ側がエージェントのサブプロセスを
+  起動する構造で、`agy acp` はエージェント側。DSH web には ACP クライアント機能が
+  ない。DSH TUI は `registerBackend()` でバックエンドを登録できる受け皿を持つが、
+  同梱バックエンドは `claude` / `codex` のみで ACP 実装は入っていない。
+  したがって DSH から ACP を使うには、Zed などの ACP 対応クライアントか、
+  DSH TUI 用の ACP バックエンドを自作する必要がある。
+
+最小の ACP クライアント（Python、要点のみ）:
+
+```python
+proc = subprocess.Popen(["agy", "acp", "--disable-telemetry"], stdin=PIPE, stdout=PIPE, text=True)
+send({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+      "params": {"protocolVersion": 1, "clientCapabilities": {"fs": {"readTextFile": False}}}})
+send({"jsonrpc": "2.0", "id": 2, "method": "session/new",
+      "params": {"cwd": "/tmp", "mcpServers": []}})
+sid = result["sessionId"]
+send({"jsonrpc": "2.0", "id": 3, "method": "session/set_config_option",
+      "params": {"sessionId": sid, "configId": "model", "value": "gemini-4-hydrogen"}})
+send({"jsonrpc": "2.0", "id": 4, "method": "session/prompt",
+      "params": {"sessionId": sid, "prompt": [{"type": "text", "text": "..."}]}})
+```
+
+`session/request_permission` には自動で同意しない設定にした。ACP クライアントを
+自作するときは、この要求を必ず人間かポリシーに戻す。
+
+### ミートプロンプトプロキシの要否
+
+- Antigravity を DSH から使うだけなら **不要**。`agy -p` を直接呼べばよく、
+  人手の中継も opencode 経由も挟まない。
+- `gemini-proxy.py` の `antigravity` ルートは `agy -p` を subprocess で実行するだけで、
+  OAuth トークンの抽出や OpenAI 互換エンドポイントの提供をしない。規約適合。
+  raw model proxy に当たるのは、トークンを取り出して外部ループへモデル API として
+  晒す実装であり、この形ではない。
+- プロキシが残る価値は規約ではなく運用にある。窓口の自動選択（api / antigravity /
+  colab / app）、プロファイル別の system instruction、実行ログ、人手用バッチ作成。
+  Antigravity の枠が尽きたら Gemini アプリの Task へ渡す経路は、API がないため
+  **人手リレーが必要なまま**残る。
+- opencode の「ミートプロンプトプロキシ」は、無料モデルへプロンプトを渡す中継の意味で
+  使っている。Antigravity の直接呼び出しはこの層を迂回するので、
+  opencode の役割は Antigravity 以外（Zen 等の無料モデル）に限定される。
+
+### 制約（実測と原文）
+
+- **入力の固定コストが大きい**。「ACP_OK と返せ」だけの指示で
+  inputTokens 25,120、outputTokens 192、thoughtTokens 188、totalTokens 25,312 だった。
+  システムプロンプトとツール定義が毎回載るため、短文の連発はコスト効率が最悪になる。
+  コンテキスト上限は 1,048,576（1M）。
+- **クォータは 2 グループ × 2 窓**。`agy usage --json` で確認した構造は
+  「Gemini Models」（Neon / Carbon / Hydrogen / Orchestrator 3 種）と
+  「Claude and GPT models」（Opus 5.5 / Sonnet 5.5）の 2 グループで、
+  各グループに weekly と 5h のバケットがある。原文の説明は
+  「Within each group, models share a weekly limit and a 5-hour limit. Quota is
+  consumed proportionally to the cost of the tokens. Thus, limits will last longer
+  with shorter tasks or using more cost-effective models.」。
+  安いモデルと短いタスクで同じ枠が長く持つ。
+- **Interactions はレビューされ得る**。第 5 条で Google の従業員・委託先が
+  Interactions を閲覧・利用できると明記。機密情報を入れない。
+  Telemetry を切ってもサービス提供のための利用は残る。
+- **第三者モデルは追加条件**。Claude を選ぶと Anthropic の commercial terms も適用される。
+- `--dangerously-skip-permissions` は全ツール承認を自動化する。ACP クライアントや
+  自動化では既定で使わない。
+- `--sandbox` で端末制限付きの実行にできる。
+
+### 前回記録の訂正
+
+- 前回「`agy --help` に `usage` サブコマンドが見えないため `/usage` は TUI 内スラッシュ
+  コマンド扱い（未確認）」と書いたが、**誤り**。`agy usage --json` は CLI サブコマンドとして
+  存在し、残量とリセット時刻を構造化して返す。1 週間の手動記録は不要になり、
+  自動記録に置き換えられる。
+- クォータの「4 つの別枠」のうち、Antigravity 内は 2 グループ × 2 窓の 4 バケットである
+  ことを `agy usage --json` で確認した。
+
 ## 未確認
 
 - Gemini API の無料枠と有料枠の具体的な RPM/TPM は、プロジェクトとリージョンで
