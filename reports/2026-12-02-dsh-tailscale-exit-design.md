@@ -295,7 +295,7 @@ table inet filter {
             mld-listener-report, mld-listener-done, mld2-listener-report
         } accept
         meta nfproto ipv6 tcp dport 443 accept
-        ip saddr 192.168.128.0/24 tcp dport 22 accept
+        ip saddr 192.0.2.0/24 tcp dport 22 accept
     }
 }
 ```
@@ -761,7 +761,7 @@ RST になるため、判定には使わない（§6 Phase 0 の注記を参照�
 
 ### C. HR02 の設定（到達しなかった場合のみ）
 
-1. 同一 LAN から <http://192.168.128.1> を開く。
+1. 同一 LAN から <http://192.0.2.1> を開く。
 2. 設定 > LAN設定 > ファイアウォール を開く。
 3. IPアドレスフィルタリングを「有効」、フィルターモードを「許可」にする。
 4. 先に LAN→WAN の OUT 許可ルールを作る（許可モードでは一覧外が全て落ちるため）。

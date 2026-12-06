@@ -18,7 +18,7 @@ status: "review"
 新しいマシンで、現在の DSH ハーネス環境を**ゼロから復元**するための手順。
 既存の `backup-restore.md` は DB と設定の中身を戻すが、**環境の組み立て方**は扱っていない。
 
-- 対象: 同一ユーザー名（`koppe`）、同一アーキテクチャ（x86_64）、同一ホームパスを前提。
+- 対象: 同一ユーザー名（`<user>`）、同一アーキテクチャ（x86_64）、同一ホームパスを前提。
 - 変える場合は、unit / YAML / scripts の絶対パスを全数置換する必要がある。
 - 推定作業時間: **3.5〜5 時間**。
 - 秘密値は本文に書かない。値は `dsh.env` などの実ファイルに置く。
@@ -49,7 +49,7 @@ age --decrypt -i key.txt ENCRYPTION_KEY.age      # 復号テスト
 
 | 項目 | コピー | 再生成 |
 | --- | --- | --- |
-| 権限 | `sudoers.d/50-dsh-root-helper`、`99-koppe-nopasswd` | — |
+| 権限 | `sudoers.d/50-dsh-root-helper`、`99-<user>-nopasswd` | — |
 | スクリプト | `scripts/root-helper.sh` | — |
 | パッケージ | — | `docker`、`fuse3`、`age`、`jq`、`gh`、Node v26、pnpm、Rust、pipx |
 | バイナリ | `~/.local/bin/` の自作（同一 arch 時） | `cloudflared`、`rustxng`（異 arch 時は再ビルド） |
