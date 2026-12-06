@@ -2,6 +2,12 @@
 
 ## 2026-12-06
 
+- 18:36 - [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) を更新。
+  `openrustbooks` の重点レビュー残課題・PR #1 確認・Fork 6 件の棚卸し方針を統合。
+- 18:31 - [DSH 引き継ぎ: 全 24 個人リポジトリ重点レビューとハーネス横展開基盤の整備](2026-12-06-all-repos-deep-review-handoff.md) を追加。
+  全 24 リポ実測結果と身近な人向けハーネス横展開（Core + オーバーレイ分離）の優先計画を整理。
+- 17:51 - [DSH 引き継ぎ: 全リポジトリ監査の残作業・CI 復旧手順](2026-12-06-repo-audit-remediation-handoff.md) を追加。
+  全 31 リポ監査の反映済み設定・作成済み PR 3 件と、ローカル DSH 向け残作業を整理。
 - 02:56 mcp-relay 全 MCP 集約ハブの設計ノート `2026-12-06-mcp-relay-hub-design.md` を追加（名前空間・ハイブリッド公開・認可境界・認証集約の 4 要件、R4 指摘 4 件を反映）。
 
 - 02:09 - [DSH 引き継ぎ: Policy リポジトリと GitHub アカウント全体最適化](2026-12-05-github-and-policy-optimization-handoff.md) のタスク E を更新
