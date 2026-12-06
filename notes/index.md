@@ -5,10 +5,10 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
-| [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) | draft | openrustbooks を含む全 25 個人リポジトリ実測レビュー結果と、身近な人向けハーネス横展開（Core + ドメイン別オーバーレイ）を見据えた改善実行計画。 |
-| [DSH 引き継ぎ: 全リポジトリ監査の残作業・CI 復旧手順](2026-12-06-repo-audit-remediation-handoff.md) | draft | Seduce0068 全 31 リポジトリ監査で検出した CI 失敗・ブランチ残留・設定整理をローカル DSH で完了させる実行プロンプト。 |
+| [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) | draft | openrustbooks を含む全 25 個人リポジトリ実測レビュー結果と、身近な人向けハーネス横展開（Core + ドメイン別オーバーレイ）を見据えた改善実行計画 |
 | [DSH ハーネス再構築手順（ゼロからの復元）](2026-12-06-harness-rebuild-runbook.md) | review | 新しいマシンで DSH ハーネス・MCP・認証ゲート・運用 timer を復元するための 9 章手順。コピーするものと再生成するものを区別する。 |
 | [mcp-relay 全 MCP 集約ハブの設計](2026-12-06-mcp-relay-hub-design.md) | review | Gemini アプリの @ 1 回で全 MCP ツールへ到達するための集約ハブ設計。名前空間・ハイブリッド公開・認可境界・認証集約の 4 要件を定義する。 |
+| [DSH 引き継ぎ: 全リポジトリ監査の残作業・CI 復旧手順](2026-12-06-repo-audit-remediation-handoff.md) | draft | Seduce0068 全 31 リポジトリ監査で検出した CI 失敗・ブランチ残留・設定整理をローカル DSH で完了させる実行プロンプト |
 | [ユーザー操作が必要な残タスクの手順（2026-12-06）](2026-12-06-user-action-checklist.md) | review | エージェントが実行できない、ユーザーの操作・判断が必要な残タスクの具体的な手順と合格条件 |
 | [DSH 引き継ぎプロンプト](2026-12-05-dsh-handoff-prompt.md) | draft | 2026-12-05 に DSH をメインへ移すための引き継ぎ文。主作業場・モデル・ルーティング・制約・最初のタスクをまとめる。 |
 | [Gemini 系 4 経路のクォータ境界と規約](2026-12-05-gemini-quota-boundaries.md) | draft | Gemini アプリ、Antigravity の Claude 枠と Gemini 枠、Gemini API クレジットは別枠であることを一次資料で確認し、許可される連携と禁止される連携を整理する。 |

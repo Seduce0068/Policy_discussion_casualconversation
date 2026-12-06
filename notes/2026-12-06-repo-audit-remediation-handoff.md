@@ -1,5 +1,5 @@
 ---
-type: Playbook
+type: Note
 title: "DSH 引き継ぎ: 全リポジトリ監査の残作業・CI 復旧手順"
 description: "Seduce0068 全 31 リポジトリ監査で検出した CI 失敗・ブランチ残留・設定整理をローカル DSH で完了させる実行プロンプト"
 tags:
