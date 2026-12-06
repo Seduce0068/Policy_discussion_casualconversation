@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- 18:59 - [DSH 引き継ぎ: Policy 7 文書レビュー指摘の修正と一次確認](2026-12-06-policy-docs-review-handoff.md) を追加。
+  ADR-001 の誤字・JDLA 誤記修正、open-stack 計算修正、会計 v3・放送ニュース・教育 DX の不整合解消と一次確認タスクを整理。
 - 18:36 - [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) を更新。
   `openrustbooks` の重点レビュー残課題・PR #1 確認・Fork 6 件の棚卸し方針を統合。
 - 18:31 - [DSH 引き継ぎ: 全 24 個人リポジトリ重点レビューとハーネス横展開基盤の整備](2026-12-06-all-repos-deep-review-handoff.md) を追加。
