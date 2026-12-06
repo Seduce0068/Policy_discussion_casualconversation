@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [Muse を使い倒す基盤の構築結果](2026-12-06-muse-knowledge-base.md) | approved | X リンク 96 件の分類、muse-hub の作成、Muse 自身による選定と、そこから判明した事項 |
 | [DSH の Tailscale 脱却設計](2026-12-02-dsh-tailscale-exit-design.md) | draft | Tailscale serve 前提の DSH 公開構成を、IPv6 直公開・Cloudflare Tunnel・無料トンネルの3系統で脱却する設計、設定差分、移行手順、受入基準 |
 | [DSH 公開を 0 円で行うための無料サービス調査](2026-12-02-free-service-options-for-dsh-exposure.md) | draft | Tailscale なし・IPv4 のみのクライアントから DSH に到達するため、無料トンネル・無料サブドメイン・無料 VPS・無料 TLS を比較し、0 円で成立する構成と隠れコストを整理した調査報告 |
 | [Harness 移行容易化 R2 設計提案](2026-11-30-harness-migration-ease-r2-design.md) | draft | antigravity / deepai / zcode / opencode / dsh / qoder / cursor の設定移行を容易化する共通正本・アダプタ構成と runbook の設計提案 |
