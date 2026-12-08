@@ -8,7 +8,6 @@ tags:
   - android
   - adb
   - optimization
-  - skill
 generated:
   by: "gemini"
   at: "2026-12-08T16:25:00+09:00"
