@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [DSH 引き継ぎ: Kubuntu PC・Android 最適化スキルの同期と初回診断実行](2026-12-08-device-optimization-handoff.md) | draft | Seduce0068/agents に追加した device-optimizer スキルをローカル同期し、Kubuntu PC と Galaxy の Phase 1 読み取り専用診断を実行する手順 |
 | [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) | draft | openrustbooks を含む全 25 個人リポジトリ実測レビュー結果と、身近な人向けハーネス横展開（Core + ドメイン別オーバーレイ）を見据えた改善実行計画 |
 | [DeepAI Code の設定構造と DSH・opencode 連携](2026-12-06-deepai-code-integration.md) | approved | ~/.deepai-code 配下の実測調査。acp プロファイルの調整、AGENTS.md の探索仕様、他ハーネスのアダプタ構成 |
 | [DSH ハーネス再構築手順（ゼロからの復元）](2026-12-06-harness-rebuild-runbook.md) | review | 新しいマシンで DSH ハーネス・MCP・認証ゲート・運用 timer を復元するための 9 章手順。コピーするものと再生成するものを区別する。 |
