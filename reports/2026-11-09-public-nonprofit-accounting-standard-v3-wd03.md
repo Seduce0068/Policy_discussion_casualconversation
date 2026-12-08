@@ -18,7 +18,7 @@ status: draft
 
 **文書状態:** Working Draft / Requirements Closure Candidate  
 **生成日:** 2026-11-09 (JST)  
-**規範的正本:** 同梱 `spec/` のYAML Registry・Requirement Sources  
+**規範的正本:** 同梱 `registries/`・`requirements/`・`schemas/` のYAML Registry・Requirement Sources  
 **対象:** 公共・非営利団体の会計情報の機械可読公開・交換・検証
 
 本書は、v2レビュー、Qwen3.8とGPTのクロスレビュー、WD 0.1 / WD 0.2、WD 0.3メタ仕様レビューで採択された設計判断を統合した現段階のフルドラフトである。正式な標準化機関による承認文書ではない。
@@ -229,7 +229,7 @@ Restricted YAML
 ### 7.1 Authored Record Example
 
 ```yaml
-id: CONF-B05-001
+id: CONF-B-05-002
 source_blocker: B-05
 related_blockers: [B-06]
 closure_category: jws-serialization
@@ -267,6 +267,13 @@ status: active
 ### 7.4 Atomicity
 
 1 ID = 1 Target = 1 independently testable obligation。許可するBCP 14 phraseを一つだけ含める。`MUST NOT`と`SHOULD NOT`は最長一致で解析する。
+
+**例外の扱い:** §23 の一部の Requirement は、`CONF-B-03-004`（`dcat:previousVersion` の連結と
+`dcat:hasCurrentVersion` の公開）、`CONF-B-07-003`（messageImprint・TSA 署名・証明書パス・TSA policy の検証）、
+`CONF-B-12-005`（public resource identity の維持と version ごとの identifier 付与）のように、
+独立に試験可能な義務を複数含む。WD 0.3 ではこれらの記録形式を維持し、Candidate
+Specification への移行時に、義務単位へ分割するか、複合義務を許容する規則（義務ごとの test
+coverage の必須化等）を明文化する。
 
 ## 8. Validation Architecture
 
@@ -659,4 +666,5 @@ PDFは人間向け派生物とし、structured dataを機械利用の中心に�
 - パッケージ同梱物: `registries/`（blockers・references・targets・verification-methods）、`requirements/`（B-01〜B-16）、`schemas/`、
   `generated/`（requirements・coverage・validation-report）
 - 検証結果: PASS（16 Blocker / 89 Requirements、semantic・schema・YAML エラーなし。外部相互運用性テストは未実施）
+- 差分評価: [会計情報公開標準 v2→v3（WD 0.3）差分評価](2026-11-09-public-nonprofit-accounting-v2-v3-diff.md)
 - 本リポジトリへの取り込みに際し、frontmatter・見出し階層・表記（表の整形、行長調整）のみをリポジトリ規約に合わせて調整した。本文の内容は変更していない。

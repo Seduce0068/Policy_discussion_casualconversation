@@ -245,15 +245,22 @@ milestoneとして利用する。OSF Registrationが署名者Identityを保証�
 3. BaselineとGovernance Packageをcommit。
 4. OpenPGP signer identity / key managementを設定。
 5. Repository Enforcementと設定snapshotを取得。
-6. Target BundleとReview Briefを固定。
-7. Qwen・Claude・ChatGPTのPass A。
-8. Pass BによるEvidence verification。
-9. Evidence-based Integration。
-10. Issue実装と独立検証。
-11. Exit Criteria確認。
-12. Active PoC Spec、Study Protocol、Reference Standard Protocol、SAP作成。
+6. Active PoC Spec、Study Protocol、Reference Standard Protocol、SAPの初期ドラフト作成。
+7. 実ニュース原稿1〜2本による5分類試行アノテーション。分類境界の曖昧なケースを洗い出し、手順6のドラフトへ反映する。
+8. Target BundleとReview Briefを固定。
+9. Qwen・Claude・ChatGPTのPass A。
+10. Pass BによるEvidence verification。
+11. Evidence-based Integration。
+12. Issue実装と独立検証。
+13. Exit Criteria確認。
+
+分類体系と評価設計が固まらないまま独立レビューに入ると、レビュー対象が定まらないため、Spec・Protocolの初期ドラフトと
+試行アノテーションをPass Aの前に置く。手順1〜5の基盤工程は、署名・Enforcement・Schema検証を先に済ませる
+現行の順序をそのまま維持する。
 
 ## 20. 未解決事項
+
+以下は現時点の未解決事項と、本PoCでは扱わない境界の整理である。
 
 - Signer identity、expiry、rotation、revocation distribution。
 - Git hosting provider、bypass policy、Ruleset snapshot。
@@ -266,6 +273,16 @@ milestoneとして利用する。OSF Registrationが署名者Identityを保証�
 - Reference Standardの分類・Adjudication基準。
 - Ethics / Rights / Data Management。
 - SAPのSESOI、power、missingness、multiplicity。
+- 放送法第3条（放送番組編集の自由）と第4条第1項（いわゆる番組編集準則）は、本PoCの外部条件として参照する。第4条第1項のうち
+  政治的公平（第2号）と報道の事実性に関する規定（第3号）は、5分類アノテーションと透明性記録の設計上の前提として
+  意識するが、本PoCは条文の解釈確定や番組内容の適法性判定を行わない。
+- BPO（放送倫理・番組向上機構）の放送倫理検証委員会による審議・審理、委員会決定（意見の通知・公表等）、
+  視聴者意見の把握は、放送界の自浄機能として位置づける。本PoCはBPOの手続を代替せず、
+  個別番組の倫理判断やBPO見解の予測も行わない。
+- 放送事業者の編集権（放送番組編集の自由）と表現の自由（憲法第21条、検閲の禁止を含む）には踏み込まない。
+  本PoCは原稿の分類・記録・検証可能性の整備に限定し、報道内容の当否判定、検閲、編集方針への介入を行わない。
+- PoC段階の非対象範囲は、法解釈の確定、個別番組の倫理判定、BPO手続の代替、放送事業者の編集権への介入である。
+  これらは本PoCの成果物やExit Criteriaに含めず、必要が生じた場合は別途の検討と合意を要する。
 
 ## 21. 適用上の注意
 
@@ -284,4 +301,8 @@ Brief、Semantic Validator specification、JSON Schema 3点、Templateを収録�
   `aea69054fd24d94057b26807181f06b9e869fca49474401ab7f3f52d9c8e9906`）
 - パッケージ同梱物: `governance.md`、`baseline/broadcast-news-transparency-poc-spec.md`、`manifest.yaml`、`authority-matrix.yaml`、
   `schemas/`、`templates/` ほか計 19 ファイル
+- [放送法（昭和25年法律第132号）](https://laws.e-gov.go.jp/law/325AC0000000132/)（e-Gov 法令検索、第3条・第4条を
+  2026-12-06 に確認）
+- [日本国憲法](https://laws.e-gov.go.jp/law/321CONSTITUTION/)（e-Gov 法令検索、第21条を 2026-12-06 に確認）
+- [放送倫理・番組向上機構（BPO）](https://www.bpo.gr.jp/)（公式サイト、2026-12-06 に確認）
 - 本リポジトリへの取り込みに際し、frontmatter・見出し階層・表記（表の整形、行長調整）のみをリポジトリ規約に合わせて調整した。本文の内容は変更していない。

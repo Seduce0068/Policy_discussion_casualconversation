@@ -108,9 +108,11 @@ v2 は 460行・14章の標準「案」で、JSON インスタンス例、ディ
 - 推奨:
   1. v3 に「Informative Annex A: v2 由来の実装例（JSON-LD instance・directory structure・
      API endpoints・converter workflow）」を追加する。
-  2. 「Annex B: 普及・調達」を追加する（教育DXレポートの調達・TCO の議論が参考になる）。
+  2. 「Annex B: 普及・調達」を追加する（[教育DXレポート](2026-11-09-education-dx-open-textbook-ai-tutor.md)の調達・TCO の議論が参考になる）。
   3. JSON-LD `@context` の永続性要件を復活させる。
-  4. 第三者タイムスタンプの選択肢（RFC 3161 以外のアンカー方式）を再整理する。
+  4. 第三者タイムスタンプの選択肢（RFC 3161 以外のアンカー方式）を再整理する。v3 の未解決事項
+     では、この論点は `OI-01`（Checkpoint MTI backend）、`OI-02`（Trust anchor bootstrap:
+     offline root / signed key statement）、`OI-03`（TSA policy / renewal）に対応する。
 
 ## 8. 検証と限界
 
