@@ -1,5 +1,10 @@
 # ノート更新履歴
 
+## 2026-12-08
+
+- 16:25 - [DSH 引き継ぎ: Kubuntu PC・Android 最適化スキルの同期と初回診断実行](2026-12-08-device-optimization-handoff.md) を追加。
+  `Seduce0068/agents` の `device-optimizer` スキル同期と、Kubuntu PC / Galaxy の Phase 1 診断手順を整理。
+
 ## 2026-12-06
 
 - 18:59 - [DSH 引き継ぎ: Policy 7 文書レビュー指摘の修正と一次確認](2026-12-06-policy-docs-review-handoff.md) を追加。
