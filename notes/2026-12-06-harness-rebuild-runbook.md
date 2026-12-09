@@ -97,8 +97,8 @@ gh auth status
 **検証**:
 
 ```bash
-ls ~/.agents/references | wc -l   # 26
-ls ~/.agents/skills | wc -l       # 73
+ls ~/.agents/references/*.md | wc -l   # 参考値（現環境 33）
+ls ~/.agents/skills | wc -l             # 参考値（現環境 72、PR head 34）
 git -C ~/.agents status
 ```
 
