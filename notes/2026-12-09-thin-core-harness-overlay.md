@@ -45,7 +45,9 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
    - 分離職務（作成役と検証役を分ける／別セッション・別モデル監査）と、短コンテキスト引き継ぎ（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）。
 2. **差分①：実行環境アダプタ（技術レベル・OS 差分）**
    - **案 A（一般人・現場）**: Gemini 無料枠＋Gemini Notebook（1 冊 1 役割、Web UI 中心）＋Cloudflare Pages 静的配布＋非同期スプレッドシート運用。
-   - **案 B（個人開発者）**: `mise.toml`＋公式 CLI 無料枠＋Tailscale 無料枠（特定ポート＋ACL 限定、外向き TCP のみ・初回 IP 承認・PC スリープ停止の制約前提）＋Gemini Task（Neon）別枠補完（Windows 環境のみ `install.ps1` 等を追加）。
+   - **案 B（個人開発者）**: `mise.toml`＋公式 CLI 無料枠＋Tailscale 無料枠（特定ポート＋ACL 限定、
+     外向き TCP のみ・初回 IP 承認・PC スリープ停止の制約前提）＋Gemini Task（Neon）別枠補完
+     （Windows 環境のみ `install.ps1` 等を追加）。
 3. **差分②：ドメインオーバーレイ（既存 15 本体系の職種・立場差分）**
    - 教育（年齢帯制限・誤削除防止）、医療・介護（閉域/匿名化・危機対応非委譲）、就活・SES（利益相反・偽装請負アラート）、クリエイター（権利確定禁止）等の禁止事項と承認境界だけを差し替える。
 
@@ -62,7 +64,10 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
 | **2. Warm Archive** | スキャン外の休眠アーカイブ | 既検証かつ 90 日未使用で退役させたスキルの復帰用保管庫 |
 | **3. Cold Catalog** | 全ファイル展開せず、`name / description / license / url` だけの軽量索引（GitHub プライベート台帳等） | 信頼できる公式・準公式カタログ（`google/skills`、`gemini-skills`、`chrome-devtools-mcp` 等）の参照索引 |
 
-- **Neon 司書フロー**: 定期巡回または人間の依頼に応じ、Neon が直近の Issues・`todo.md`・案件と Cold Catalog を照合して候補を 2〜3 件へ絞る → 該当 `SKILL.md` 原文のみオンデマンド取得し、①増分価値（モデル先験と重複しないか）、②ライセンス、③セキュリティ（不審な外部送信・バイナリ実行の有無）、④鮮度を検品 → 人間承認＋新鮮文脈検証を経て Active へ昇格する。
+- **Neon 司書フロー**: 定期巡回または人間の依頼に応じ、Neon が直近の Issues・`todo.md`・案件と
+  Cold Catalog を照合して候補を 2〜3 件へ絞る → 該当 `SKILL.md` 原文のみオンデマンド取得し、
+  ①増分価値（モデル先験と重複しないか）、②ライセンス、③セキュリティ（不審な外部送信・バイナリ実行の有無）、
+  ④鮮度を検品 → 人間承認＋新鮮文脈検証を経て Active へ昇格する。
 
 ## X 知見からの補強部品（2026-12-09 一次監査反映）
 
@@ -99,4 +104,5 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
 - [x] `Seduce0068/policy-guard`: 形式検証同期の 4 状態・`#print axioms` 維持・4 フェーズ越境禁止を
   `README.md` へ追記（PR #2）
 - [x] `Seduce0068/workflows`: `cargo-audit@0.23.0` のバージョン固定（PR #3）
-- [ ] `Seduce0068/Policy_discussion_casualconversation`: 本ノートマージ後、`2026-12-05-harness-docs-consolidation.md` との整合と `xerj` vs `ragcore` PoC 計画へ着手する
+- [ ] `Seduce0068/Policy_discussion_casualconversation`: 本ノートマージ後、
+  `2026-12-05-harness-docs-consolidation.md` との整合と `xerj` vs `ragcore` PoC 計画へ着手する
