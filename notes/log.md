@@ -2,6 +2,9 @@
 
 ## 2026-12-10
 
+- 01:37 - [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) へ対応状況を追記。
+  `llm-pi-ai` input 検証の `config-audit.sh` 組み込み、Mnemon への知見同期、
+  `opencode.service`（49374）と Desktop managed service（49375）の分離確認を記録。
 - 01:20 - [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) を追加。
   OpenCode 2.4.5 のポート 49374 競合・`pkexec` 127 不具合と、`dsh` の `llm-pi-ai` `input` 検証エラーの復旧・再発防止を記録。
 
