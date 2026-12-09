@@ -94,3 +94,23 @@ llm-pi-ai (@deepseek-ai/dsh-llm-pi-ai): ValidationError: invalid config:
 3. **不要バックアップの整理（任意）**:
    復旧確認後、`~/.dsh/cordis.patch.yml.bak-pre-input-fix-20261210` 等の
    一時バックアップを運用方針に合わせて整理する。
+
+## 対応状況（2026-12-10 追記）
+
+残タスクへの対応結果を記録する。
+
+1. **input 配列検証**: `passkey-gateway/scripts/config-audit.sh` の
+   「AI ハーネス（MCP）」セクションへ検証を追加した（commit `c249141f`）。
+   llm-pi-ai 行を JSON として解析し、全モデルの `input` が
+   `"text"` / `"image"` のみであることを確認する。
+   実測では `models=400 with_input=384 bad=0` で、負例
+   （`image/jpeg` を再混入）でも検出できることを確認した。
+2. **Memory MCP への知見同期**: 本ノートの2知見を Mnemon Document
+   （ID `1ea751eb-be0f-4fad-b0f1-a53dd311ebaf`）へ登録した。
+3. **ポート分離**: `opencode.service`（systemd、enabled）の MainPID `92215` が
+   `127.0.0.1:49374` を保持していることを確認した。
+   Desktop の managed service は `~/.config/opencode/service.json` で
+   `port=49375` に固定されており、Desktop 2.5.0 がそのポートで起動中である。
+   追加の変更は不要だった。
+   `/opt/OpenCode/chrome-sandbox` は引き続き `0755` だが、Desktop は起動中のため、
+   必要になった場合のみ `chmod 4755` を検討する。
