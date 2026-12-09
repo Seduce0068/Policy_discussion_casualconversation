@@ -6,6 +6,7 @@
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
 | [全 36 リポジトリ横断レビュー・ハーネス 4 軸評価・0 円スターター設計と DSH 引き継ぎ](2026-12-09-harness-review-and-free-starter.md) | draft | 全 36 リポジトリ横断レビューの主要課題、ハーネス 4 軸評価、完全 0 円構築 2 案、およびローカル dsh で実行すべき残タスク一覧を整理する |
+| [Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計](2026-12-09-thin-core-harness-overlay.md) | draft | 既存15本のドメイン別ハーネス体系と0円スターター2案を接続し、決定論ガードの共通思想・配置分離・3層アーカイブ・X一次監査知見を整理する |
 | [DSH 引き継ぎ: Kubuntu PC・Android 最適化スキルの同期と初回診断実行](2026-12-08-device-optimization-handoff.md) | draft | Seduce0068/agents に追加した device-optimizer スキルをローカル同期し、Kubuntu PC と Galaxy の Phase 1 読み取り専用診断を実行する手順 |
 | [DSH 引き継ぎ: 全 25 個人リポジトリ重点レビューとハーネス横展開基盤の整備（完全版）](2026-12-06-all-repos-deep-review-handoff.md) | draft | openrustbooks を含む全 25 個人リポジトリ実測レビュー結果と、身近な人向けハーネス横展開（Core + ドメイン別オーバーレイ）を見据えた改善実行計画 |
 | [DeepAI Code の設定構造と DSH・opencode 連携](2026-12-06-deepai-code-integration.md) | approved | ~/.deepai-code 配下の実測調査。acp プロファイルの調整、AGENTS.md の探索仕様、他ハーネスのアダプタ構成 |

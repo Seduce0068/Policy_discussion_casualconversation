@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- 23:25 - [Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計](2026-12-09-thin-core-harness-overlay.md) を追加。
+  既存 15 本体系・PR #5 の 0 円 2 案・決定論ガード配置分離・X 知見補強部品を統合整理。
 - 19:02 - ハーネス再構築 runbook の sudoers 記述を対話 sudo 方針へ修正。
   `99-<user>-nopasswd.disabled` を正本として扱う。
 
