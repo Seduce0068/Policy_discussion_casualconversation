@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- 19:00 - OKF 日時検証へ数値範囲チェックを追加し、pre-commit を fail-closed 化。
+  markdownlint 代替コマンドへ `todo.md` を追加し、再構築 runbook の
+  NOPASSWD 記述を対話 sudo 方針へ修正。
+
 - 16:56 - software factory 投稿を deterministic gate と rule/skill eval 手順へ変換し、
   1 repo の before ゲート結果と適用内容をレポートへ記録。
 

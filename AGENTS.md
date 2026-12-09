@@ -175,7 +175,7 @@ rust-script scripts/okf-index.rs --check
 
 ```bash
 npx markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot notes/ chats/ \
-  adr/ reports/ templates/ README.md AGENTS.md index.md log.md
+  adr/ reports/ templates/ README.md AGENTS.md index.md log.md todo.md
 ```
 
 ## コミット規約
