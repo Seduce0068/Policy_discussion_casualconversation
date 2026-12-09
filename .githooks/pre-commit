@@ -11,7 +11,9 @@ if [ -f "$validator" ]; then
   if command -v rust-script >/dev/null 2>&1; then
     rust-script "$validator"
   else
-    echo "pre-commit: rust-script が見つからないため frontmatter 検証をスキップします" >&2
+    echo "pre-commit: rust-script が見つからないため frontmatter 検証を実行できません" >&2
+    echo "pre-commit: 明示的にスキップする場合は SKIP_OKF=1 を設定してください" >&2
+    [ "${SKIP_OKF:-}" = "1" ] || exit 1
   fi
 fi
 
@@ -25,7 +27,9 @@ if [ -f "$script" ]; then
       fi
     done
   else
-    echo "pre-commit: rust-script が見つからないため索引生成をスキップします" >&2
+    echo "pre-commit: rust-script が見つからないため索引生成を実行できません" >&2
+    echo "pre-commit: 明示的にスキップする場合は SKIP_OKF=1 を設定してください" >&2
+    [ "${SKIP_OKF:-}" = "1" ] || exit 1
   fi
 fi
 
@@ -58,4 +62,8 @@ if command -v betterleaks >/dev/null 2>&1; then
     echo 'pre-commit: betterleaks がステージ済み差分にシークレットを検出しました' >&2
     exit 1
   }
+else
+  echo "pre-commit: betterleaks が見つからないためシークレット走査を実行できません" >&2
+  echo "pre-commit: 明示的にスキップする場合は SKIP_BETTERLEAKS=1 を設定してください" >&2
+  [ "${SKIP_BETTERLEAKS:-}" = "1" ] || exit 1
 fi
