@@ -1,5 +1,5 @@
 ---
-type: Runbook
+type: Note
 title: "OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録"
 description: "2026-12-10 に発生した OpenCode 2.4.5 のポート競合・pkexec 127 不具合および dsh llm-pi-ai 設定検証エラーの原因・復旧・再発防止を記録する"
 tags:
@@ -75,7 +75,9 @@ llm-pi-ai (@deepseek-ai/dsh-llm-pi-ai): ValidationError: invalid config:
 
 ### 実施済み復旧と回避策
 
-- `ss -tlnp | grep 49374` で占有 PID を特定し、直接 `kill <PID>` してポート `49374` を解放済み。
+- `ss -tlnp | grep 49374` で占有 PID を特定し `kill <PID>` したが、別 PID で自動再起動した。
+  systemd 等の常駐ユニットが `opencode serve --port 49374` を維持している可能性が高く、
+  常駐サービスを維持する場合は `opencode service set port <別ポート>` で Desktop 側を分離する。
 - `pkexec` 127 回避策（必要時）: `sudo chmod 4755 /opt/OpenCode/chrome-sandbox` を付与するか、
   アプリ内アップデートを使わず公式 `.deb` を手動インストールする
   （`.deb` 更新時に再度 `0755` へ戻る可能性があるため注意）。
