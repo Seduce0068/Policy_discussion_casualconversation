@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計"
-description: "既存15本のドメイン別ハーネス体系と0円スターター2案を接続し、決定論ガードの共通思想・配置分離・X知見からの補強部品を整理する"
+description: "既存15本のドメイン別ハーネス体系と0円スターター2案を接続し、決定論ガードの共通思想・配置分離・3層アーカイブ・X一次監査知見を整理する"
 tags:
   - harness
   - architecture
@@ -19,7 +19,7 @@ status: "draft"
 [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md) で整理された
 「1 つの Core ＋ ドメイン別オーバーレイ ＋ 保証レベル 5 段」と、
 PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 0 円構築 2 案（案 A: 一般人向け／案 B: 個人開発者向け）を
-1 つのアーキテクチャとして接続し、2026-12-09 に評価した X 投稿知見からの補強部品を整理する。
+1 つのアーキテクチャとして接続し、2026-12-09 の X 投稿 10 領域一次監査で抽出した補強部品と 3 層アーカイブ設計を整理する。
 
 ## 基本思想: 決定論ガードの共通化と配置分離
 
@@ -44,47 +44,59 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
    - 保証レベル 5 段（参照 → 下書き → 承認後実行 → 事後監査 → 自律）と、送信・削除・金銭・不可逆操作の人間停止ゲート。
    - 分離職務（作成役と検証役を分ける／別セッション・別モデル監査）と、短コンテキスト引き継ぎ（[arXiv:2611.05306](https://arxiv.org/abs/2611.05306)）。
 2. **差分①：実行環境アダプタ（技術レベル・OS 差分）**
-   - **案 A（一般人・現場）**: Gemini 無料枠＋Gemini Notebook（1 冊 1 役割）＋Cloudflare Pages 静的配布。
-   - **案 B（個人開発者）**: `mise.toml`＋公式 CLI 無料枠＋Tailscale 無料枠＋Gemini Task（Neon）別枠補完（Windows 環境のみ `install.ps1` 等を追加）。
+   - **案 A（一般人・現場）**: Gemini 無料枠＋Gemini Notebook（1 冊 1 役割、Web UI 中心）＋Cloudflare Pages 静的配布＋非同期スプレッドシート運用。
+   - **案 B（個人開発者）**: `mise.toml`＋公式 CLI 無料枠＋Tailscale 無料枠（特定ポート＋ACL 限定、外向き TCP のみ・初回 IP 承認・PC スリープ停止の制約前提）＋Gemini Task（Neon）別枠補完（Windows 環境のみ `install.ps1` 等を追加）。
 3. **差分②：ドメインオーバーレイ（既存 15 本体系の職種・立場差分）**
    - 教育（年齢帯制限・誤削除防止）、医療・介護（閉域/匿名化・危機対応非委譲）、就活・SES（利益相反・偽装請負アラート）、クリエイター（権利確定禁止）等の禁止事項と承認境界だけを差し替える。
 
-## X 知見からの補強部品（2026-12-09 評価分）
+## 3 層スキルアーカイブ ＋ Neon 司書パイプライン（Cold Catalog）
+
+数千件規模の外部スキルカタログ（`antigravity-awesome-skills`、`awesome-muse-skills` 等）は、
+ローカルへ丸ごと大量展開するとコンテキスト汚染だけでなく、**約 7 万ファイル規模の監視・検索負荷、未監査バイナリ／ライセンス混在リスク、陳腐化スキルによる人間のレビュー疲弊**を招くため、丸ごと導入は全属性で不採用とする。
+
+代わりに、コンテキスト無汚染と Gemini Task（Neon）の潤沢な別枠クオータを活かす **3 層アーカイブ** を採用する。
+
+| 層 | 配置場所・形式 | 役割 |
+| --- | --- | --- |
+| **1. Active（Thin Core）** | `Seduce0068/agents/skills/` | 日常の `dsh` / `agy` が読む厳選・検証済みスキルのみ |
+| **2. Warm Archive** | スキャン外の休眠アーカイブ | 既検証かつ 90 日未使用で退役させたスキルの復帰用保管庫 |
+| **3. Cold Catalog** | 全ファイル展開せず、`name / description / license / url` だけの軽量索引（GitHub プライベート台帳等） | 信頼できる公式・準公式カタログ（`google/skills`、`gemini-skills`、`chrome-devtools-mcp` 等）の参照索引 |
+
+- **Neon 司書フロー**: 定期巡回または人間の依頼に応じ、Neon が直近の Issues・`todo.md`・案件と Cold Catalog を照合して候補を 2〜3 件へ絞る → 該当 `SKILL.md` 原文のみオンデマンド取得し、①増分価値（モデル先験と重複しないか）、②ライセンス、③セキュリティ（不審な外部送信・バイナリ実行の有無）、④鮮度を検品 → 人間承認＋新鮮文脈検証を経て Active へ昇格する。
+
+## X 知見からの補強部品（2026-12-09 一次監査反映）
 
 ### 共通 Core・開発者向け（案 B）への反映候補
 
 | 対象 | 出典 | 役割・取り込み方針（肥大化ゼロ原則） |
 | --- | --- | --- |
 | CLI バッチルール | [HeavenOSK Gist](https://gist.github.com/HeavenOSK/a398efb147a8fcc5efa07e74d6fbb254) | 独立した読取コマンドを 1 呼出に束ねるルールを `harness/agy/GEMINI.md` に 3 行追記 |
-| Gemini Task 補完 | [@29meat_ai](https://x.com/29meat_ai/status/2128851836249534940) | `agy` / API と別枠かつ緩いクオータの Gemini Task（Neon）へ最適化・横断レビューを逃がす |
-| 形式検証 4 状態規約 | [@cu30rry_](https://x.com/cu30rry_/status/2128461999642476678) | `policy-guard` 保守時 `in sync`/`updated`/`bug`/`blocked` 分類と不変条件維持・一時テスト未コミット |
-| 品質・衛生・`agy` 運用 | [@cu30rry_](https://x.com/cu30rry_/status/2130630538746810829) / [@harisuke_ai](https://x.com/harisuke_ai/status/2128607984381219322) / [@memuringo7544](https://x.com/memuringo7544/status/2130241225202483388) | 根拠なき抽象レビュー禁止、定期タスク丸読みファイルの上限設定、`agy acp --login` と `agy usage` パース注意点 |
-| 補助 CLI 群（検証枠） | [gh-secure](https://github.com/GitHubSecurityLab/gh-secure) / [mekiki](https://github.com/sahenjp/mekiki) / [RustScrapling](https://github.com/iiinno/RustScrapling) / [Gemini Decisions API](https://ai.studio/learn/getting-started-with-gemini-decisions-api) | `gh-secure` は `ss`/`vr`/`dep` 選択利用。他 3 件は MCP/スキル化せず CLI/単発で 2 週間 `measuring` |
+| Gemini Task 補完・`agy` 安定化 | [@29meat_ai](https://x.com/29meat_ai/status/2128851836249534940) / [Antigravity Terms](https://antigravity.google/terms/?hl=ja) | Gemini Task（Neon）へ最適化・横断レビューを逃がす。`GODEBUG=http2client=0` でプロキシ下の HTTP/2 `EOF` 回避、無改変 `agy` 外部呼出し許可・トークン抽出禁止の規約境界を明記 |
+| 形式検証・運用規律 | [@cu30rry_](https://x.com/cu30rry_/status/2128461999642476678) / [freee Lean 4](https://developers.freee.co.jp/entry/lean-formal-verification-ai-agent-guardrails) / [muse-agent-operations-kit](https://github.com/Chisiki1/muse-agent-operations-kit) | `in sync`/`updated`/`bug`/`blocked` 4 状態、`#print axioms` 必須維持、4 フェーズ越境禁止（導出→準備→修正→最終チェック）、スキル昇格 3 条件・90 日退役、実害操作限定停止＋`provenance` write gate |
+| 品質・衛生・定期監査 | [@cu30rry_](https://x.com/cu30rry_/status/2130630538746810829) / [@29meat_ai（6 タスク監査）](https://x.com/29meat_ai/status/2128492736340980121) | 根拠なき抽象レビュー禁止、状態ファイル上限、3 ステップ他 AI 監査、1-in 1-out 原則、夜間自己書き換え禁止、0 件取得とエラー 0 件の分離 |
+| ローカル軽量基盤（選定・PoC 枠） | [duckdb](https://github.com/duckdb/duckdb) / [firecrawl/anydoc](https://github.com/firecrawl/anydoc) / [pdf-inspector](https://github.com/firecrawl/pdf-inspector) / [xerj](https://github.com/xerj-org/xerj) / [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `duckdb` はローカル OLAP 標準、`anydoc`/`pdf-inspector`（MIT・純 Rust）は文書前処理候補、`xerj` は `ragcore` 比較 PoC（`--embed-mode proxy`・外部送信無効化前提）、`chrome-devtools` は CLI モード＋`--workspace` 制約のみオーバーレイ化 |
 
 ### 非エンジニア・教育・職域別（案 A / 既存 15 本）への補強部品
 
 | 対象領域 | 出典 | 組み込む設計部品 |
 | --- | --- | --- |
 | 案 A 配布基盤 | [@sora_biz](https://x.com/sora_biz/status/2128448002880917857) | Cloudflare Workers Static Assets（無料無制限）＋ Registrar 原価運用 |
-| 教育・家庭・安全導線 | [@daifukujinji](https://x.com/daifukujinji/status/2128776339528597977) / [@kimuai08](https://x.com/kimuai08/status/2128489260777189551) / [@ai_jitan](https://x.com/ai_jitan/status/2129688872309395919) / [@asahi_ai_x](https://x.com/asahi_ai_x/status/2128692569194500223) | 変更前の「控え」作成、正解が分かる 3 行表テスト、Gemini Notebook の「1 冊 1 役割＋Drive 連携」 |
-| 公式連携・誤削除防止 | [@ai_ai_ailover](https://x.com/ai_ai_ailover/status/2128436894300316056) | 削除ツールを持たない Google 公式 Gemini Notebook リモート MCP（`notebook.googleapis.com/mcp`） |
-| 停止境界・定期衛生 | [@F8Q75WZwaibw](https://x.com/F8Q75WZwaibw/status/2128451766769643930) / [@nana39051ma](https://x.com/nana39051ma/status/2128090554051473538) / [@F8Q75WZwaibw（Muse）](https://x.com/F8Q75WZwaibw/status/2128716442896073025) | 「送信・削除・金銭は人が止める」線引き、定期タスク 6 要素の型、2 週未読タスクの自動停止 |
-| 職域・共同編集保護 | [@sora_biz（Obsidian）](https://x.com/sora_biz/status/2125873365399593041) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 読取専用＋追記専用受け口＋秘密情報フィルタの分離パターン、高リスク判断での認知的降伏防止 |
+| 非同期運用・現場安全導線 | [@K_AI_Work](https://x.com/K_AI_Work/status/2128611130444747264) / [@kimuai08](https://x.com/kimuai08/status/2128489260777189551) / [@daifukujinji](https://x.com/daifukujinji/status/2128776339528597977) | スプレッドシート非同期ボード（`依頼`/`結果`/`確認OK`）、`入力/規定/出力` 3 フォルダ分離、3 行スモークテスト＋空白セル 1 つ、既定 `Paused`、変更前の「控え」作成、2 週未読タスクの自動停止 |
+| Notebook 連携の使い分け | [@ai_jitan](https://x.com/ai_jitan/status/2129688872309395919) / [@ai_ai_ailover](https://x.com/ai_ai_ailover/status/2128436894300316056) | 案 A は Web UI での「1 冊 1 役割＋Drive 連携＋範囲外拒否テスト」（1 Doc 50 万語上限のため月次/四半期ローテ）。公式 MCP（`notebook.googleapis.com/mcp`）は Workspace 403・ADC 1 時間失効のため案 A 不向きとし、開発者側の裏側投入専用に限定 |
+| 職域・共同編集保護 | [@sora_biz（Obsidian）](https://x.com/sora_biz/status/2125873365399593041) / [AWS Context](https://aws.amazon.com/data/context/) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 読取専用＋追記専用受け口＋秘密情報フィルタ、単一 Curation ゲート（`ChangeSet`）＋陳腐化トレース、3 回反復で pre-hook 昇格、高リスク判断での認知的降伏防止 |
 
 ### 子ども育成・私生活（`education` / `family`）向けの補強部品
 
 | 対象領域 | 出典 | 組み込む設計部品・安全前提 |
 | --- | --- | --- |
-| 子ども育成・学習 | [@asahi_ai_x（Notebook 8選）](https://x.com/asahi_ai_x/status/2130225636052701304) / [@masuda220](https://x.com/masuda220/status/2130511254938890482) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 資料からの対話型学習サイト生成（周期表クイズ等）、負荷軽減・継続設計、「先に自分で仮説を立てる」認知的降伏防止ルール |
-| 私生活・日常自動化 | [@F8Q75WZwaibw（Muse 15選）](https://x.com/F8Q75WZwaibw/status/2128716442896073025) / [@MakeAI_CEO（Maps）](https://x.com/MakeAI_CEO/status/2130307157786554590) / [@lucky_note_lab](https://x.com/lucky_note_lab/status/2130603363062460606) | 条件付き通知（悪天候・在庫一致時のみ）、店舗付近リマインド、Maps 連携、家計・献立・習慣・旅行の安全テンプレ化（外部 `SKILL.md` 直導入禁止、位置・家計の実データは閉域／匿名化限定） |
-
-※ スキルパック大量導入系（1,600+ スキル集・出典不明の汎用 28 スキル等）は、コンテキスト肥大化と未監査リスクのため全属性で不採用とした。
+| 子ども育成・学習 | [@asahi_ai_x（Notebook 8 選）](https://x.com/asahi_ai_x/status/2130225636052701304) / [appleworld（Zenn）](https://zenn.dev/appleworld/articles/how-to-study) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 資料からの対話型学習サイト生成、3 ヶ月×3 テーマ交差学習・要約禁止コーネル式アクティブリコール、「先に自分で仮説を立てる」認知的降伏防止ルール、範囲外質問の拒否テスト |
+| 私生活・日常自動化 | [@MakeAI_CEO（Maps）](https://x.com/MakeAI_CEO/status/2130307157786554590) / [@lucky_note_lab](https://x.com/lucky_note_lab/status/2130426869468316025) | 条件付き通知、Maps MCP（2 段階 Essentials→Pro・個人オンデマンド限定）、家計・献立・習慣・旅行の安全テンプレ化（外部 `SKILL.md` 直導入禁止、定期タスク登録時の即時 1 回テスト、位置・家計の実データは閉域／匿名化限定） |
 
 ## 次のアクション（Tier 1 実装対象）
 
-- [ ] `Seduce0068/agents`: `harness/agy/GEMINI.md` へ CLI バッチルール（3 行）と
-  Gemini Task 補完分業、および `references/` へ最小運用メモを追記する PR を作成する
-- [ ] `Seduce0068/policy-guard`: 形式検証同期の 4 状態（`in sync` / `updated` / `bug` / `blocked`）と
-  不変条件維持・一時テスト未コミット規約をドキュメントへ追記する
-- [ ] `Seduce0068/Policy_discussion_casualconversation`: PR #5 マージ後に本ノートおよび
-  `2026-12-05-harness-docs-consolidation.md` との整合（重複する接頭辞整理）を確認する
+- [x] `Seduce0068/agents`: `harness/agy/GEMINI.md` へ CLI バッチルール（3 行）と
+  `references/` へ最小運用メモ（3 層アーカイブ・`GODEBUG=http2client=0`・定期タスク衛生等）を追記（PR #5）
+- [x] `Seduce0068/policy-guard`: 形式検証同期の 4 状態・`#print axioms` 維持・4 フェーズ越境禁止を
+  `README.md` へ追記（PR #2）
+- [x] `Seduce0068/workflows`: `cargo-audit@0.23.0` のバージョン固定（PR #3）
+- [ ] `Seduce0068/Policy_discussion_casualconversation`: 本ノートマージ後、`2026-12-05-harness-docs-consolidation.md` との整合と `xerj` vs `ragcore` PoC 計画へ着手する
