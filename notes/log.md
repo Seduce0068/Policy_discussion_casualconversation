@@ -1,5 +1,10 @@
 # ノート更新履歴
 
+## 2026-12-10
+
+- 01:20 - [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) を追加。
+  OpenCode 2.4.5 のポート 49374 競合・`pkexec` 127 不具合と、`dsh` の `llm-pi-ai` `input` 検証エラーの復旧・再発防止を記録。
+
 ## 2026-12-09
 
 - 23:25 - [Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計](2026-12-09-thin-core-harness-overlay.md) を追加。
