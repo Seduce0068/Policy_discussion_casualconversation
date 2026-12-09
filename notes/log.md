@@ -1,5 +1,10 @@
 # ノート更新履歴
 
+## 2026-12-09
+
+- 19:02 - ハーネス再構築 runbook の sudoers 記述を対話 sudo 方針へ修正。
+  `99-<user>-nopasswd.disabled` を正本として扱う。
+
 ## 2026-12-08
 
 - 16:25 - [DSH 引き継ぎ: Kubuntu PC・Android 最適化スキルの同期と初回診断実行](2026-12-08-device-optimization-handoff.md) を追加。
