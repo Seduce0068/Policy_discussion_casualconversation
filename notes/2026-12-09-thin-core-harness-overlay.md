@@ -71,6 +71,13 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
 | 停止境界・定期衛生 | [@F8Q75WZwaibw](https://x.com/F8Q75WZwaibw/status/2128451766769643930) / [@nana39051ma](https://x.com/nana39051ma/status/2128090554051473538) / [@F8Q75WZwaibw（Muse）](https://x.com/F8Q75WZwaibw/status/2128716442896073025) | 「送信・削除・金銭は人が止める」線引き、定期タスク 6 要素の型、2 週未読タスクの自動停止 |
 | 職域・共同編集保護 | [@sora_biz（Obsidian）](https://x.com/sora_biz/status/2125873365399593041) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 読取専用＋追記専用受け口＋秘密情報フィルタの分離パターン、高リスク判断での認知的降伏防止 |
 
+### 子ども育成・私生活（`education` / `family`）向けの補強部品
+
+| 対象領域 | 出典 | 組み込む設計部品・安全前提 |
+| --- | --- | --- |
+| 子ども育成・学習 | [@asahi_ai_x（Notebook 8選）](https://x.com/asahi_ai_x/status/2130225636052701304) / [@masuda220](https://x.com/masuda220/status/2130511254938890482) / [@addyosmani](https://x.com/addyosmani/status/2117512471930167377) | 資料からの対話型学習サイト生成（周期表クイズ等）、負荷軽減・継続設計、「先に自分で仮説を立てる」認知的降伏防止ルール |
+| 私生活・日常自動化 | [@F8Q75WZwaibw（Muse 15選）](https://x.com/F8Q75WZwaibw/status/2128716442896073025) / [@MakeAI_CEO（Maps）](https://x.com/MakeAI_CEO/status/2130307157786554590) / [@lucky_note_lab](https://x.com/lucky_note_lab/status/2130603363062460606) | 条件付き通知（悪天候・在庫一致時のみ）、店舗付近リマインド、Maps 連携、家計・献立・習慣・旅行の安全テンプレ化（外部 `SKILL.md` 直導入禁止、位置・家計の実データは閉域／匿名化限定） |
+
 ※ スキルパック大量導入系（1,600+ スキル集・出典不明の汎用 28 スキル等）は、コンテキスト肥大化と未監査リスクのため全属性で不採用とした。
 
 ## 次のアクション（Tier 1 実装対象）
