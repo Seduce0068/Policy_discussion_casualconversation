@@ -450,6 +450,40 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
     if !(digits(0..4) && digits(5..7) && digits(8..10) && digits(11..13) && digits(14..16) && digits(17..19)) {
         return false;
     }
+    let number_u8 = |range: std::ops::Range<usize>| -> Option<u8> {
+        std::str::from_utf8(bytes.get(range)?)
+            .ok()?
+            .parse::<u8>()
+            .ok()
+    };
+    let year = match bytes.get(0..4).and_then(|slice| std::str::from_utf8(slice).ok()) {
+        Some(text) => match text.parse::<u16>() {
+            Ok(year) => year,
+            Err(_) => return false,
+        },
+        None => return false,
+    };
+    let (month, day) = match (number_u8(5..7), number_u8(8..10)) {
+        (Some(month), Some(day)) => (month, day),
+        _ => return false,
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    if day < 1 || day > days_in_month {
+        return false;
+    }
+    if number_u8(11..13).map_or(true, |hour| hour > 23)
+        || number_u8(14..16).map_or(true, |minute| minute > 59)
+        || number_u8(17..19).map_or(true, |second| second > 59)
+    {
+        return false;
+    }
     let offset = &bytes[bytes.len() - 6..];
     (offset[0] == b'+' || offset[0] == b'-')
         && offset[3] == b':'
@@ -457,4 +491,6 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
         && offset[2].is_ascii_digit()
         && offset[4].is_ascii_digit()
         && offset[5].is_ascii_digit()
+        && number_u8(bytes.len() - 5..bytes.len() - 3).map_or(true, |hour| hour <= 23)
+        && number_u8(bytes.len() - 2..bytes.len()).map_or(true, |minute| minute <= 59)
 }

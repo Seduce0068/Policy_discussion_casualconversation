@@ -49,7 +49,7 @@ age --decrypt -i key.txt ENCRYPTION_KEY.age      # 復号テスト
 
 | 項目 | コピー | 再生成 |
 | --- | --- | --- |
-| 権限 | `sudoers.d/50-dsh-root-helper`、`99-<user>-nopasswd` | — |
+| 権限 | `sudoers.d/50-dsh-root-helper`、`99-<user>-nopasswd.disabled`（対話 sudo を維持） | — |
 | スクリプト | `scripts/root-helper.sh` | — |
 | パッケージ | — | `docker`、`fuse3`、`age`、`jq`、`gh`、Node v26、pnpm、Rust、pipx |
 | バイナリ | `~/.local/bin/` の自作（同一 arch 時） | `cloudflared`、`rustxng`（異 arch 時は再ビルド） |
