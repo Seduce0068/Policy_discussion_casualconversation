@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- 21:58 - [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) を追加。
+  EoCC/選択的読み込みと NOOA 自律コンテキスト管理（Context Anxiety 対策）を踏まえ、`dsh` 向けの外部退避・引き継ぎ書・圧縮しきい値設計と段階導入計画を整理。
 - 18:04 - [OpenSource スタックの AI チューター活用](2026-10-20-open-stack-ai-tutor.md) を再構成。学習利用の実害と文脈的整合性を節として分離し、データ条件と法務要件の整理を追記。
 - 01:37 - [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) へ対応状況を追記。
   `llm-pi-ai` input 検証の `config-audit.sh` 組み込み、Mnemon への知見同期、
