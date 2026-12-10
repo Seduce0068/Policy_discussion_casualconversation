@@ -5,8 +5,8 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
-| [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) | draft | 2026-12-10 に発生した OpenCode 2.4.5 のポート競合・pkexec 127 不具合および dsh llm-pi-ai 設定検証エラーの原因・復旧・再発防止を記録する |
 | [NotebookLM 2026年完全版ガイドの技術調査・設計レビュー向け整理と DSH 引き継ぎ](2026-12-10-notebooklm-2026-guide.md) | draft | えーたん氏（@ai_jitan）のNotebookLM全機能X記事から技術調査・設計レビュー向けカスタム設定とプロンプトを抽出し、muse-hub登録の引き継ぎをまとめる |
+| [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) | draft | 2026-12-10 に発生した OpenCode 2.4.5 のポート競合・pkexec 127 不具合および dsh llm-pi-ai 設定検証エラーの原因・復旧・再発防止を記録する |
 | [全 36 リポジトリ横断レビュー・ハーネス 4 軸評価・0 円スターター設計と DSH 引き継ぎ](2026-12-09-harness-review-and-free-starter.md) | draft | 全 36 リポジトリ横断レビューの主要課題、ハーネス 4 軸評価、完全 0 円構築 2 案、およびローカル dsh で実行すべき残タスク一覧を整理する |
 | [Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計](2026-12-09-thin-core-harness-overlay.md) | draft | 既存15本のドメイン別ハーネス体系と0円スターター2案を接続し、決定論ガードの共通思想・配置分離・3層アーカイブ・X一次監査知見を整理する |
 | [DSH 引き継ぎ: Kubuntu PC・Android 最適化スキルの同期と初回診断実行](2026-12-08-device-optimization-handoff.md) | draft | Seduce0068/agents に追加した device-optimizer スキルをローカル同期し、Kubuntu PC と Galaxy の Phase 1 読み取り専用診断を実行する手順 |
