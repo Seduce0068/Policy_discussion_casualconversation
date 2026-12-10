@@ -2,6 +2,7 @@
 
 ## 2026-12-10
 
+- 18:04 - [OpenSource スタックの AI チューター活用](2026-10-20-open-stack-ai-tutor.md) を再構成。学習利用の実害と文脈的整合性を節として分離し、データ条件と法務要件の整理を追記。
 - 01:37 - [OpenCode Desktop 起動エラーと dsh モデルプロバイダ消失の復旧記録](2026-12-10-opencode-dsh-incident-runbook.md) へ対応状況を追記。
   `llm-pi-ai` input 検証の `config-audit.sh` 組み込み、Mnemon への知見同期、
   `opencode.service`（49374）と Desktop managed service（49375）の分離確認を記録。
