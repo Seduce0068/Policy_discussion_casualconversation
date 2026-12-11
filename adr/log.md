@@ -1,5 +1,10 @@
 # ADR 更新履歴
 
+## 2026-12-11
+
+- 15:35 - [ADR-004 Echo のローカル音源再生](ADR-004-echo-local-audio-via-bluetooth-and-mpd.md)
+  を追加。Amazon Music 依存をやめ、PC ローカル音源を長尺再生する経路と制御面を確定。
+
 ## 2026-12-04
 
 - 23:20 - [ADR-001](ADR-001-combini-e-receipt.md) に `status: draft` を追加し、
