@@ -1,5 +1,11 @@
 # ノート更新履歴
 
+## 2026-12-11
+
+- 14:39 - [Warp Open Factory Spec (OFS) 精査と現行ハーネス構成との差分分析](2026-12-11-open-factory-spec-gap-analysis.md) を追加。
+  OFS v0.1 仕様・JSON Schema・`warp-factory-examples` 全 21 サンプル・第三者実装有無を精査し、
+  `Seduce0068/agents`・`dsh-config`・`policy-guard` への P1〜P3 取り込み設計を整理。
+
 ## 2026-12-10
 
 - 21:58 - [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) を追加。
