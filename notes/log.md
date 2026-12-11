@@ -1,5 +1,11 @@
 # ノート更新履歴
 
+## 2026-12-11
+
+- 14:43 - [DSH 引き継ぎ: Chrome DevTools CLI 導入・安全検証とクロスハーネス PR マージ](2026-12-11-chrome-devtools-cli-setup.md) を追加。
+  `chrome-devtools` CLI の採用理由、セキュリティ既知 Issue（#2909 / #2458 / #2621）、
+  `Seduce0068/agents` の薄いラッパースキル追加、`policy-guard` ルール候補、ローカル `dsh` 検証手順を整理。
+
 ## 2026-12-10
 
 - 21:58 - [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) を追加。
