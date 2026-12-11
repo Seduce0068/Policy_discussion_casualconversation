@@ -18,6 +18,13 @@ status: draft
 
 ## 未着手
 
+- [ ] マルチハーネス Phase 0 残課題（2026-12-11 DSH 実施分）
+  - 平文: `~/.dsh/cordis.patch.yml` の memory Bearer・`~/.dsh/.env` の 15 キー・
+    `~/.config/opencode/secrets/*.key` を fnox/age へ寄せる（mcpfs の token 解決を含む）。
+  - `~/.config/opencode` の未コミット 17 件（plugins 2・scripts 14・todo.md）を整理。
+  - `set-provider-keys.rs` が `dsh.env` / `~/.dsh/.env` を再生成する経路を fnox 書き込みへ変更。
+  - ディスク 85%（733G/915G）と Gemini 週次クォータで dsh-health-report の WARN が残る。
+
 - [ ] ハーネス設計 15 本の統合タスク（2026-12-05 棚卸し完了に基づく）
   - 完了: 棚卸し Note `notes/2026-12-05-harness-docs-consolidation.md`。
     重複 P1〜P10、検証済み不整合 V2〜V10、採用候補 9 件、保留 6 件。

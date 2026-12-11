@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- 22:40 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) に
+  Phase 0 実施結果と残課題を追記。平文トークンの fnox 退避、failed unit 4 件の解消、
+  `~/.agents` ドリフト整理、全ローカルリポジトリの ff-only 同期を記録。
 - 21:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) を追加。
   全 8 環境（DSH / OpenCode / T3 / Orca / Pi / Antigravity / Muse / Gemini）の棚卸し実測をもとに、
   `pc-bridge-gw` 拡張・Rust 日次集約・Private Git 正本・3 機密ティア分離の設計と Phase 0〜2 計画を整理。

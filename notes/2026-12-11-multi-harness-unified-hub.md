@@ -150,3 +150,40 @@ status: "draft"
 - 本 PR のレビュー・承認・マージはクロスハーネス分離ルールに従いローカル DSH 側で実施すること。
 - マージ後、まず Phase 0 の 4 チェック項目を安全側（読み取り確認→非破壊修正→検証）で消化し、
   完了後に Phase 1 の `agent-hub` 初期化と `pc-bridge-gw` ソース確認へ進むこと。
+
+## Phase 0 実施結果（2026-12-11 DSH 実施）
+
+読み取り確認 → 非破壊修正 → 検証の順で消化した。秘密値・実トークンは記載しない。
+
+- 平文トークン: 完了。`~/.agents/mcp.json` の memory Bearer を `{env:MEMORY_TOKEN}` へ、
+  `~/.config/opencode/dsh.env` の生トークン 2 行を削除した。`fnox + age` に
+  RADEON/LOGFARE/MEMORY を追加し、dsh-web 2 ユニットは drop-in で `fnox exec` 経由へ切替え
+  （daemon-reload 済み、次回再起動で有効）。`betterleaks` は両ファイル 0 件、
+  systemd 一時ユニットで全 16 キーの注入と `dsh --version` を実測した。
+- failed unit 4 件: 完了。`auto-update-user` は `npm outdated` の exit 1 を成功扱いへ、
+  `repo-deps-update` は exact pin の `openrustbooks` を cargo update 対象外へ変更した
+  （クリーン worktree の `cargo test` 7 件 pass）。Bitwarden/GPUI の transient は reset-failed。
+  failed unit は 0 件。
+- `dsh-health-report`: 一部完了。4 unit と条件未成立 timer（drkonqi）の WARN を解消した。
+  残 WARN はディスク 85%（733G/915G）と Gemini weekly 2.9% の 2 件で、ユニットは
+  `SuccessExitStatus=1` により success のまま。
+- 設定ドリフト: 完了。`~/.agents` の未コミット 35 件を整理し、Azure 系 22 スキルを含む
+  30 スキル・bin 3 本・lock/manifest を commit（`8ef944b`）。pre-push の betterleaks が
+  `.betterleaks.toml` を読むよう修正。`~/.claude/skills` のリンク切れ 11 本を削除し、
+  `opencode.log` に user logrotate + timer を追加した。
+- AGENTS 二重注入: 変更なし。`~/AGENTS.md` は `~/.agents/AGENTS.md` への symlink 1 本で、
+  DSH と opencode の読込は `~/.agents/AGENTS.md` の 1 回のみ。二重注入は再現しなかった
+  （Pi 用に symlink は維持）。
+- 全ローカルリポジトリ: 172 リポジトリに `fetch --prune` と ff-only pull を実行した。
+  結果は更新 77・変更なし/対象外 82・未コミット skip 8・失敗 5（巨大参照リポ 2 の fetch timeout と
+  履歴書き換え由来の diverged 3）。
+
+### Phase 0 の残課題（Phase 1 以降）
+
+- 平文の残存: `~/.dsh/cordis.patch.yml` の memory Bearer、`~/.dsh/.env` の 15 キー、
+  `~/.config/opencode/secrets/*.key`。mcpfs の token 解決を含めて fnox/age へ寄せる。
+- `~/.config/opencode` の未コミット 17 件（plugins 2・scripts 14・todo.md）の整理。
+- `set-provider-keys.rs` が `dsh.env` / `~/.dsh/.env` を再生成する経路を fnox 書き込みへ変更。
+- `references/frameworks/tauri/docs`・`work/openrustbooks`・`work/houritsu` は ahead/behind の
+  diverged。force 相当は行わず、履歴書き換え後の同期方針を決めてから処理する。
+- ディスク使用率と Gemini 週次クォータは環境要因で、health-report の WARN が残る。
