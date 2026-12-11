@@ -1,0 +1,152 @@
+---
+type: Note
+title: "マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ"
+description: "DSH・OpenCode・T3・Orca・Pi・Muse・Gemini の棚卸し実測をもとに、実行履歴・認知・記憶・設定を PC ハブ（pc-bridge-gw）＋ Private Git で一元管理する設計と Phase 0〜2 実行計画を整理する"
+tags:
+  - multi-harness
+  - pc-hub
+  - ssot
+  - pc-bridge
+  - handoff
+generated:
+  by: "gemini-task"
+  at: "2026-12-11T21:35:00+09:00"
+status: "draft"
+---
+
+## 結論
+
+全 8 環境（DSH / OpenCode / T3 Code / Orca / Pi / Antigravity / Muse / Gemini アプリ・Task）の
+読み取り専用棚卸しから、**全環境が既存認証のまま到達できる共通経路は `pc-bridge-gw`（`Pc Gw` /
+`Pc Bridge Mcp` / `pc-cli`）と `GitHub` の 2 系統のみ**であることが確定した。
+
+したがって、新規の外部基盤を増やさず、**ローカル PC を単一ハブ（`pc-bridge-gw` 拡張＋Rust 日次集約バッチ）
+とし、新規 Private Git リポジトリ（仮称 `Seduce0068/agent-hub`）を永続正本・PC 停止時フォールバックとする
+4 領域 × 3 機密ティア構成**を採用する。Antigravity の詳細棚卸しはクオータ復活後に追記する。
+
+## 棚卸し実測マトリクス（2026-12-11 時点）
+
+秘密値・個人実値・ローカル実ユーザーパスは除外し、`~` 表記で統一している。
+
+| 環境 | 稼働形態・主な実行基盤 | 実行履歴の所在・形式 | 記憶の所在 | 設定・スキル正本との接続 |
+| --- | --- | --- | --- | --- |
+| **DSH（DeepAI）** | PC 常駐（`dsh-web-agentrouter.service`, :3081）＋ systemd 30+ timer | `~/.dsh/sessions/` (`session.v4.jsonl.zstd`, 3.1GB) ＋ 索引 JSON（10,322 行）＋ `statev2.sqlite` | `Memory MCP`（12-04 停止）・`~/.mnemon`・`ragcore`（Qdrant） | `~/.agents/` 正本直結（64 スキル） |
+| **OpenCode** | PC（CLI v2.5.1 / systemd :49374 / Desktop :49375） | `~/.local/share/opencode/opencode.db`（SQLite WAL, `session_v2` 420 件）＋ `opencode.log`（36MB） | `~/.opencode-mem`（526MB, 独立）。`Memory MCP` 未接続 | `~/.agents/` 同期済み（`mcp-sync` / `agents-sync` 差分 0） |
+| **T3 Code** | PC Desktop（v0.1.15 → OpenCode v2.5.1 駆動） | `~/.t3/userdata/logs/*.ndjson` ＋ `renderer-history.ndjson` | OpenCode 側と共通 | OpenCode 側を継承 |
+| **Orca** | PC（CLI 1.4.305 / デーモン 1.4.304、ACP 駆動） | `~/.config/orca/agent-session-domain.db`・`orchestration.db`・`main.trace.ndjson` | `~/.orca/bots/bot/MEMORY.md`（実質空） | 218〜219 スキル集約。独自 MCP 0 件 |
+| **Pi** | PC 対話 TUI CLI（v1.9.1、常駐なし） | `~/.pi/agent/sessions/<cwd>/*.jsonl`（JSONL v3） | なし（セッション JSONL のみ） | `~/AGENTS.md` と `~/.agents/skills/` 直接読込。MCP は `radius` のみ |
+| **Muse** | クラウド VM（`~` 永続）＋ アプリ（52〜53 コネクター）＋ `Pc Gw` | `muse-cli export-data`（ZIP）・`muse-cli history`・hook JSONL・`~/workspace/ops/` | `~/MEMORY.md` ＋ `~/memory/`（PII 混在） | `~/AGENTS.md` 等 ＋ カスタムスキル 9 件（手動同期） |
+| **Gemini アプリ / Task** | クラウド（純正 17 連携＋カスタム MCP 8 件＋VM `pc-cli` / `gh` / `remote-mcp`） | 会話履歴ツール ＋ VM `~/work/` Git | 内蔵メモリ（6 トピック＋生活 PII）・`Memory MCP`・NotebookLM | カスタム指示 ＋ UI スキル 13 件（手動同期） |
+| **Antigravity / Hermes** | PC（`agy` 1.5.29 / `hermes-gateway.service` は active_agents 0） | `~/.gemini/antigravity/` (`history.jsonl`, `conversation_summaries.db`) / `~/.hermes/cron/executions.db` | `Memory MCP`（agy 接続済み）・`brain` 17 件 | `~/.gemini/GEMINI.md`（symlink）。agy 詳細棚卸しはクオータ復活後に実施 |
+
+### 実測で見つかった主なドリフト・運用課題（事実）
+
+- **記憶の 7 系統分断と更新停止**: 共有 `Memory MCP` は 2026-12-03〜04 時点で更新が止まっており、
+  Muse 側の最新進捗（運用キット観測延長 〜12-24）と乖離が発生している。
+- **秘密情報の平文混入**: `~/.agents/mcp.json` の `memory` 定義に平文 Bearer、`dsh.env` に `KEY=`
+  形式でない生トークン行が 2 行残存（Jarvis 4 プロセスは `bws run` で注入済み）。
+- **設定ドリフト**: `~/.agents` 未コミット 35 件（Azure スキル 19 件が `.skill-lock.json` 未反映）、
+  `~/.config/opencode/AGENTS.md` の別ファイル管理、`~/AGENTS.md` 二重注入、`~/.claude/skills` の
+  リンク切れ 10/14 本、`opencode-mem.jsonc` の陳腐化、Gemini メモリ要約の旧 Python 方針残存。
+- **運用アラート**: failed systemd user unit 4 件（`auto-update-user.service`,
+  `repo-deps-update.service`, Bitwarden 旧 autostart, gpui-task-manager）、`dsh-health-report`
+  終了コード 1（2026-12-11 07:31）、Orca CLI/デーモン 1 パッチ差（1.4.305 vs 1.4.304）、
+  `opencode.log`（36MB）無ローテーション。
+
+## 一元管理アーキテクチャ（4 領域 × 3 機密ティア）
+
+### 機密ティアの厳格分離
+
+| ティア | 対象データ | 正本（SSOT） | 共有・同期方針 |
+| --- | --- | --- | --- |
+| **Tier 0（Public）** | 共通行動規範（`AGENTS.md`）、共通 `SKILL.md`、MCP テンプレート | `Seduce0068/agents` | 機密ゼロ・PII ゼロ。生成器から各環境向け指示を出力してドリフトを防止 |
+| **Tier 1（Private ハブ）** | 実行履歴（Ledger）、認知状態（進行中タスク・アラート）、技術・運用記憶 | PC ローカル ＋ Private Git（仮称 `Seduce0068/agent-hub`）＋ `Memory MCP` | 全環境が `pc-bridge-gw`（PC 稼働時）または Private Git（PC 停止時）で共有 |
+| **Tier 2（Restricted）** | 氏名・居住地・家族・健康・食事・趣味・家計などの PII / 生活情報 | Gemini 内蔵メモリ・Muse 生活部・`~/.agents/profile/`（ローカル限定） | **Git・汎用実行ログ・技術ハーネスには一切同期しない** |
+
+### 4 領域の統合設計
+
+1. **実行したこと（Execution Ledger: `ledger/YYYY-MM.jsonl`）**
+   - **Pull（日次 systemd timer・Rust 実装）**: DSH セッション索引 JSON・OpenCode `opencode.db`
+     （ro 接続、`session_v2`）・T3 `*.ndjson`・Orca SQLite/NDJSON・Pi JSONL・Antigravity
+     `history.jsonl`・`muse-cli export-data` から共通スキーマへ正規化。
+   - **Push（リアルタイム）**: `pc-bridge-gw` の `hub.log_event` で Gemini Task・Muse・各ハーネスから
+     完了時に 1 行追記。
+2. **認知していること（Active State: `state/current.json` + `state/context.md`）**
+   - グローバル `todo.md`・GitHub Open Issue/PR・Muse ゴール要約（Tier 1 項目のみ）・failed systemd
+     units・直近 24h の実行サマリを Rust バッチで定期生成。
+   - 各ハーネスはセッション開始時に `hub.get_state`（または Private Git の `state/context.md`）を参照する。
+3. **記憶していること（Tier 1 技術・運用記憶）**
+   - `pc-bridge-gw` に `hub.memory_search` / `hub.memory_upsert` を追加し、裏側で `Memory MCP` と
+     `agent-hub/memory/` を同期する。
+   - これにより `Memory MCP` 未接続の OpenCode / Pi / Orca / Muse からも単一トークン（`pc-bridge`）で
+     読み書き可能になる。
+   - `~/.opencode-mem`・`ragcore`・`~/.serena` はローカル高速検索インデックス（派生物・キャッシュ）として
+     位置づける。
+4. **設定していること（Config / Skills）**
+   - `Seduce0068/agents` を唯一の正本とし、`bin/check.rs` 系統に Gemini カスタム指示・Muse
+     `AGENTS.md`・`~/.config/opencode/AGENTS.md`・`.skill-lock.json` の差分検査を追加する。
+
+### 共通実行ログ（`ledger/YYYY-MM.jsonl`）スキーマ案
+
+```json
+{
+  "ts": "2026-12-11T21:35:00+09:00",
+  "agent": "dsh|opencode|t3|orca|pi|antigravity|muse|gemini-task",
+  "kind": "pr_created|pr_merged|task_done|audit|incident|cron|handoff",
+  "repo": "Seduce0068/<repo>",
+  "summary": "1行要約（秘密値・PII 禁止）",
+  "artifacts": ["https://github.com/Seduce0068/..."],
+  "state_change": "review_pending|done|blocked|none"
+}
+```
+
+### `pc-bridge-gw`（`127.0.0.1:8088`）追加 4 ツール仕様案
+
+既存の `PC_BRIDGE_ALLOW_ACTIONS` ゲート機構と Fail-Closed 原則に従い、書き込み系はスキーマ検証＋
+サイズ上限＋秘密パターン拒否（`betterleaks` 相当または正規表現ガード）を必須とする。
+
+| ツール名 | 種別 | 機能 | 安全境界 |
+| --- | --- | --- | --- |
+| `hub.get_state` | read-only | `state/current.json` / `state/context.md` と直近 N 件の Ledger を返す | 最大 64KB、Tier 1 のみ |
+| `hub.log_event` | append-only | `ledger/YYYY-MM.jsonl` へ 1 行追記（JSON スキーマ検証あり） | 追記専用・上書き削除不可・1 行 4KB 上限・秘密語拒否 |
+| `hub.memory_search` | read-only | `Memory MCP` ＋ `agent-hub/memory/` を横断検索 | Tier 2（PII）除外フィルタ適用 |
+| `hub.memory_upsert` | write（監査付き） | Tier 1 技術・運用記憶を追加/更新し、監査ログへ同時記録 | `PC_BRIDGE_ALLOW_ACTIONS` 必須・Tier 2 キーワード拒否 |
+
+## 段階的実行計画（Phase 0〜2）
+
+### Phase 0: 止血と前提整理（最優先・ローカル DSH 実行）
+
+- [ ] `~/.agents/mcp.json` の平文 Bearer と `dsh.env` の生トークン 2 行を `bws`（または `fnox + age`）へ
+  退避し、`betterleaks` で 0 件を確認する。
+- [ ] failed systemd user unit 4 件（`auto-update-user.service`, `repo-deps-update.service`,
+  旧 Bitwarden, gpui-task-manager）と `dsh-health-report` 終了コード 1 の原因を確認・修復する。
+- [ ] `~/.agents` の未コミット 35 件（Azure スキル 19 件・`.skill-lock.json`）・`~/.claude/skills`
+  リンク切れ 10 本・`~/AGENTS.md` 二重注入・`opencode.log` ローテーションを整理する。
+- [ ] 他セッションの機微情報除去に伴うローカル PC 全リポジトリの `git fetch --prune` / `pull --ff-only`
+  （履歴書き換え分はクリーン確認後に `origin/<branch>` 同期）を完了する。
+
+### Phase 1: PC ハブ基盤（Private リポ＋Rust 集約＋`pc-bridge-gw` 拡張）
+
+- [ ] Private リポジトリ `Seduce0068/agent-hub` を作成し、`ledger/`・`state/`・`memory/`・
+  `config-snapshots/` の初期構成と `betterleaks` pre-commit/CI ゲートを配置する。
+- [ ] PC 側 Rust コレクタ（`hub-collect.rs` または Cargo バイナリ）を実装し、DSH 索引 JSON /
+  OpenCode `opencode.db`（ro） / T3 `*.ndjson` / Orca SQLite・NDJSON / Pi JSONL /
+  `muse-cli export-data` から日次で `ledger/YYYY-MM.jsonl` と `state/current.json` を生成する
+  `systemd --user` タイマーを追加する。
+- [ ] `pc-bridge-gw` に上記 4 ツール（`hub.get_state`, `hub.log_event`, `hub.memory_search`,
+  `hub.memory_upsert`）を追加し、DSH・Gemini（`pc-cli` / `Pc Bridge Mcp`）・Muse（`Pc Gw`）から
+  疎通検証する。
+
+### Phase 2: 設定ドリフト自動化と運用定着
+
+- [ ] `~/.agents/bin/check.rs` 系統を拡張し、Gemini カスタム指示・Muse `AGENTS.md`・
+  `~/.config/opencode/AGENTS.md` のドリフト検査と出力生成を自動化する。
+- [ ] 全ハーネス共通の運用スキル（`hub-sync/SKILL.md`）を `Seduce0068/agents/skills/` に追加し、
+  「起動時 `hub.get_state` → 完了時 `hub.log_event`」を標準化する。
+- [ ] Antigravity クオータ復活後に棚卸しを実施し、本ノートの Antigravity 欄とアダプタ仕様を追記する。
+
+## ローカル DSH への引き継ぎ事項
+
+- 本 PR のレビュー・承認・マージはクロスハーネス分離ルールに従いローカル DSH 側で実施すること。
+- マージ後、まず Phase 0 の 4 チェック項目を安全側（読み取り確認→非破壊修正→検証）で消化し、
+  完了後に Phase 1 の `agent-hub` 初期化と `pc-bridge-gw` ソース確認へ進むこと。

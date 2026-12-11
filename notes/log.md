@@ -1,5 +1,11 @@
 # ノート更新履歴
 
+## 2026-12-11
+
+- 21:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) を追加。
+  全 8 環境（DSH / OpenCode / T3 / Orca / Pi / Antigravity / Muse / Gemini）の棚卸し実測をもとに、
+  `pc-bridge-gw` 拡張・Rust 日次集約・Private Git 正本・3 機密ティア分離の設計と Phase 0〜2 計画を整理。
+
 ## 2026-12-10
 
 - 21:58 - [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) を追加。
