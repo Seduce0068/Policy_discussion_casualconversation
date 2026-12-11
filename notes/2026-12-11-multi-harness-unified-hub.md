@@ -53,6 +53,21 @@ status: "draft"
   終了コード 1（2026-12-11 07:31）、Orca CLI/デーモン 1 パッチ差（1.4.305 vs 1.4.304）、
   `opencode.log`（36MB）無ローテーション。
 
+## 確定したハーネス布陣と役割・権限区分（2026-12-11 決定）
+
+役割重複の評価結果を受け、管理対象をコア 6 系統へ絞り、Pi と Orca（Orca Bots 含む）を退役対象とする。
+
+| ハーネス | 位置づけ | PC ハブ書き込み権限 | 扱い・補足 |
+| --- | --- | --- | --- |
+| **DSH** | **継続（主実行・定期基盤）** | **Read / Write** | systemd 30+ タイマーとローカル実行の主軸 |
+| **OpenCode** | **継続（安定・無料枠補助）** | **Read / Write（集約対象）** | `jarvis` ゲート補助・CLI 実行。`T3 Code` の下位エンジン |
+| **Gemini（アプリ / Task）** | **継続（設計・横断監査・PR）** | **Read / Write（`pc-cli` / `Pc Bridge Mcp`）** | 別枠の広い Neon クオータと NotebookLM を活用 |
+| **Muse** | **継続（生活・外部コネクター）** | **Read / Write（`Pc Gw`）** | 52 コネクター・Echo 連携・cron 13 本を担当 |
+| **Antigravity（`agy`）** | **継続（切り札）** | **Read / ログ回収** | クオータ復活後に詳細棚卸し。公式 `antigravity-acp` のみ利用 |
+| **T3 Code** | **継続（統合操作盤・Android 承認）** | **Read / ログ回収（`~/.t3/`）** | 認知負荷が穏やかでモバイル承認に最適（テレメトリ停止推奨） |
+| **Hermes** | **検証・待機枠（v1.0.0 正式版）** | **Read のみ（当面）** | 無人ターン保護が標準化済み。Muse / DSH と定期実行を二重化させない |
+| **Pi / Orca（Orca Bots）** | **退役** | **なし（停止・整理対象）** | Pi は導入直後で代替可。Orca は開発 Bot が DSH / Hermes と重複 |
+
 ## 一元管理アーキテクチャ（4 領域 × 3 機密ティア）
 
 ### 機密ティアの厳格分離
@@ -124,13 +139,15 @@ status: "draft"
   リンク切れ 10 本・`~/AGENTS.md` 二重注入・`opencode.log` ローテーションを整理する。
 - [ ] 他セッションの機微情報除去に伴うローカル PC 全リポジトリの `git fetch --prune` / `pull --ff-only`
   （履歴書き換え分はクリーン確認後に `origin/<branch>` 同期）を完了する。
+- [ ] 退役対象（Pi / Orca・Orca Bots）の常駐停止・不要ファイル退避、および Hermes の v1.0.0 更新または
+  停止待機を確定する（T3 Code は `T3CODE_TELEMETRY_ENABLED=false` を設定）。
 
 ### Phase 1: PC ハブ基盤（Private リポ＋Rust 集約＋`pc-bridge-gw` 拡張）
 
 - [ ] Private リポジトリ `Seduce0068/agent-hub` を作成し、`ledger/`・`state/`・`memory/`・
   `config-snapshots/` の初期構成と `betterleaks` pre-commit/CI ゲートを配置する。
 - [ ] PC 側 Rust コレクタ（`hub-collect.rs` または Cargo バイナリ）を実装し、DSH 索引 JSON /
-  OpenCode `opencode.db`（ro） / T3 `*.ndjson` / Orca SQLite・NDJSON / Pi JSONL /
+  OpenCode `opencode.db`（ro） / T3 `*.ndjson` / Antigravity `history.jsonl` /
   `muse-cli export-data` から日次で `ledger/YYYY-MM.jsonl` と `state/current.json` を生成する
   `systemd --user` タイマーを追加する。
 - [ ] `pc-bridge-gw` に上記 4 ツール（`hub.get_state`, `hub.log_event`, `hub.memory_search`,

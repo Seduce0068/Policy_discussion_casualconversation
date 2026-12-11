@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- 23:15 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) へ確定したハーネス布陣を追記。
+  DSH / OpenCode / Gemini / Muse / Antigravity / T3 Code 継続、Hermes v1.0.0 待機・検証、
+  Pi / Orca 退役の役割・権限区分を反映。
 - 22:40 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) に
   Phase 0 実施結果と残課題を追記。平文トークンの fnox 退避、failed unit 4 件の解消、
   `~/.agents` ドリフト整理、全ローカルリポジトリの ff-only 同期を記録。
