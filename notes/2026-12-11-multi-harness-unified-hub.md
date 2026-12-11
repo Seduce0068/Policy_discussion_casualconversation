@@ -195,6 +195,24 @@ status: "draft"
   結果は更新 77・変更なし/対象外 82・未コミット skip 8・失敗 5（巨大参照リポ 2 の fetch timeout と
   履歴書き換え由来の diverged 3）。
 
+### ハーネス退役と Hermes/T3 整理（2026-12-11 追記）
+
+- **Pi 退役**: 実行プロセスなし。`~/.pi`（178MB）と `~/.local/bin/pi` symlink を
+  `~/.local/share/retired/20261211/pi/` へ退避した。スキル・ルーティングへの影響なし。
+- **Orca（Orca Bots）退役**: AppImage 版の app / daemon / pty scope を停止し、
+  `~/.config/orca`（260MB）・`~/.cache/orca`（765MB）・`~/.orca`（Bots, 180KB）・
+  AppImage・`orca-ide` symlink を `~/.local/share/retired/20261211/orca/` へ退避した。
+  `orca-cli` / `orchestration` スキルは `~/.agents/archive/skills/` へ移し、
+  `~/.claude/skills` と `~/.gemini/config/skills` の symlink を削除（`65f82ea`）。
+  なお `/usr/bin/orca` は GNOME の画面読み上げであり退役対象外。
+- **Hermes**: 導入済み v1.0.2 が v1.0.0 以上で更新不要。`hermes pause` を実行し、
+  cron / kanban / gateway の新規ターンを停止した（`~/.hermes/ESTOP`、予約ジョブ 0 件）。
+  再開は `hermes resume`。
+- **T3 Code**: `T3CODE_TELEMETRY_ENABLED=false` を `~/.config/environment.d/90-t3code.conf`
+  と systemd user 環境に設定した。実行中インスタンスは再起動後に反映される。
+- **再検証**: failed unit 0、平文トークン 0（`mcp.json` / `dsh.env`）、`~/.agents` 未コミット 0、
+  agents / Policy の CI は green。全リポジトリ同期の再実行結果は末尾に追記する。
+
 ### Phase 0 の残課題（Phase 1 以降）
 
 - 平文の残存: `~/.dsh/cordis.patch.yml` の memory Bearer、`~/.dsh/.env` の 15 キー、
@@ -204,3 +222,8 @@ status: "draft"
 - `references/frameworks/tauri/docs`・`work/openrustbooks`・`work/houritsu` は ahead/behind の
   diverged。force 相当は行わず、履歴書き換え後の同期方針を決めてから処理する。
 - ディスク使用率と Gemini 週次クォータは環境要因で、health-report の WARN が残る。
+- `~/.local/share/retired/20261211/`（約 1.5GB）は猶予後に削除判断（削除は承認必須）。
+- T3 の実行中インスタンス再起動でテレメトリ停止を反映する。
+
+- 再同期（23:32 開始）: 更新 12・変更なし/対象外 148・未コミット skip 8・失敗 4
+  （`chromium-docs` の fetch timeout と diverged 3）。

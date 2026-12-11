@@ -49,6 +49,10 @@ status: draft
 
 ## 完了
 
+- [x] Pi / Orca（Orca Bots）退役、Hermes 停止待機、T3 テレメトリ停止（2026-12-11）
+  - 退避先: `~/.local/share/retired/20261211/`。Orca スキルは `~/.agents/archive/skills/`（65f82ea）。
+  - Hermes は `hermes pause`、T3 は `T3CODE_TELEMETRY_ENABLED=false` を environment.d に設定。
+
 - 完了済みタスク 215 件は [アーカイブ](notes/2026-12-05-todo-archive.md) へ退避した。
 
 ## メモ

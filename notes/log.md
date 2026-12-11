@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- 23:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Pi / Orca 退役、Hermes 停止待機、T3 Code テレメトリ停止の Phase 0 追記結果を記録。
 - 23:15 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) へ確定したハーネス布陣を追記。
   DSH / OpenCode / Gemini / Muse / Antigravity / T3 Code 継続、Hermes v1.0.0 待機・検証、
   Pi / Orca 退役の役割・権限区分を反映。
