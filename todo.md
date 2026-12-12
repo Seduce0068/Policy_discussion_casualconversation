@@ -18,6 +18,9 @@ status: draft
 
 ## 未着手
 
+- [ ] gpui-task-manager の backup/diverged-20261212（独自 13 パッチ）の扱いを決定
+- [ ] `~/.config/opencode/secrets/*.key` と set-provider-keys.rs の fnox 移行
+
 - [ ] Memory MCP の `memory-mcp-meta` を更新する規約を各ハーネスへ周知（鮮度の維持）
 - [ ] pc-bridge-gw / pc-bridge-mcp の Phase 2 PR を別ハーネスでレビュー・マージ
 
@@ -27,8 +30,9 @@ status: draft
 - [ ] agent-hub の GitHub Actions を有効化（アカウントの支払い失敗/支出上限の解消待ち）
 
 - [ ] マルチハーネス Phase 0 残課題（2026-12-11 DSH 実施分）
-  - 平文: `~/.dsh/cordis.patch.yml` の memory Bearer・`~/.dsh/.env` の 15 キー・
-    `~/.config/opencode/secrets/*.key` を fnox/age へ寄せる（mcpfs の token 解決を含む）。
+  - [x] 平文: `~/.dsh/cordis.patch.yml` の Bearer 2 箇所と `~/.dsh/.env` の 15 キーを
+    fnox(age) へ移行（`.env` は 0600 スタブ、mcpfs は PR #4 で fnox 参照）。
+    残: `~/.config/opencode/secrets/*.key` と `set-provider-keys.rs` の再生成経路。
   - `~/.config/opencode` の未コミット 17 件（plugins 2・scripts 14・todo.md）を整理。
   - `set-provider-keys.rs` が `dsh.env` / `~/.dsh/.env` を再生成する経路を fnox 書き込みへ変更。
   - ディスクは 2026-12-12 の target 整理で 52% まで低下（残 WARN は Gemini 週次クォータのみ）。
@@ -57,6 +61,11 @@ status: draft
 
 ## 完了
 
+- [x] 2026-12-12: Gemini 作成 PR 6 件（agents#13, muse-hub#7, workflows#4,
+  policy-guard#7, dsh-config#2, Policy#13）をレビュー・CI 確認のうえマージ
+- [x] 2026-12-12: agents の check-routes（ROUTES 34/34・GEMINI 18 links）と pc-cli hub-state/hub-search を検証
+- [x] 2026-12-12: diverged 3 リポを解消（houritsu・openrustbooks は origin へ、
+  gpui-task-manager は backup/diverged-20261212 へ退避）
 - [x] 2026-12-12: pc-bridge-mcp を main の c4862c7 へ同期（PR #2 マージ反映）
 - [x] 2026-12-12: Rust target 45 件を cargo clean（除外 6 リポジトリ）し、
   pnpm/uv/pip/npm の標準キャッシュを整理。ディスク 87% → 52%（約 304GiB 解放）

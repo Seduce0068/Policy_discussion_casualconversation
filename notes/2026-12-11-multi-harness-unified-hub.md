@@ -318,3 +318,33 @@ status: "draft"
   PR #2（自己マージなし）: [pc-bridge-mcp PR #2](https://github.com/Seduce0068/pc-bridge-mcp/pull/2)
   テスト通過済みのため release を再ビルドし、`pc-bridge-mcp.service` を再起動した。
   ローカル MCP は 12 tools・`hub.get_state` 200、ゲートウェイ経由も 200 を再確認。
+
+## Gemini PR レビュー・秘密移行・diverged 解消（2026-12-12 DSH）
+
+- **Gemini 作成 PR 6 件**: 差分と CI を確認し、すべてマージした（自己マージなし）。
+  - `Seduce0068/agents#13`（Hub 読み取りツールと `memory-mcp-meta` 規約）
+  - `Seduce0068/muse-hub#7`（`pc-cli hub-state` / `hub-search`）
+  - `Seduce0068/workflows#4`（security-gates 再利用ワークフロー）
+  - `Seduce0068/policy-guard#7`（fail-closed git hooks と PR テンプレート）
+  - `Seduce0068/dsh-config#2`（repo hygiene 監査・週次 timer）
+  - `Seduce0068/Policy_discussion_casualconversation#13`（Git hygiene P0 レビュー。
+    `notes/index.md` / `notes/log.md` のコンフリクトを master 取り込みで解消し、
+    okf-validate / markdownlint / betterleaks 通過後にマージ）
+- **検証**: `bin/check-routes.rs --agents-home ~/.agents --gemini-md ~/.gemini/GEMINI.md` は
+  BUDGET / ROUTES 34/34 / GEMINI 18 links すべて OK。`pc-cli hub-state 2` と
+  `pc-cli hub-search hub 2` も応答を確認。
+- **平文秘密の移行**: `~/.dsh/.env` の 15 キーは fnox(age) に揃え、不足していた
+  `CLOUDFLARE_API_TOKEN` / `OPENCODE_CONSOLE_TOKEN` / `OPENCODE_GO_API_KEY` を追加した。
+  `.env` は秘密を含まない 0600 のスタブへ置換し、`~/.dsh` が Git 管理外であることを確認。
+  `cordis.patch.yml` の Bearer 2 箇所は、opencode_console を
+  `process.env.OPENCODE_CONSOLE_TOKEN` 参照へ、memory（disabled）はヘッダーを削除した。
+  `fnox exec -- dsh --profile web --dump-config` は rc=0、両ファイルの betterleaks は 0 件。
+  memory トークンを fnox から取得する `mcpfs-mount` 修正は PR #4:
+  [grobalOpencodeSettings PR #4](https://github.com/Seduce0068/grobalOpencodeSettings/pull/4)
+- **diverged 3 リポジトリ**:
+  - `work/gpui-task-manager`（ahead 260 / behind 274）: ローカル独自パッチ 13 件を確認したため、
+    変更せず `backup/diverged-20261212` ブランチを切って退避した。
+  - `work/houritsu`（ahead 23487 / behind 23535）: ローカル独自のコミット件名 0 件
+    （履歴書き換えによる分岐）と確認し、`origin/main`（`6d77aa0`）へ揃えた。
+  - `work/openrustbooks`（ahead 11 / behind 12）: `git cherry` の独自パッチ 0 件を確認し、
+    `origin/master`（`5aeb77a`）へ揃えた。

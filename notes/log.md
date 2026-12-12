@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- 13:45 - Gemini 作成 PR 6 件をマージ（agents#13 / muse-hub#7 / workflows#4 /
+  policy-guard#7 / dsh-config#2 / Policy#13）。`~/.dsh` の平文 15 キーを fnox へ移行し、
+  diverged 3 リポを解消。
 - 12:55 - pc-bridge-mcp を main（c4862c7）へ同期し、1GiB 以上の Rust target 45 件を
   cargo clean（稼働バイナリ 6 リポジトリは除外）＋標準キャッシュ整理。ディスク 87% → 52%。
 - 12:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
