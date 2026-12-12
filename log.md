@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- 18:20 - `iceman-contributor-free` の `invalid Responses continuation` を送信ペイロードの
+  再送実験で切り分け、`openai-responses` 経路では完走することを実測。
+  [レポート](reports/2026-12-12-iceman-dsh-compat-check.md) を追加。
+
 - 17:12 - Muse Ember 1.1 Free（`high` / `max`）と DeepSeek-V4.1-Flash（`high`）を
   `dsh --profile headless` で 1 条件ずつ逐次実測し、`eval_results_dsh_effort_ab.jsonl` に記録。
   既存デフォルト 2 行との比較と dsh-config への推奨を

@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- 18:20 - [iceman-contributor-free の invalid Responses continuation 切り分け](2026-12-12-iceman-dsh-compat-check.md)
+  を追加。`reasoning_details` の `index` 飛びが 400 の原因であることを再送実験で特定し、
+  `openai-responses` 経路では 3 連続ツール呼び出しが成功することを実測。
+
 - 17:12 - [dsh reasoningEffort A/B 実測](2026-12-12-effort-ab-eval.md)
   を追加。Muse Ember 1.1 Free の `high` / `max` と DeepSeek-V4.1-Flash の `high` を
   1 条件ずつ逐次実行し、既存デフォルト 2 行と比較。`max` のコスト増と、Ember で
