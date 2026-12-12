@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- 16:22 - [dsh 直結 6 モデルの親エージェント実測](2026-12-12-parent-agent-abc-eval-dsh-6models.md)
+  を追加。`dsh --profile headless` で 6 モデルを 1 本ずつ逐次実行し、Iceman の API 中断を含めて
+  トークン・キャッシュ・要件達成・停止判定と既存 OpenCode 実行との差分を記録。
+
 - 15:12 - [Muse Ember 1.1 と DeepSeek-V4.1-Flash-1017 の親エージェント実測](2026-12-12-parent-agent-abc-eval.md)
   を追加。隔離 worktree 2 本でタスク A〜C を逐次実行し、トークン・キャッシュ・要件達成・停止判定を記録。
 

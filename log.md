@@ -2,6 +2,11 @@
 
 ## 2026-12-12
 
+- 16:22 - 6 モデルを `dsh --profile headless` 直結で 1 本ずつ逐次実測し、タスク A〜C の
+  トークン・キャッシュ・要件達成・停止判定を `eval_results_dsh_6models.jsonl` に記録。
+  既存 OpenCode 実行との差分を
+  [レポート](reports/2026-12-12-parent-agent-abc-eval-dsh-6models.md) に追加。
+
 - 15:12 - Muse Ember 1.1 と DeepSeek-V4.1-Flash-1017 を隔離 worktree で単体実行し、
   タスク A〜C のトークン・キャッシュ・要件達成・停止判定を実測。比較表と
   `eval_results.jsonl` を [レポート](reports/2026-12-12-parent-agent-abc-eval.md) に記録。

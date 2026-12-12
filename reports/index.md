@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [dsh 直結 6 モデルの親エージェント実測（タスク A〜C）](2026-12-12-parent-agent-abc-eval-dsh-6models.md) | draft | OpenCode Console 認証を dsh から直接使い、6 モデルを 1 本ずつ逐次実行してトークン・キャッシュヒット率・要件達成・停止判定を実測し、既存 OpenCode 実行との差分を記録する |
 | [Muse Ember 1.1 と DeepSeek-V4.1-Flash-1017 の親エージェント実測（タスク A〜C）](2026-12-12-parent-agent-abc-eval.md) | draft | 隔離 worktree 2 本で各モデル単体にタスク A〜C を逐次実行し、トークン・キャッシュヒット率・要件達成数・停止判定を実測した結果 |
 | [エージェント品質ゲートと rule/skill eval の環境適用](2026-12-09-agent-quality-gate-eval.md) | draft | software factory 投稿を deterministic gate と eval プロトコルへ変換し、1 repo で検証した結果 |
 | [ハーネス全体の構造とフロー](2026-12-08-harness-architecture.md) | approved | DSH・opencode・agy を中心としたハーネスの構成、実行フロー、依存関係、バックアップの全体図 |
