@@ -14,6 +14,9 @@
 
 ## 2026-12-11
 
+- 21:15 - [Git セキュリティ再発防止案の批判的レビューと P0 実装・DSH 引き継ぎ](2026-12-11-git-hygiene-p0-review.md) を追加。
+  69 リポジトリ監査後の再発防止案レビューと P0 実装 PR（`workflows#4`・`policy-guard#7`・`dsh-config#2`）の
+  構成・検証手順・残存リスク運用を整理。
 - 23:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
   に Pi / Orca 退役、Hermes 停止待機、T3 Code テレメトリ停止の Phase 0 追記結果を記録。
 - 23:15 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) へ確定したハーネス布陣を追記。
