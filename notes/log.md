@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- 19:40 - [Cloudflare Tunnel Error 1033 とジャーナル欠損の調査・復旧記録](2026-12-12-cloudflare-tunnel-1033-and-journal-flood-runbook.md)
+  を追加。
 - 13:45 - Gemini 作成 PR 6 件をマージ（agents#13 / muse-hub#7 / workflows#4 /
   policy-guard#7 / dsh-config#2 / Policy#13）。`~/.dsh` の平文 15 キーを fnox へ移行し、
   diverged 3 リポを解消。
