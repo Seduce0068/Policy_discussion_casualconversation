@@ -1,10 +1,33 @@
 # ノート更新履歴
 
+## 2026-12-12
+
+- 12:55 - pc-bridge-mcp を main（c4862c7）へ同期し、1GiB 以上の Rust target 45 件を
+  cargo clean（稼働バイナリ 6 リポジトリは除外）＋標準キャッシュ整理。ディスク 87% → 52%。
+- 12:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Phase 2（gateway allowlist・Memory MCP 鮮度・hub-collect 更新・pc-bridge 軽微修正）を記録。
+- 12:05 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Phase 1 仕上げ（pc-bridge Private PR、agent-hub ローカルゲート、OpenCode PR、
+  夜間タイマー修復、ディスク調査）を記録。
+- 11:05 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Phase 1（pc-bridge 独立化・agent-hub 初期構築・Rust コレクタ・hub 4 ツール）の結果とブロッカーを追記。
+
 ## 2026-12-11
 
 - 21:15 - [Git セキュリティ再発防止案の批判的レビューと P0 実装・DSH 引き継ぎ](2026-12-11-git-hygiene-p0-review.md) を追加。
   69 リポジトリ監査後の再発防止案レビューと P0 実装 PR（`workflows#4`・`policy-guard#7`・`dsh-config#2`）の
   構成・検証手順・残存リスク運用を整理。
+- 23:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Pi / Orca 退役、Hermes 停止待機、T3 Code テレメトリ停止の Phase 0 追記結果を記録。
+- 23:15 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) へ確定したハーネス布陣を追記。
+  DSH / OpenCode / Gemini / Muse / Antigravity / T3 Code 継続、Hermes v1.0.0 待機・検証、
+  Pi / Orca 退役の役割・権限区分を反映。
+- 22:40 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) に
+  Phase 0 実施結果と残課題を追記。平文トークンの fnox 退避、failed unit 4 件の解消、
+  `~/.agents` ドリフト整理、全ローカルリポジトリの ff-only 同期を記録。
+- 21:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) を追加。
+  全 8 環境（DSH / OpenCode / T3 / Orca / Pi / Antigravity / Muse / Gemini）の棚卸し実測をもとに、
+  `pc-bridge-gw` 拡張・Rust 日次集約・Private Git 正本・3 機密ティア分離の設計と Phase 0〜2 計画を整理。
 
 ## 2026-12-10
 

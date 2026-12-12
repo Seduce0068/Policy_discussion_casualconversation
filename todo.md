@@ -18,6 +18,21 @@ status: draft
 
 ## 未着手
 
+- [ ] Memory MCP の `memory-mcp-meta` を更新する規約を各ハーネスへ周知（鮮度の維持）
+- [ ] pc-bridge-gw / pc-bridge-mcp の Phase 2 PR を別ハーネスでレビュー・マージ
+
+- [ ] agent-hub の GitHub Actions 有効化（支払い失敗/支出上限の解消待ち）
+- [ ] OpenCode の MCP 登録を版管理するか方針決定（`opencode.jsonc` は追跡外）
+
+- [ ] agent-hub の GitHub Actions を有効化（アカウントの支払い失敗/支出上限の解消待ち）
+
+- [ ] マルチハーネス Phase 0 残課題（2026-12-11 DSH 実施分）
+  - 平文: `~/.dsh/cordis.patch.yml` の memory Bearer・`~/.dsh/.env` の 15 キー・
+    `~/.config/opencode/secrets/*.key` を fnox/age へ寄せる（mcpfs の token 解決を含む）。
+  - `~/.config/opencode` の未コミット 17 件（plugins 2・scripts 14・todo.md）を整理。
+  - `set-provider-keys.rs` が `dsh.env` / `~/.dsh/.env` を再生成する経路を fnox 書き込みへ変更。
+  - ディスクは 2026-12-12 の target 整理で 52% まで低下（残 WARN は Gemini 週次クォータのみ）。
+
 - [ ] ハーネス設計 15 本の統合タスク（2026-12-05 棚卸し完了に基づく）
   - 完了: 棚卸し Note `notes/2026-12-05-harness-docs-consolidation.md`。
     重複 P1〜P10、検証済み不整合 V2〜V10、採用候補 9 件、保留 6 件。
@@ -41,6 +56,34 @@ status: draft
       apply` → ログイン確認 → 失敗なら同 `revert`） — 2026-12-02
 
 ## 完了
+
+- [x] 2026-12-12: pc-bridge-mcp を main の c4862c7 へ同期（PR #2 マージ反映）
+- [x] 2026-12-12: Rust target 45 件を cargo clean（除外 6 リポジトリ）し、
+  pnpm/uv/pip/npm の標準キャッシュを整理。ディスク 87% → 52%（約 304GiB 解放）
+- [x] Phase 2: pc-bridge-gw の allowlist に hub 読み取り 2 ツールを追加・デプロイし、
+  gateway 経由 200 と書き込み 403 を確認（[PR #2](https://github.com/Seduce0068/passkey-gateway/pull/2)）
+- [x] Phase 2: Memory MCP を 8 entities / 7 relations から 12 / 11 へ更新し、
+  Tier 1 布陣と hub 構成を反映（last_updated 2026-12-12T12:24:45+09:00）
+- [x] Phase 2: hub-collect に Memory MCP 鮮度（memory_mcp）を追加し local-gate 通過、
+  commit 8101578 を push
+- [x] Phase 2: pc-bridge-mcp の email/Timestamp 検証を修正しテスト 15 件 pass、
+  [PR #2](https://github.com/Seduce0068/pc-bridge-mcp/pull/2) 作成・再ビルド/再起動
+- [x] Phase 2: pc-bridge-mcp（main）と ~/.config/opencode（master）を同期
+- [x] Phase 1 仕上げ: Private `Seduce0068/pc-bridge-mcp` 作成と PR #1
+  [PR #1](https://github.com/Seduce0068/pc-bridge-mcp/pull/1)（自己マージなし）
+- [x] agent-hub: Actions を workflow_dispatch 化し pre-push ローカルゲートを追加（2d7d24d）
+- [x] OpenCode: pc-bridge をローカル登録し connected/tools=12 を確認、手順 PR #2
+  [PR #2](https://github.com/Seduce0068/grobalOpencodeSettings/pull/2)
+- [x] dsh-plugin-update: dsh-remote 1.6.8 非互換を 1.6.7 ピンで修復し手動検証、PR #3
+  [PR #3](https://github.com/Seduce0068/grobalOpencodeSettings/pull/3)
+- [x] 夜間タイマー: repo-deps 再ビルド（openrustbooks rc=0）、auto-update failures=0、
+  failed unit 3 件を reset-failed して 0 件を確認（2026-12-12）
+- [x] Phase 1: pc-bridge-mcp の DSH 非依存を実測し、再起動後も pc.system_status 応答を確認（2026-12-12）
+- [x] Phase 1: Private `Seduce0068/agent-hub` の初期構築、Rust コレクタ、hub-collect.timer を導入（2026-12-12）
+- [x] Phase 1: pc-bridge-gw に hub 4 ツールを実装（テスト 13 件・clippy 0、PR #1）（2026-12-12）
+- [x] Pi / Orca（Orca Bots）退役、Hermes 停止待機、T3 テレメトリ停止（2026-12-11）
+  - 退避先: `~/.local/share/retired/20261211/`。Orca スキルは `~/.agents/archive/skills/`（65f82ea）。
+  - Hermes は `hermes pause`、T3 は `T3CODE_TELEMETRY_ENABLED=false` を environment.d に設定。
 
 - 完了済みタスク 215 件は [アーカイブ](notes/2026-12-05-todo-archive.md) へ退避した。
 
