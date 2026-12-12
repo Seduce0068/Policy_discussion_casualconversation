@@ -2,6 +2,11 @@
 
 ## 2026-12-12
 
+- 17:12 - [dsh reasoningEffort A/B 実測](2026-12-12-effort-ab-eval.md)
+  を追加。Muse Ember 1.1 Free の `high` / `max` と DeepSeek-V4.1-Flash の `high` を
+  1 条件ずつ逐次実行し、既存デフォルト 2 行と比較。`max` のコスト増と、Ember で
+  `reasoningEfforts` 宣言が必要になる伝達要件を記録。
+
 - 16:22 - [dsh 直結 6 モデルの親エージェント実測](2026-12-12-parent-agent-abc-eval-dsh-6models.md)
   を追加。`dsh --profile headless` で 6 モデルを 1 本ずつ逐次実行し、Iceman の API 中断を含めて
   トークン・キャッシュ・要件達成・停止判定と既存 OpenCode 実行との差分を記録。

@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [dsh reasoningEffort A/B 実測（Muse Ember 1.1 Free high/max・DeepSeek-V4.1-Flash high）](2026-12-12-effort-ab-eval.md) | draft | dsh --profile headless で reasoningEffort を変えた 3 条件を逐次実測し、既存デフォルト実測 2 行と比較する。effort 伝達に必要な llm-pi-ai の設定要件と dsh-config への推奨も記録する |
 | [dsh 直結 6 モデルの親エージェント実測（タスク A〜C）](2026-12-12-parent-agent-abc-eval-dsh-6models.md) | draft | OpenCode Console 認証を dsh から直接使い、6 モデルを 1 本ずつ逐次実行してトークン・キャッシュヒット率・要件達成・停止判定を実測し、既存 OpenCode 実行との差分を記録する |
 | [Muse Ember 1.1 と DeepSeek-V4.1-Flash-1017 の親エージェント実測（タスク A〜C）](2026-12-12-parent-agent-abc-eval.md) | draft | 隔離 worktree 2 本で各モデル単体にタスク A〜C を逐次実行し、トークン・キャッシュヒット率・要件達成数・停止判定を実測した結果 |
 | [エージェント品質ゲートと rule/skill eval の環境適用](2026-12-09-agent-quality-gate-eval.md) | draft | software factory 投稿を deterministic gate と eval プロトコルへ変換し、1 repo で検証した結果 |

@@ -2,6 +2,11 @@
 
 ## 2026-12-12
 
+- 17:12 - Muse Ember 1.1 Free（`high` / `max`）と DeepSeek-V4.1-Flash（`high`）を
+  `dsh --profile headless` で 1 条件ずつ逐次実測し、`eval_results_dsh_effort_ab.jsonl` に記録。
+  既存デフォルト 2 行との比較と dsh-config への推奨を
+  [レポート](reports/2026-12-12-effort-ab-eval.md) に追加。
+
 - 16:22 - 6 モデルを `dsh --profile headless` 直結で 1 本ずつ逐次実測し、タスク A〜C の
   トークン・キャッシュ・要件達成・停止判定を `eval_results_dsh_6models.jsonl` に記録。
   既存 OpenCode 実行との差分を
