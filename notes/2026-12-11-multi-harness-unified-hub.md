@@ -292,3 +292,29 @@ status: "draft"
   Rust の `target/` 合計は約 302GiB（最大は jarvis/rust 55.8G、OpenCodeRust 51.8G）。
   削除候補の目安は target 群（再生成可能）、`.cache` 34G、repo-deps-auto 11.8G、
   retired 1.5G、downloads 25G。今回は削除していない。
+
+## Phase 2（Hub 疎通開通・Memory 鮮度回復・軽微改善）（2026-12-12 DSH）
+
+- **同期**: マージ済み PR を反映し、`pc-bridge-mcp` を `main`（`3fa9c39`）、
+  `~/.config/opencode` を `master`（`50af245`）へ `pull --ff-only` した。
+- **pc-bridge-gw**: allowlist は `scripts/deploy-pc-bridge-gw.sh` / `.rs` の
+  `ALLOWED_TOOLS` にあり、`hub.get_state` / `hub.memory_search` を追加して再デプロイした
+  （`success:true`）。ゲートウェイ経由の `/cli/tools` に 2 ツールが出現し、
+  `hub.get_state` は HTTP 200 / `ok:true`、`hub.log_event` は HTTP 403 のまま。
+  PR #2（自己マージなし）: [passkey-gateway PR #2](https://github.com/Seduce0068/passkey-gateway/pull/2)
+- **Memory MCP**: 稼働確認は `memory-mcp.serpent.pp.ua/mcp`（Cloudflare Worker + Durable Object）。
+  更新前は 8 entities / 7 relations。Tier 1 のみ（確定ハーネス布陣、`agent-hub`、
+  `pc-bridge-mcp`、`memory-mcp-meta`）を追加し、**12 entities / 11 relations** へ更新した。
+  鮮度は `memory-mcp-meta` の `last_updated: 2026-12-12T12:24:45+09:00`。
+- **hub-collect**: `state/current.json` に `memory_mcp`（`reachable` / `entities` / `relations` /
+  `last_updated` / `checked_at`）を追加。`memory-mcp-meta` を読み取り専用で参照する
+  （トークンは `~/.dsh/.env` から読み、curl 設定は stdin で argv に出さない）。
+  `./scripts/local-gate.sh` は betterleaks 0・fmt/clippy 0・test 11 件 pass で、
+  commit `8101578` を push 済み。実測値は entities 12 / relations 11 /
+  last_updated `2026-12-12T12:24:45+09:00`。
+- **pc-bridge-mcp 軽微改善**: `looks_like_email` は TLD が英字 2 文字以上のときだけ
+  メールと判定し、`pkg@1.6.8` / `pkg@2.0.0-rc.1` の誤検知を解消した。
+  `valid_ts` は `Z` と `-HH:MM` を許容。テスト 15 件 pass・clippy 0 を確認し、
+  PR #2（自己マージなし）: [pc-bridge-mcp PR #2](https://github.com/Seduce0068/pc-bridge-mcp/pull/2)
+  テスト通過済みのため release を再ビルドし、`pc-bridge-mcp.service` を再起動した。
+  ローカル MCP は 12 tools・`hub.get_state` 200、ゲートウェイ経由も 200 を再確認。

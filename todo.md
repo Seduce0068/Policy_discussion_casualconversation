@@ -18,6 +18,9 @@ status: draft
 
 ## 未着手
 
+- [ ] Memory MCP の `memory-mcp-meta` を更新する規約を各ハーネスへ周知（鮮度の維持）
+- [ ] pc-bridge-gw / pc-bridge-mcp の Phase 2 PR を別ハーネスでレビュー・マージ
+
 - [ ] agent-hub の GitHub Actions 有効化（支払い失敗/支出上限の解消待ち）
 - [ ] ディスク削除の判断（target 群・.cache・downloads 等。今回は調査のみ）
 - [ ] OpenCode の MCP 登録を版管理するか方針決定（`opencode.jsonc` は追跡外）
@@ -55,6 +58,15 @@ status: draft
 
 ## 完了
 
+- [x] Phase 2: pc-bridge-gw の allowlist に hub 読み取り 2 ツールを追加・デプロイし、
+  gateway 経由 200 と書き込み 403 を確認（[PR #2](https://github.com/Seduce0068/passkey-gateway/pull/2)）
+- [x] Phase 2: Memory MCP を 8 entities / 7 relations から 12 / 11 へ更新し、
+  Tier 1 布陣と hub 構成を反映（last_updated 2026-12-12T12:24:45+09:00）
+- [x] Phase 2: hub-collect に Memory MCP 鮮度（memory_mcp）を追加し local-gate 通過、
+  commit 8101578 を push
+- [x] Phase 2: pc-bridge-mcp の email/Timestamp 検証を修正しテスト 15 件 pass、
+  [PR #2](https://github.com/Seduce0068/pc-bridge-mcp/pull/2) 作成・再ビルド/再起動
+- [x] Phase 2: pc-bridge-mcp（main）と ~/.config/opencode（master）を同期
 - [x] Phase 1 仕上げ: Private `Seduce0068/pc-bridge-mcp` 作成と PR #1
   [PR #1](https://github.com/Seduce0068/pc-bridge-mcp/pull/1)（自己マージなし）
 - [x] agent-hub: Actions を workflow_dispatch 化し pre-push ローカルゲートを追加（2d7d24d）

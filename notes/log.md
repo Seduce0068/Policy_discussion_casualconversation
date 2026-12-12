@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- 12:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
+  に Phase 2（gateway allowlist・Memory MCP 鮮度・hub-collect 更新・pc-bridge 軽微修正）を記録。
 - 12:05 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
   に Phase 1 仕上げ（pc-bridge Private PR、agent-hub ローカルゲート、OpenCode PR、
   夜間タイマー修復、ディスク調査）を記録。
