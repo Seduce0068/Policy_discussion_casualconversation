@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- 12:55 - pc-bridge-mcp を main（c4862c7）へ同期し、1GiB 以上の Rust target 45 件を
+  cargo clean（稼働バイナリ 6 リポジトリは除外）＋標準キャッシュ整理。ディスク 87% → 52%。
 - 12:35 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)
   に Phase 2（gateway allowlist・Memory MCP 鮮度・hub-collect 更新・pc-bridge 軽微修正）を記録。
 - 12:05 - [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md)

@@ -22,7 +22,6 @@ status: draft
 - [ ] pc-bridge-gw / pc-bridge-mcp の Phase 2 PR を別ハーネスでレビュー・マージ
 
 - [ ] agent-hub の GitHub Actions 有効化（支払い失敗/支出上限の解消待ち）
-- [ ] ディスク削除の判断（target 群・.cache・downloads 等。今回は調査のみ）
 - [ ] OpenCode の MCP 登録を版管理するか方針決定（`opencode.jsonc` は追跡外）
 
 - [ ] agent-hub の GitHub Actions を有効化（アカウントの支払い失敗/支出上限の解消待ち）
@@ -32,7 +31,7 @@ status: draft
     `~/.config/opencode/secrets/*.key` を fnox/age へ寄せる（mcpfs の token 解決を含む）。
   - `~/.config/opencode` の未コミット 17 件（plugins 2・scripts 14・todo.md）を整理。
   - `set-provider-keys.rs` が `dsh.env` / `~/.dsh/.env` を再生成する経路を fnox 書き込みへ変更。
-  - ディスク 85%（733G/915G）と Gemini 週次クォータで dsh-health-report の WARN が残る。
+  - ディスクは 2026-12-12 の target 整理で 52% まで低下（残 WARN は Gemini 週次クォータのみ）。
 
 - [ ] ハーネス設計 15 本の統合タスク（2026-12-05 棚卸し完了に基づく）
   - 完了: 棚卸し Note `notes/2026-12-05-harness-docs-consolidation.md`。
@@ -58,6 +57,9 @@ status: draft
 
 ## 完了
 
+- [x] 2026-12-12: pc-bridge-mcp を main の c4862c7 へ同期（PR #2 マージ反映）
+- [x] 2026-12-12: Rust target 45 件を cargo clean（除外 6 リポジトリ）し、
+  pnpm/uv/pip/npm の標準キャッシュを整理。ディスク 87% → 52%（約 304GiB 解放）
 - [x] Phase 2: pc-bridge-gw の allowlist に hub 読み取り 2 ツールを追加・デプロイし、
   gateway 経由 200 と書き込み 403 を確認（[PR #2](https://github.com/Seduce0068/passkey-gateway/pull/2)）
 - [x] Phase 2: Memory MCP を 8 entities / 7 relations から 12 / 11 へ更新し、
