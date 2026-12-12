@@ -227,3 +227,37 @@ status: "draft"
 
 - 再同期（23:32 開始）: 更新 12・変更なし/対象外 148・未コミット skip 8・失敗 4
   （`chromium-docs` の fetch timeout と diverged 3）。
+
+## Phase 1 実施結果（2026-12-12 DSH）
+
+読み取り確認 → 非破壊修正 → 検証の順で実施した。秘密値・Tier 2 は扱っていない。
+
+- **pc-bridge-mcp の独立化**: 実測では `pc-bridge-mcp.service` は既に `active (running)` で、
+  PID の親は `systemd --user`、cgroup は `app.slice/pc-bridge-mcp.service` だった。
+  DSH / OpenCode / mcp.json に pc-bridge の子プロセス起動設定はなく、DSH 非依存は既に成立していた。
+  `Restart=always`・`After/Wants=network-online.target`・`enabled` を確認し、サービス再起動後も
+  `pc.system_status`（`pc-cli status`）が応答することを実測した。
+- **Private リポジトリ**: `Seduce0068/agent-hub` を Private で作成し、`main` へ初期構築を push した
+  （`06e8acc`、以降のスナップショット更新は `b2cfc82`）。README に Tier 0/1/2 の境界とスキーマ、
+  `ledger/2026-12.jsonl`・`state/current.json`・`state/context.md`・`memory/` を配置し、
+  betterleaks と Rust ゲートの GitHub Actions を追加した。ローカル `betterleaks` は 0 件。
+- **Rust コレクタ**: `agent-hub/collector` に `hub-collect` を実装した。DSH / OpenCode / T3 の
+  データ量・最新更新・バージョン、`systemd --user` の failed unit と timer、主要 4 リポの
+  branch/dirty/ahead/behind を読み取り専用で収集し、絶対パス・ホスト名・メール・秘密値を
+  出力前に拒否する。`cargo test` 9 件 pass、`cargo clippy -D warnings` と `cargo fmt --check` は 0。
+  `hub-collect.timer`（毎日 05:10）を enable し、手動実行で `state/` と `ledger/` の更新を確認した。
+- **hub 4 ツール**: `pc-bridge-mcp` に `hub.get_state` / `hub.memory_search`（読み取り）と
+  `hub.log_event` / `hub.memory_upsert`（`PC_BRIDGE_ALLOW_ACTIONS` 必須）を実装した。
+  秘密値・PII・絶対パス・トラバーサル・サイズ超過を拒否する。`cargo test` 13 件 pass、
+  clippy 0。サービスを再起動し、MCP 経由で読み取り 2 ツールの応答と、ゲート無効時の
+  書き込みツール非公開（`tool not allowed`）を実測した。
+- **未完了（ブロッカー）**: pc-bridge-mcp のローカル repo には remote がなく、
+  `Seduce0068/pc-bridge-mcp` も存在しないため PR を作成できなかった。変更はローカルの
+  feature ブランチ `feat/hub-tools-20261212`（`8b8d022`）に保持している。公開先の決定が必要。
+- **CI ブロッカー**: `agent-hub` の GitHub Actions は、アカウントの支払い失敗または
+  支出上限によりジョブが起動しなかった（check-run annotation: "recent account payments have
+  failed or your spending limit needs to be increased"）。ローカル検証は完了済みで、
+  課金設定の解消後に再実行が必要。
+- **再確認した残課題**: 夜間タイマーで `auto-update-user`（failures=15）・`repo-deps-update`
+  （openrustbooks。修正はソースのみでバイナリ未再ビルド）・`dsh-plugin-update` が再度 failed。
+  ディスク使用率は 87%。

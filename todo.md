@@ -18,6 +18,10 @@ status: draft
 
 ## 未着手
 
+- [ ] Phase 1: hub 4 ツールの PR 作成（ブロッカー: pc-bridge-mcp に remote がなく公開先未定。
+  実装はローカル `feat/hub-tools-20261212` の `8b8d022` に保持）
+- [ ] agent-hub の GitHub Actions を有効化（アカウントの支払い失敗/支出上限の解消待ち）
+
 - [ ] マルチハーネス Phase 0 残課題（2026-12-11 DSH 実施分）
   - 平文: `~/.dsh/cordis.patch.yml` の memory Bearer・`~/.dsh/.env` の 15 キー・
     `~/.config/opencode/secrets/*.key` を fnox/age へ寄せる（mcpfs の token 解決を含む）。
@@ -49,6 +53,9 @@ status: draft
 
 ## 完了
 
+- [x] Phase 1: pc-bridge-mcp の DSH 非依存を実測し、再起動後も pc.system_status 応答を確認（2026-12-12）
+- [x] Phase 1: Private `Seduce0068/agent-hub` の初期構築、Rust コレクタ、hub-collect.timer を導入（2026-12-12）
+- [x] Phase 1: pc-bridge-gw に hub 4 ツールを実装（テスト 13 件・clippy 0。PR はブロッカー参照）（2026-12-12）
 - [x] Pi / Orca（Orca Bots）退役、Hermes 停止待機、T3 テレメトリ停止（2026-12-11）
   - 退避先: `~/.local/share/retired/20261211/`。Orca スキルは `~/.agents/archive/skills/`（65f82ea）。
   - Hermes は `hermes pause`、T3 は `T3CODE_TELEMETRY_ENABLED=false` を environment.d に設定。
