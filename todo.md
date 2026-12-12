@@ -18,8 +18,10 @@ status: draft
 
 ## 未着手
 
-- [ ] Phase 1: hub 4 ツールの PR 作成（ブロッカー: pc-bridge-mcp に remote がなく公開先未定。
-  実装はローカル `feat/hub-tools-20261212` の `8b8d022` に保持）
+- [ ] agent-hub の GitHub Actions 有効化（支払い失敗/支出上限の解消待ち）
+- [ ] ディスク削除の判断（target 群・.cache・downloads 等。今回は調査のみ）
+- [ ] OpenCode の MCP 登録を版管理するか方針決定（`opencode.jsonc` は追跡外）
+
 - [ ] agent-hub の GitHub Actions を有効化（アカウントの支払い失敗/支出上限の解消待ち）
 
 - [ ] マルチハーネス Phase 0 残課題（2026-12-11 DSH 実施分）
@@ -53,9 +55,18 @@ status: draft
 
 ## 完了
 
+- [x] Phase 1 仕上げ: Private `Seduce0068/pc-bridge-mcp` 作成と PR #1
+  [PR #1](https://github.com/Seduce0068/pc-bridge-mcp/pull/1)（自己マージなし）
+- [x] agent-hub: Actions を workflow_dispatch 化し pre-push ローカルゲートを追加（2d7d24d）
+- [x] OpenCode: pc-bridge をローカル登録し connected/tools=12 を確認、手順 PR #2
+  [PR #2](https://github.com/Seduce0068/grobalOpencodeSettings/pull/2)
+- [x] dsh-plugin-update: dsh-remote 1.6.8 非互換を 1.6.7 ピンで修復し手動検証、PR #3
+  [PR #3](https://github.com/Seduce0068/grobalOpencodeSettings/pull/3)
+- [x] 夜間タイマー: repo-deps 再ビルド（openrustbooks rc=0）、auto-update failures=0、
+  failed unit 3 件を reset-failed して 0 件を確認（2026-12-12）
 - [x] Phase 1: pc-bridge-mcp の DSH 非依存を実測し、再起動後も pc.system_status 応答を確認（2026-12-12）
 - [x] Phase 1: Private `Seduce0068/agent-hub` の初期構築、Rust コレクタ、hub-collect.timer を導入（2026-12-12）
-- [x] Phase 1: pc-bridge-gw に hub 4 ツールを実装（テスト 13 件・clippy 0。PR はブロッカー参照）（2026-12-12）
+- [x] Phase 1: pc-bridge-gw に hub 4 ツールを実装（テスト 13 件・clippy 0、PR #1）（2026-12-12）
 - [x] Pi / Orca（Orca Bots）退役、Hermes 停止待機、T3 テレメトリ停止（2026-12-11）
   - 退避先: `~/.local/share/retired/20261211/`。Orca スキルは `~/.agents/archive/skills/`（65f82ea）。
   - Hermes は `hermes pause`、T3 は `T3CODE_TELEMETRY_ENABLED=false` を environment.d に設定。

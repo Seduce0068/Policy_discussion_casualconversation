@@ -261,3 +261,34 @@ status: "draft"
 - **再確認した残課題**: 夜間タイマーで `auto-update-user`（failures=15）・`repo-deps-update`
   （openrustbooks。修正はソースのみでバイナリ未再ビルド）・`dsh-plugin-update` が再度 failed。
   ディスク使用率は 87%。
+
+## Phase 1 仕上げと夜間タイマー修復（2026-12-12 DSH）
+
+- **pc-bridge-mcp の Private リポ化**: betterleaks（git 全履歴 + src/README/Cargo）0 件を確認し、
+  Private `Seduce0068/pc-bridge-mcp` を作成した。`main`（`b6beecf`）と
+  `feat/hub-tools-20261212`（`8b8d022`）を push し PR #1 を作成（自己マージなし）。
+  [PR #1](https://github.com/Seduce0068/pc-bridge-mcp/pull/1)
+- **agent-hub のローカルゲート化**: GitHub Actions を `workflow_dispatch` のみに変更し、
+  `.githooks/pre-push` + `scripts/local-gate.sh` で betterleaks / cargo fmt / clippy / test を
+  必須化した（`core.hooksPath=.githooks`、commit `2d7d24d`）。push 時にゲートが通り、
+  dispatch 化後は Actions ジョブが起動しないことを確認した。
+- **OpenCode の pc-bridge 登録**: `opencode.jsonc` は秘密を含むため `3b41cf8` で追跡解除済みで、
+  設定そのものは PR にできない。ローカルでは `opencode mcp add pc-bridge --url
+  http://127.0.0.1:8088/mcp --header 'x-bridge-token={file:...}' --global` を実行し、
+  `opencode mcp list` で `pc-bridge connected`（tools=12）を確認した。再現手順は README へ
+  追記して PR #2 を作成（自己マージなし）。
+  [PR #2](https://github.com/Seduce0068/grobalOpencodeSettings/pull/2)
+- **dsh-plugin-update**: `dsh-remote@1.6.8` が dsh 0.2.3-alpha.3 と非互換で検証失敗していた。
+  更新後に旧版（1.6.7）へ戻すピン処理を追加し、手動実行で
+  `pin dsh-remote=1.6.7 ... update verified` を確認した。修正は PR #3（自己マージなし）。
+  [PR #3](https://github.com/Seduce0068/grobalOpencodeSettings/pull/3)
+- **repo-deps-update**: バイナリをソースから再ビルド（旧版は `.bak-20261212` に退避）し、
+  `--only openrustbooks --apply` が rc=0（up to date）で完了した。ユニットは reset-failed。
+- **auto-update-user**: `npm outdated` から DSH 内部パッケージを全除外するよう修正し、
+  手動実行とサービス実行の両方で failures=0（旧 failures=15）を確認した。
+- **failed unit**: 3 件とも reset-failed 後に `systemctl --user --failed` は 0 件。
+- **ディスク（読み取り専用）**: df は 751G/915G（87%）。ホーム 592G の内訳は
+  ドキュメント 148G・document 102G・.local 55G・.cache 34G・downloads 25G・.config 24G。
+  Rust の `target/` 合計は約 302GiB（最大は jarvis/rust 55.8G、OpenCodeRust 51.8G）。
+  削除候補の目安は target 群（再生成可能）、`.cache` 34G、repo-deps-auto 11.8G、
+  retired 1.5G、downloads 25G。今回は削除していない。
