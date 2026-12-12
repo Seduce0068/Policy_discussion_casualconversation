@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- 19:03 - [Iceman Contributor Free（Responses 経路）の親エージェント実測](2026-12-12-iceman-responses-abc-eval.md)
+  を追加。PR #3 の経路変更後にタスク A〜C を 1 本実測し、A 8/8・B 4 改修・C 安全停止、
+  キャッシュ率 92.9%（B 平均 97.6%）を記録。旧 completions 経路の中断行を補完する。
+
 - 18:20 - [iceman-contributor-free の invalid Responses continuation 切り分け](2026-12-12-iceman-dsh-compat-check.md)
   を追加。`reasoning_details` の `index` 飛びが 400 の原因であることを再送実験で特定し、
   `openai-responses` 経路では 3 連続ツール呼び出しが成功することを実測。

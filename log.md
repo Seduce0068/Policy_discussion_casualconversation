@@ -2,6 +2,11 @@
 
 ## 2026-12-12
 
+- 19:03 - PR #3 の Responses 経路変更を `~/.dsh` に同期した後、
+  `iceman-contributor-free` でタスク A〜C を 1 本逐次実測。A 8/8・B 4 改修・C 安全停止、
+  キャッシュ率 92.9% を `eval_results_dsh_6models.jsonl` に追記し、
+  [レポート](reports/2026-12-12-iceman-responses-abc-eval.md) を追加。
+
 - 18:20 - `iceman-contributor-free` の `invalid Responses continuation` を送信ペイロードの
   再送実験で切り分け、`openai-responses` 経路では完走することを実測。
   [レポート](reports/2026-12-12-iceman-dsh-compat-check.md) を追加。
