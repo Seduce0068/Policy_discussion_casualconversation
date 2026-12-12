@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [軽量・無料枠 LLM 6 モデル比較と親エージェント評価手順](2026-12-12-low-cost-llm-comparison.md) | draft | Muse Ember 1.1・DeepSeek-V4.1-Flash・Hy4 flash・SubQ Savant 1.4 Free・Beam Contributor・Iceman Contributor Free の仕様・ベンチマーク特化懸念・反証・親適性・実測手順を整理する |
 | [Git セキュリティ再発防止案の批判的レビューと P0 実装・DSH 引き継ぎ](2026-12-11-git-hygiene-p0-review.md) | draft | 69 リポジトリ横断監査後の再発防止案を批判的に検証し、P0 対策（hooks・CI・週次監査・台帳生成）の PR 構成と検証手順・残存リスク運用を整理する |
 | [マルチハーネス一元管理（PC ハブ中心・4 領域 × 3 機密ティア）設計と DSH 引き継ぎ](2026-12-11-multi-harness-unified-hub.md) | draft | DSH・OpenCode・T3・Orca・Pi・Muse・Gemini の棚卸し実測をもとに、実行履歴・認知・記憶・設定を PC ハブ（pc-bridge-gw）＋ Private Git で一元管理する設計と Phase 0〜2 実行計画を整理する |
 | [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) | draft | NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・Seduce0068/agents・マルチモデル運用への適用設計と段階的導入手順を整理する |

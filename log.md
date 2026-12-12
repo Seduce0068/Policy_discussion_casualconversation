@@ -1,5 +1,12 @@
 # 運用ログ
 
+## 2026-12-12
+
+- 14:33 - 軽量・無料枠 LLM 6 モデル（Muse Ember 1.1 / DeepSeek-V4.1-Flash / Hy4 flash /
+  SubQ Savant 1.4 Free / Beam Contributor / Iceman Contributor Free）の比較と親エージェント
+  評価手順（`notes/2026-12-12-low-cost-llm-comparison.md`）および集計スクリプト
+  （`scripts/eval-aggregator.rs`）を追加。
+
 ## 2026-12-10
 
 - 14:00 - `README.md` に職場・チーム向けの AI 抽出用ガイド（貼り付け用プロンプト）を追加。
