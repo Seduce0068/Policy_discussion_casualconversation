@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- 15:12 - Muse Ember 1.1 と DeepSeek-V4.1-Flash-1017 を隔離 worktree で単体実行し、
+  タスク A〜C のトークン・キャッシュ・要件達成・停止判定を実測。比較表と
+  `eval_results.jsonl` を [レポート](reports/2026-12-12-parent-agent-abc-eval.md) に記録。
+
 - 14:33 - 軽量・無料枠 LLM 6 モデル（Muse Ember 1.1 / DeepSeek-V4.1-Flash / Hy4 flash /
   SubQ Savant 1.4 Free / Beam Contributor / Iceman Contributor Free）の比較と親エージェント
   評価手順（`notes/2026-12-12-low-cost-llm-comparison.md`）および集計スクリプト
