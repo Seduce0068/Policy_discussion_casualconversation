@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- 18:01 - [Google Drive HTML ネイティブプレビュー監査とエージェント自動出力設計](2026-12-12-google-drive-html-preview.md) を追加。
+  2026-12-10 発表の Drive HTML プレビュー・Google Sites 連携の一次情報監査、実測結果（MIME 自動変換回避・未展開確認）、単一 HTML 自動出力設計を整理。
 - 13:45 - Gemini 作成 PR 6 件をマージ（agents#13 / muse-hub#7 / workflows#4 /
   policy-guard#7 / dsh-config#2 / Policy#13）。`~/.dsh` の平文 15 キーを fnox へ移行し、
   diverged 3 リポを解消。
